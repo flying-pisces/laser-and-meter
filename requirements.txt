@@ -1,0 +1,18 @@
+# Multi-Instrument Laser Test System Requirements
+
+# VISA Communication
+pyvisa>=1.13.0
+pyvisa-py>=0.7.0
+
+# HTTP Communication for Keysight N7748C
+requests>=2.31.0
+
+# Data handling and export
+pandas>=2.0.0
+
+# GUI (tkinter is included with Python, but listed for reference)
+# tkinter - included with Python standard library
+
+# Optional but recommended
+# NI-VISA backend (install separately from ni.com)
+# Provides better performance than pyvisa-py for GPIB/USB instruments
