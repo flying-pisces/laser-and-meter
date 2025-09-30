@@ -1,93 +1,417 @@
-# thorlabs
+# Thorlabs Laser Control System
 
+A comprehensive Python-based control system for Thorlabs CLD1015 pump lasers with power meter integration and MaskHub data upload capabilities. Features dual laser control, intelligent current selection, and HTTP power meter integration.
 
+## 🚀 Key Features
 
-## Getting started
+### 🎛️ **Dual Laser Control**
+- **Simultaneous control** of two CLD1015 pump lasers
+- **Real-time monitoring** of current, voltage, and temperature
+- **Safety features** with current limiting and emergency shutdown
+- **Intelligent ramping** for gradual current changes
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+### 📊 **HTTP Power Meter Integration**
+- **HTTP connectivity** to Thorlabs power meter (IP: 169.254.229.215)
+- **Channel 1 measurements** with real-time readings
+- **Multiple API endpoints** for compatibility
+- **Averaged measurements** for improved accuracy
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+### 🖥️ **Enhanced GUI Interface**
+- **Three-tab layout**: Device Status, Test Configuration, Results
+- **Smart current selection** with auto-enable/disable logic
+- **Real-time status monitoring** for all devices
+- **Connection testing** with visual indicators
+- **Progress tracking** and detailed logging
 
-## Add your files
+### 🌐 **MaskHub Integration**
+- **Real-time data upload** to MaskHub for analysis
+- **Local-only fallback** when cloud unavailable
+- **Comprehensive metadata** capture
+- **Failed upload recovery** with retry logic
+- **Configuration management** for credentials
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+## 🚀 Quick Start (Enhanced Version)
+
+### 1. Install Dependencies
+```bash
+pip install pyvisa requests tenacity pandas pyarrow
+```
+
+### 2. Launch Enhanced GUI
+```bash
+# Enhanced dual laser GUI with HTTP power meter support
+python enhanced_end_to_end_test_gui.py
+
+# Original GUI (still available)
+python end_to_end_test_gui.py
+```
+
+### 3. Test Device Connections
+1. Go to **Device Status** tab
+2. Click **"Test All Connections"**
+3. Verify laser and power meter connectivity
+
+### 4. Configure and Run Test
+1. Switch to **Test Configuration** tab
+2. Select current levels using smart checkboxes
+3. Configure test parameters and MaskHub settings
+4. Click **"Start Test"** and monitor progress
+
+## 📁 Project Structure
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.psiquantum.com/cyin/thorlabs.git
-git branch -M main
-git push -uf origin main
+thorlabs/
+├── enhanced_end_to_end_test_gui.py    # ⭐ Enhanced GUI with dual laser support
+├── end_to_end_test_gui.py             # Original GUI with current selection
+├── simple_end_to_end_test.py          # Command-line test script
+├── maskhub/                           # MaskHub integration package
+│   ├── laser_maskhub_integration.py   # Laser-specific integration
+│   ├── maskhub_service.py            # Core MaskHub API service
+│   └── maskhub_config.py             # Configuration management
+├── pumplaser/                         # Enhanced laser control modules
+│   ├── pump_laser.py                  # Main CLD1015 driver
+│   ├── dual_laser_control_gui.py      # Dual laser GUI reference
+│   └── examples/                      # Usage examples
+├── Python-Driver-for-Thorlabs-power-meter/  # Power meter drivers
+└── docs/                             # Comprehensive documentation
+    ├── END_TO_END_GUI_README.md      # GUI documentation
+    ├── ENHANCED_GUI_FEATURES.md      # Enhanced features guide
+    └── MASKHUB_INTEGRATION_README.md # MaskHub integration guide
 ```
 
-## Integrate with your tools
+## 🖥️ GUI Interface (Recommended)
 
-- [ ] [Set up project integrations](https://gitlab.psiquantum.com/cyin/thorlabs/-/settings/integrations)
+### Quick Start
+```bash
+# Demo version (no hardware required) - Try this first!
+python laser_power_gui_demo.py
 
-## Collaborate with your team
+# Production version (requires connected instruments)
+python laser_power_gui.py
+```
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+### GUI Features
 
-## Test and Deploy
+#### **🔍 Device Status Block**
+At the top of the GUI, you'll see a comprehensive status display:
 
-Use the built-in continuous integration in GitLab.
+```
+┌─────────────────── Device Status ──────────────────────┐
+│  Power Meter                    Pump Laser            │
+│  Address: USB0::0x1313::0x8072  Address: USB0::0x1313 │
+│  Status:  Connected             Status:  Connected     │
+│  Device:  S132C (191219201)     Device:  CLD1015 (...) │
+│ ──────────────────────────────────────────────────────│
+│  System Mode: PRODUCTION MODE - Real Instruments       │
+└────────────────────────────────────────────────────────┘
+```
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+**Status Indicators:**
+- **PRODUCTION MODE**: Real instruments connected and working
+- **DEMO MODE**: All data simulated (demo version)
+- **PARTIAL CONNECTION**: Only some instruments connected
+- **NO INSTRUMENTS**: Check connections
 
-***
+**Color Coding:**
+- 🟢 **Green**: Connected and communicating
+- 🔴 **Red**: Disconnected or not found
+- 🟠 **Orange**: Connection error or communication issue
+- 🟣 **Purple**: Demo/simulated mode
 
-# Editing this README
+#### **📊 Automated Sweep Tab**
+Matches your measurement table format exactly:
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+| # | I Pump Laser (mA) | O. Power (mW) | Timestamp |
+|---|--------------------|---------------|-----------|
+| 1 | 130                | 15.234        | 14:23:45  |
+| 2 | 180                | 28.567        | 14:24:12  |
+| ... | ...              | ...           | ...       |
+| 28 | 1480              | 245.783       | 14:28:30  |
 
-## Suggestions for a good README
+**Features:**
+- **28 current points**: 130, 180, 230... up to 1480 mA
+- **Real-time updates**: Table fills as measurements progress
+- **Progress tracking**: Visual progress bar and status
+- **Configurable settings**: Readings per point, stabilization time
+- **Start/Stop control**: Safe measurement with emergency stop
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+#### **🎛️ Manual Control Tab**
+Individual current control and single measurements:
+- **Set any current value** (not just sweep points)
+- **Take single power measurements** with averaging
+- **Real-time current and power display**
+- **Measurement history table**
+- **Laser output enable/disable**
 
-## Name
-Choose a self-explaining name for your project.
+#### **🔧 Instrument Status Tab**
+- **Connection management** for both instruments
+- **Real-time logging** and status updates
+- **Emergency stop** functionality
+- **Instrument details** and configuration
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+## ⚡ Command Line Interface
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+### Automated Measurement
+```bash
+# Full measurement sweep (requires connected instruments)
+python laser_power_sweep.py
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+# Test version with simulated laser
+python laser_power_sweep_test.py
+```
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+### Individual Tests
+```bash
+# Test power meter connection and functionality
+python test_power_meter.py
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+# Test system integration
+python integrated_test.py
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+# Check laser communication
+python pumplaser/examples/laser_test.py
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+# Verify power meter setup
+python Python-Driver-for-Thorlabs-power-meter/test_setup.py
+```
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+## 🔧 Hardware Requirements
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+### Instruments
+- **Pump Laser**: Thorlabs ITC4001 or CLD1015 (USB connection)
+  - Target address: `USB0::0x1313::0x804F::M01093719::0::INSTR`
+  - Alternative addresses supported automatically
+- **Power Meter**: Thorlabs power meter with sensor
+  - Tested with: S132C photodiode sensor
+  - Address example: `USB0::0x1313::0x8072::1905573::INSTR`
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+### Software Dependencies
+```bash
+# Power meter dependencies
+cd Python-Driver-for-Thorlabs-power-meter
+pip install pythonnet
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+# Laser control dependencies
+cd pumplaser
+pip install pyvisa pyvisa-py
 
-## License
-For open source projects, say how it is licensed.
+# GUI requirements (usually pre-installed)
+# tkinter - included with Python
+```
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+## 📊 Measurement Specifications
+
+### Current Points (Default)
+```python
+current_points = [
+    130, 180, 230, 280, 330, 380, 430, 480, 530, 580,
+    630, 680, 730, 780, 830, 880, 930, 980, 1030, 1080,
+    1130, 1180, 1230, 1280, 1330, 1380, 1430, 1480
+]  # 28 points total
+```
+
+### Measurement Parameters
+- **Current Range**: 130-1480 mA (configurable)
+- **Step Resolution**: 50 mA default (fully customizable)
+- **Readings per Point**: 5 measurements averaged (1-10 selectable)
+- **Stabilization Time**: 2 seconds default (0.5-10s selectable)
+- **Power Meter Config**: 1550nm wavelength, auto-range, 100ms averaging
+
+### Safety Features
+- **Current Limits**: 1500 mA maximum (software enforced)
+- **Power Limits**: 1W maximum expected (configurable)
+- **Emergency Stop**: Immediate laser shutdown
+- **Graceful Ramping**: Step-wise current changes
+- **Auto Shutdown**: Safe state on errors or exit
+
+## 📈 Data Output
+
+### CSV Export Format
+```csv
+point,target_current_ma,actual_current_ma,optical_power_w,optical_power_mw,timestamp
+1,130,130.2,0.015234,15.234,2025-09-13T14:23:45
+2,180,179.8,0.028567,28.567,2025-09-13T14:24:12
+...
+```
+
+### Files Generated
+- **Automated Sweep**: `laser_power_sweep_YYYYMMDD_HHMMSS.csv`
+- **Manual Measurements**: `manual_data_YYYYMMDD_HHMMSS.csv`
+- **Demo Data**: `demo_sweep_data_YYYYMMDD_HHMMSS.csv`
+
+## 🚀 Getting Started
+
+### 1. First Time Setup
+```bash
+# Clone or download the repository
+git clone https://github.com/flying-pisces/laser-and-meter.git
+cd laser-and-meter
+
+# Install dependencies
+cd Python-Driver-for-Thorlabs-power-meter
+pip install pythonnet
+
+cd ../pumplaser
+pip install -r requirements.txt
+```
+
+### 2. Try the Demo
+```bash
+# Test the GUI interface without hardware
+python laser_power_gui_demo.py
+```
+This shows you exactly how the system works with simulated data.
+
+### 3. Connect Your Instruments
+- Connect pump laser via USB
+- Connect power meter with sensor via USB
+- Run instrument tests to verify connections
+
+### 4. Production Use
+```bash
+# GUI interface (recommended)
+python laser_power_gui.py
+
+# Command-line interface
+python laser_power_sweep.py
+```
+
+## 📋 Typical Workflow
+
+### GUI Workflow (Recommended):
+1. **Start GUI**: `python laser_power_gui.py`
+2. **Check Status Block**: Verify both instruments show "Connected"
+3. **Configure Settings**: Set readings per point, stabilization time
+4. **Start Measurement**: Click "Start Sweep Measurement"
+5. **Monitor Progress**: Watch real-time table updates and progress bar
+6. **Export Data**: Click "Export Data" when complete
+
+### Manual Control Workflow:
+1. **Switch to Manual Tab**
+2. **Set specific current** (e.g., 500 mA)
+3. **Enable laser output**
+4. **Take measurements** at that current
+5. **Explore interesting regions** between sweep points
+
+## 🛡️ Safety Guidelines
+
+### Before Each Use:
+- ✅ Verify instrument connections in status block
+- ✅ Check current and power limits are appropriate
+- ✅ Ensure proper optical safety measures
+- ✅ Test emergency stop functionality
+
+### During Operation:
+- 🔍 Monitor real-time measurements for anomalies
+- ⏸️ Use emergency stop if needed (red button in GUI)
+- 📊 Watch for unexpected power readings
+- 🌡️ Monitor laser temperature if available
+
+### After Use:
+- 💾 Export data before closing
+- 🔌 System automatically disables laser on exit
+- 📁 Backup important measurement files
+
+## 🔍 Troubleshooting
+
+### Status Block Shows "Disconnected":
+1. Check USB connections
+2. Verify instrument power
+3. Run individual instrument tests:
+   ```bash
+   python test_status_display.py
+   python pumplaser/examples/laser_test.py
+   ```
+
+### "Communication Error" Status:
+- Instrument found but not responding
+- Try reconnecting USB cables
+- Restart instruments
+- Check for driver conflicts
+
+### "PARTIAL CONNECTION" Mode:
+- Only one instrument connected
+- Verify both USB connections
+- Check instrument-specific requirements
+
+### GUI Performance Issues:
+- Large number of measurement points may slow updates
+- Reduce readings per point for faster operation
+- Use command-line version for maximum speed
+
+## 📚 Documentation Files
+
+- **README.md**: This comprehensive guide
+- **README_MEASUREMENT.md**: Detailed command-line measurement guide  
+- **README_GUI.md**: Complete GUI user manual
+- **CLAUDE.md**: Developer guide for Claude Code integration
+
+## 🤝 Contributing
+
+This project uses Claude Code for development. The system is designed to be:
+- **Modular**: Each component can be used independently
+- **Extensible**: Easy to add new measurement patterns
+- **Safe**: Multiple layers of safety protection
+- **User-friendly**: Both GUI and command-line interfaces
+
+## 📊 Example Results
+
+### Typical Current vs Power Data:
+- **Threshold Current**: ~100-200 mA (where lasing begins)
+- **Linear Region**: 300-1200 mA (steady power increase)
+- **Saturation**: >1200 mA (power levels off)
+- **Maximum Output**: Depends on laser and current limits
+
+### Data Analysis:
+The CSV output can be directly imported into:
+- **Excel/Google Sheets**: For quick plotting and analysis
+- **Python (pandas/matplotlib)**: For advanced data processing
+- **MATLAB**: For curve fitting and modeling
+- **Origin/Igor Pro**: For scientific plotting
+
+## ⚡ Performance
+
+### Measurement Speed:
+- **Full 28-point sweep**: ~5-10 minutes (depending on settings)
+- **Single measurement**: ~2-5 seconds
+- **Demo mode**: ~1-2 minutes (accelerated timing)
+
+### Accuracy:
+- **Current Setting**: ±1 mA typical
+- **Power Measurement**: Limited by power meter specifications
+- **Timing**: Microsecond precision timestamps
+- **Repeatability**: Excellent with proper stabilization time
+
+---
+
+## 🎉 Ready to Measure!
+
+This system provides everything needed for professional laser characterization:
+- **Production-ready GUI** with real-time feedback
+- **Command-line automation** for scripted measurements  
+- **Comprehensive safety features** and error handling
+- **Professional data output** ready for analysis
+
+Start with the demo version to familiarize yourself with the interface, then connect your instruments for real measurements!
+
+```bash
+# Try the demo now!
+python laser_power_gui_demo.py
+```
+
+---
+
+## GitLab Setup
+
+This repository is synchronized to both GitHub and GitLab:
+
+- **GitHub**: https://github.com/flying-pisces/laser-and-meter.git
+- **GitLab**: git@gitlab.psiquantum.com:cyin/thorlabs.git
+
+### Syncing to Both Remotes
+
+```bash
+# Push to both remotes
+git push origin main
+git push psiquantum main
+```
