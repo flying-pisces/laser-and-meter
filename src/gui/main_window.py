@@ -54,9 +54,9 @@ class InstrumentStatus(ttk.Frame):
             name_lbl.grid(row=row, column=0, padx=5, pady=2, sticky=tk.W)
 
             # Status indicator
-            status_lbl = ttk.Label(self, text="●", foreground="gray", font=("Arial", 14))
             status_frame = ttk.Frame(self)
             status_frame.grid(row=row, column=1, padx=5, pady=2)
+            status_lbl = ttk.Label(status_frame, text="●", foreground="gray", font=("Arial", 14))
             status_lbl.pack(side=tk.LEFT)
             status_text = ttk.Label(status_frame, text="Unknown")
             status_text.pack(side=tk.LEFT, padx=5)

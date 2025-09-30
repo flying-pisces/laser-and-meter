@@ -1,0 +1,29 @@
+#!/bin/bash
+# gsync: Git sync command to add, commit, and push to both GitHub and GitLab
+
+# Check if a commit message was provided
+if [ -z "$1" ]; then
+    echo "Error: Please provide a commit message"
+    echo "Usage: gsync \"your commit message\""
+    exit 1
+fi
+
+COMMIT_MESSAGE="$1"
+
+# Add all changes
+echo "Adding all changes..."
+git add .
+
+# Create commit
+echo "Creating commit..."
+git commit -m "$COMMIT_MESSAGE"
+
+# Push to GitHub (origin)
+echo "Pushing to GitHub..."
+git push origin master
+
+# Push to PsiQuantum GitLab
+echo "Pushing to PsiQuantum GitLab..."
+git push psiquantum master
+
+echo "✓ Successfully synced to both GitHub and GitLab"

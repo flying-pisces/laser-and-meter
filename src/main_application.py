@@ -129,7 +129,7 @@ class TestApplication:
         self.signal_laser = SignalLaserDriver()
 
         # Power Meters
-        self.meter1 = KeysightN7748CDriver(ip_address="169.254.229.215", channel=1)
+        self.meter1 = KeysightN7748CDriver(resource_name="TCPIP0::K-N7748C-00152::inst0::INSTR", channel=1)
         self.meter2 = ThorlabsPM100USBDriver()
 
         logger.info("Instrument drivers initialized")
@@ -171,10 +171,11 @@ class TestApplication:
 
             # Test Power Meter 1 (N7748C)
             meter1_connected = self.meter1.connect()
+            meter1_identity = self.meter1.get_identity() if meter1_connected else "Not Found"
             self.root.after(0, lambda: self.status_frame.set_status(
                 "meter1", meter1_connected,
-                f"{self.meter1.ip_address} (Channel {self.meter1.channel})",
-                "Keysight N7748C" if meter1_connected else "Not Found"
+                f"{self.meter1.display_name} (Ch{self.meter1.channel})",
+                meter1_identity
             ))
 
             # Test Power Meter 2 (PM100USB)

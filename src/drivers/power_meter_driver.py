@@ -21,32 +21,48 @@ class PowerMeterType(Enum):
 class KeysightN7748CDriver:
     """
     Driver for Keysight N7748C Power Meter
-    Connected via HTTP/TCP at 169.254.229.215
+    Connected via TCPIP/VXI-11 at 169.254.229.215
     """
 
-    def __init__(self, ip_address: str = "169.254.229.215", channel: int = 1):
+    def __init__(self, resource_name: str = "TCPIP0::K-N7748C-00152::inst0::INSTR", channel: int = 1):
         """
         Initialize Keysight N7748C driver
 
         Args:
-            ip_address: IP address of the power meter
+            resource_name: VISA resource string for the power meter
             channel: Channel number (1-4, typically 1)
         """
-        self.ip_address = ip_address
+        self.resource_name = resource_name
         self.channel = channel
-        self.base_url = f"http://{ip_address}"
-        self.session = requests.Session()
-        self.session.timeout = 5
+        # Extract display name from resource string
+        if "TCPIP" in resource_name:
+            parts = resource_name.split("::")
+            self.display_name = parts[1] if len(parts) > 1 else resource_name
+        else:
+            self.display_name = resource_name
+        self.instrument = None
+        self.rm = None
         self.is_connected = False
 
     def connect(self) -> bool:
         """Test connection to power meter"""
         try:
-            response = self.session.get(f"{self.base_url}/", timeout=3)
-            self.is_connected = response.status_code == 200
-            if self.is_connected:
-                logger.info(f"Keysight N7748C connected at {self.ip_address}")
-            return self.is_connected
+            self.rm = pyvisa.ResourceManager()
+            self.instrument = self.rm.open_resource(self.resource_name)
+
+            # Configure communication
+            self.instrument.timeout = 5000
+            self.instrument.write_termination = '\n'
+            self.instrument.read_termination = '\n'
+
+            # Test connection
+            idn = self.instrument.query("*IDN?")
+            logger.info(f"Keysight N7748C connected: {idn.strip()}")
+
+            self.instrument.write("*CLS")
+            self.is_connected = True
+            return True
+
         except Exception as e:
             logger.error(f"Failed to connect to N7748C: {e}")
             self.is_connected = False
@@ -54,9 +70,25 @@ class KeysightN7748CDriver:
 
     def disconnect(self) -> None:
         """Close connection"""
-        self.session.close()
-        self.is_connected = False
-        logger.info("Keysight N7748C disconnected")
+        if self.instrument:
+            try:
+                self.instrument.close()
+                logger.info("Keysight N7748C disconnected")
+            except Exception as e:
+                logger.error(f"Error disconnecting N7748C: {e}")
+            finally:
+                self.instrument = None
+                self.is_connected = False
+
+    def get_identity(self) -> str:
+        """Get instrument identification"""
+        if not self.is_connected:
+            return "Not Connected"
+        try:
+            return self.instrument.query("*IDN?").strip()
+        except Exception as e:
+            logger.error(f"Failed to get identity: {e}")
+            return "Error"
 
     def get_power_dbm(self) -> Optional[float]:
         """
@@ -68,40 +100,23 @@ class KeysightN7748CDriver:
         if not self.is_connected:
             return None
 
-        # Try multiple possible API endpoints
-        endpoints = [
-            f"/api/power/channel{self.channel}",
-            f"/api/v1/power/{self.channel}",
-            f"/power/{self.channel}",
-            f"/channel{self.channel}/power",
-            f"/api/measurement/channel{self.channel}"
-        ]
+        try:
+            # Read power from specified channel
+            # N7748C uses :READ:CHANnel<n>:POWer:DC? or :FETCh:CHANnel<n>:POWer:DC?
+            power_w = float(self.instrument.query(f":READ:CHAN{self.channel}:POW?"))
 
-        for endpoint in endpoints:
-            try:
-                response = self.session.get(f"{self.base_url}{endpoint}", timeout=2)
-                if response.status_code == 200:
-                    # Try JSON parsing
-                    try:
-                        data = response.json()
-                        if isinstance(data, dict):
-                            # Look for power value in various keys
-                            for key in ['power', 'power_dbm', 'value', 'reading', 'measurement']:
-                                if key in data:
-                                    return float(data[key])
-                        elif isinstance(data, (int, float)):
-                            return float(data)
-                    except:
-                        # Try plain text parsing
-                        try:
-                            return float(response.text.strip())
-                        except:
-                            pass
-            except:
-                continue
+            # Convert W to dBm: dBm = 10*log10(W*1000)
+            if power_w > 0:
+                import math
+                power_dbm = 10 * math.log10(power_w * 1000)
+                return power_dbm
+            else:
+                logger.warning(f"Invalid power reading: {power_w} W")
+                return None
 
-        logger.warning(f"Could not read power from channel {self.channel}")
-        return None
+        except Exception as e:
+            logger.error(f"Failed to read power from channel {self.channel}: {e}")
+            return None
 
     def get_power_mw(self) -> Optional[float]:
         """Get power reading in milliwatts"""
