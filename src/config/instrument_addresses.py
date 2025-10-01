@@ -42,3 +42,12 @@ SIGNAL_LASER_POWERS_DBM = [0, 1, 3, 5, 7, 9, 11, 13, 15, 17]
 # Test Parameters
 DEFAULT_STABILIZATION_TIME_S = 2.0  # Time to wait after setting parameters
 DEFAULT_READINGS_PER_POINT = 5  # Number of readings to average per point
+
+# Dictionary format for easier access
+INSTRUMENT_ADDRESSES = {
+    "pump_laser_1": PUMP_LASER_1_ADDRESS,
+    "pump_laser_2": PUMP_LASER_2_ADDRESS,
+    "signal_laser": SIGNAL_LASER_ADDRESS,
+    "power_meter_1": KEYSIGHT_N7748C_RESOURCE,
+    "power_meter_2": THORLABS_PM100USB_ADDRESS
+}

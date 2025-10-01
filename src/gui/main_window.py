@@ -129,12 +129,23 @@ class TestConfigFrame(ttk.Frame):
 
     def setup_ui(self):
         """Setup test configuration UI"""
+        # Test sequence overview
+        overview_frame = ttk.LabelFrame(self, text="Test Sequence Overview", padding=10)
+        overview_frame.pack(fill=tk.X, padx=5, pady=5)
+
+        overview_text = (
+            "Total iterations: 130 (10 signal power levels × 13 pump current steps)\n"
+            "For each signal power level, both pump lasers sweep through 13 current steps\n"
+            "Power readings taken from both Meter #1 (N7748C) and Meter #2 (PM100USB)"
+        )
+        ttk.Label(overview_frame, text=overview_text, justify=tk.LEFT).pack(anchor=tk.W)
+
         # Pump laser current settings (from SOW0)
-        current_frame = ttk.LabelFrame(self, text="Pump Laser Current Settings", padding=10)
+        current_frame = ttk.LabelFrame(self, text="Pump Laser Current Settings (13 Steps)", padding=10)
         current_frame.pack(fill=tk.BOTH, expand=True, padx=5, pady=5)
 
         # SOW0 current values
-        ttk.Label(current_frame, text="Test sequence currents (13 points):").pack(anchor=tk.W)
+        ttk.Label(current_frame, text="Current sequence for each signal power level:").pack(anchor=tk.W)
 
         self.current_table_frame = ttk.Frame(current_frame)
         self.current_table_frame.pack(fill=tk.BOTH, expand=True, pady=5)
@@ -172,16 +183,21 @@ class TestConfigFrame(ttk.Frame):
                 row=idx, column=2, padx=5, pady=2)
 
         # Signal laser settings (from SOW1)
-        signal_frame = ttk.LabelFrame(self, text="Signal Laser Settings", padding=10)
+        signal_frame = ttk.LabelFrame(self, text="Signal Laser Power Levels (10 Steps)", padding=10)
         signal_frame.pack(fill=tk.BOTH, expand=True, padx=5, pady=5)
 
-        ttk.Label(signal_frame, text="Power levels to test (dBm):").pack(anchor=tk.W)
+        ttk.Label(signal_frame, text="Signal power sweep (outer loop - 10 values):").pack(anchor=tk.W)
 
         self.signal_powers = [0, 1, 3, 5, 7, 9, 11, 13, 15, 17]
 
         power_display = ttk.Label(signal_frame,
-                                 text=", ".join(str(p) for p in self.signal_powers) + " dBm")
-        power_display.pack(anchor=tk.W, padx=20)
+                                 text=", ".join(str(p) for p in self.signal_powers) + " dBm",
+                                 font=("Arial", 9, "bold"))
+        power_display.pack(anchor=tk.W, padx=20, pady=5)
+
+        ttk.Label(signal_frame,
+                 text="At each signal level, pump lasers sweep through all 13 current steps",
+                 foreground="blue").pack(anchor=tk.W, padx=20)
 
         # Test parameters
         param_frame = ttk.LabelFrame(self, text="Test Parameters", padding=10)
@@ -233,14 +249,15 @@ class ResultsFrame(ttk.Frame):
 
         # Create treeview with scrollbars
         self.tree = ttk.Treeview(table_frame, columns=(
-            "item", "pump1_ma", "pump2_ma", "signal_dbm", "meter1_dbm", "meter2_dbm", "timestamp"
+            "iteration", "signal_dbm", "item", "pump1_ma", "pump2_ma", "meter1_dbm", "meter2_dbm", "timestamp"
         ), show='headings', height=15)
 
         # Define headings
-        self.tree.heading("item", text="Item#")
+        self.tree.heading("iteration", text="Iteration")
+        self.tree.heading("signal_dbm", text="Signal (dBm)")
+        self.tree.heading("item", text="Step#")
         self.tree.heading("pump1_ma", text="Pump#1 (mA)")
         self.tree.heading("pump2_ma", text="Pump#2 (mA)")
-        self.tree.heading("signal_dbm", text="Signal (dBm)")
         self.tree.heading("meter1_dbm", text="Meter#1 (dBm)")
         self.tree.heading("meter2_dbm", text="Meter#2 (dBm)")
         self.tree.heading("timestamp", text="Timestamp")
@@ -282,11 +299,26 @@ class ResultsFrame(ttk.Frame):
         self.start_callback = None
         self.stop_callback = None
 
-    def add_result(self, item, pump1_ma, pump2_ma, signal_dbm, meter1_dbm, meter2_dbm):
-        """Add a result to the table"""
+    def add_result(self, iteration, signal_dbm, item, pump1_ma, pump2_ma, meter1_dbm, meter2_dbm):
+        """
+        Add a result to the table
+
+        Args:
+            iteration: Overall iteration number (1-130)
+            signal_dbm: Signal laser power in dBm
+            item: Current step number (1-13)
+            pump1_ma: Pump laser #1 current in mA
+            pump2_ma: Pump laser #2 current in mA
+            meter1_dbm: Meter #1 reading in dBm
+            meter2_dbm: Meter #2 reading in dBm
+        """
         timestamp = datetime.now().strftime("%H:%M:%S")
         self.tree.insert("", tk.END, values=(
-            item, f"{pump1_ma:.1f}", f"{pump2_ma:.1f}", f"{signal_dbm:.1f}",
+            iteration,
+            f"{signal_dbm:.1f}",
+            item,
+            f"{pump1_ma:.1f}",
+            f"{pump2_ma:.1f}",
             f"{meter1_dbm:.2f}" if meter1_dbm else "N/A",
             f"{meter2_dbm:.2f}" if meter2_dbm else "N/A",
             timestamp
@@ -302,6 +334,9 @@ class ResultsFrame(ttk.Frame):
         self.progress_bar["value"] = current
         if message:
             self.progress_var.set(message)
+        else:
+            # Show progress as iteration/total (e.g., "Iteration 45/130")
+            self.progress_var.set(f"Iteration {current}/{total}")
 
     def on_start(self):
         if self.start_callback:
@@ -330,7 +365,7 @@ class ResultsFrame(ttk.Frame):
         if filename:
             with open(filename, 'w', newline='') as f:
                 # Write header
-                f.write("Item,Pump1_mA,Pump2_mA,Signal_dBm,Meter1_dBm,Meter2_dBm,Timestamp\n")
+                f.write("Iteration,Signal_dBm,Step,Pump1_mA,Pump2_mA,Meter1_dBm,Meter2_dBm,Timestamp\n")
 
                 # Write data
                 for item in self.tree.get_children():
