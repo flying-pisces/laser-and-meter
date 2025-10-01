@@ -4,17 +4,22 @@ Comprehensive Test GUI for Multi-Instrument Laser Characterization
 
 Features:
 - 5 instruments: 2 pump lasers, 1 signal laser, 2 power meters
-- 3-column independent selection: Pump1 (13 values), Pump2 (13 values), Signal (10 values)
+- Paired pump laser selection (Pump1 + Pump2 share checkboxes)
+- Independent signal laser selection
 - Real-time power meter displays (Meter 1 & Meter 2)
 - Automated test sweep with progress tracking
 - Data export to CSV/Excel
 - Plotting capabilities
 - File upload for test configuration
 
+Test Logic:
+- Pump pairs (13 pairs) × Signal values (10 values) = Total iterations
+- Example: 2 pump pairs selected × 5 signal values = 10 tests
+
 Instruments:
 1. Pump Laser 1: Thorlabs CLD1015 (M01093719)
 2. Pump Laser 2: Thorlabs CLD1015 (M00859480)
-3. Signal Laser: Agilent 8164A (GPIB)
+3. Signal Laser: Agilent 8164A (GPIB) - Current in mA
 4. Power Meter 1: Keysight N7748C (TCPIP) - Channel 1
 5. Power Meter 2: Thorlabs PM100USB (USB .NET)
 """
@@ -65,12 +70,8 @@ PUMP_CURRENT_PAIRS = [
     (13, 100, 100),
 ]
 
-# Extract pump1 and pump2 values separately
-PUMP1_CURRENTS_MA = [pair[1] for pair in PUMP_CURRENT_PAIRS]  # 13 values
-PUMP2_CURRENTS_MA = [pair[2] for pair in PUMP_CURRENT_PAIRS]  # 13 values
-
-# SOW1: 10 signal power levels from specification
-SIGNAL_POWER_LEVELS_DBM = [0, 1, 3, 5, 7, 9, 11, 13, 15, 17]
+# SOW1: 10 signal laser current settings (mA, not dBm - that was a typo)
+SIGNAL_LASER_CURRENTS_MA = [0, 1, 3, 5, 7, 9, 11, 13, 15, 17]
 
 
 class InstrumentPanel(ttk.LabelFrame):
@@ -175,13 +176,114 @@ class PowerMeterDisplay(ttk.LabelFrame):
             self.mw_var.set("")
 
 
-class EditableTestColumn(ttk.LabelFrame):
-    """Editable column with checkboxes and entry fields for test parameters"""
+class PairedPumpLaserPanel(ttk.LabelFrame):
+    """Paired pump laser panel with shared checkboxes for Pump1 and Pump2"""
 
-    def __init__(self, parent, title, values, unit=""):
-        super().__init__(parent, text=title, padding=10)
-        self.values = values
-        self.unit = unit
+    def __init__(self, parent):
+        super().__init__(parent, text="Pump Laser Current Pairs (mA)", padding=10)
+        self.checkboxes = []
+        self.pump1_entries = []
+        self.pump2_entries = []
+        self.setup_ui()
+
+    def setup_ui(self):
+        """Create scrollable table with shared checkboxes"""
+        # Canvas with scrollbar
+        canvas = tk.Canvas(self, height=300, width=400)
+        scrollbar = ttk.Scrollbar(self, orient="vertical", command=canvas.yview)
+        canvas.configure(yscrollcommand=scrollbar.set)
+
+        scrollable_frame = ttk.Frame(canvas)
+        canvas.create_window((0, 0), window=scrollable_frame, anchor="nw")
+
+        def on_frame_configure(event):
+            canvas.configure(scrollregion=canvas.bbox("all"))
+
+        scrollable_frame.bind("<Configure>", on_frame_configure)
+
+        # Headers
+        headers = ["✓", "Item", "Pump Laser 1 (mA)", "Pump Laser 2 (mA)"]
+        for col, header in enumerate(headers):
+            ttk.Label(scrollable_frame, text=header, font=('Arial', 9, 'bold')).grid(
+                row=0, column=col, padx=5, pady=5
+            )
+
+        # Data rows - shared checkbox for both pump lasers
+        for idx, (item_num, pump1, pump2) in enumerate(PUMP_CURRENT_PAIRS, start=1):
+            # Shared checkbox for this pump pair
+            var = tk.BooleanVar(value=True)  # All checked by default
+            cb = ttk.Checkbutton(scrollable_frame, variable=var)
+            cb.grid(row=idx, column=0, padx=5, pady=2)
+            self.checkboxes.append(var)
+
+            # Item number
+            ttk.Label(scrollable_frame, text=str(item_num), width=5).grid(
+                row=idx, column=1, padx=5, pady=2
+            )
+
+            # Pump 1 current (editable)
+            entry1 = ttk.Entry(scrollable_frame, width=10, justify='right')
+            entry1.insert(0, str(pump1))
+            entry1.grid(row=idx, column=2, padx=5, pady=2)
+            self.pump1_entries.append(entry1)
+
+            # Pump 2 current (editable)
+            entry2 = ttk.Entry(scrollable_frame, width=10, justify='right')
+            entry2.insert(0, str(pump2))
+            entry2.grid(row=idx, column=3, padx=5, pady=2)
+            self.pump2_entries.append(entry2)
+
+        canvas.pack(side="left", fill="both", expand=True)
+        scrollbar.pack(side="right", fill="y")
+
+        # Selection buttons
+        btn_frame = ttk.Frame(self)
+        btn_frame.pack(fill='x', pady=(10, 0))
+
+        ttk.Button(btn_frame, text="Select All", command=self.select_all, width=12).pack(side='left', padx=5)
+        ttk.Button(btn_frame, text="Deselect All", command=self.deselect_all, width=12).pack(side='left', padx=5)
+
+    def select_all(self):
+        """Select all pump pairs"""
+        for var in self.checkboxes:
+            var.set(True)
+
+    def deselect_all(self):
+        """Deselect all pump pairs"""
+        for var in self.checkboxes:
+            var.set(False)
+
+    def get_selected_pairs(self) -> List[Tuple[float, float]]:
+        """Get selected pump current pairs as (pump1_ma, pump2_ma)"""
+        selected = []
+        for checked, entry1, entry2 in zip(self.checkboxes, self.pump1_entries, self.pump2_entries):
+            if checked.get():
+                try:
+                    pump1 = float(entry1.get())
+                    pump2 = float(entry2.get())
+                    selected.append((pump1, pump2))
+                except ValueError:
+                    continue
+        return selected
+
+    def load_values(self, pump_pairs: List[Tuple[float, float]], checked: List[bool] = None):
+        """Load pump pair values and optionally set checkbox states"""
+        for idx, (pump1, pump2) in enumerate(pump_pairs):
+            if idx < len(self.pump1_entries):
+                self.pump1_entries[idx].delete(0, tk.END)
+                self.pump1_entries[idx].insert(0, str(pump1))
+            if idx < len(self.pump2_entries):
+                self.pump2_entries[idx].delete(0, tk.END)
+                self.pump2_entries[idx].insert(0, str(pump2))
+            if checked and idx < len(self.checkboxes):
+                self.checkboxes[idx].set(checked[idx])
+
+
+class SignalLaserPanel(ttk.LabelFrame):
+    """Signal laser current selection panel (independent from pump lasers)"""
+
+    def __init__(self, parent):
+        super().__init__(parent, text="Signal Laser Current (mA)", padding=10)
         self.checkboxes = []
         self.entries = []
         self.setup_ui()
@@ -189,7 +291,7 @@ class EditableTestColumn(ttk.LabelFrame):
     def setup_ui(self):
         """Create scrollable column with checkboxes and editable values"""
         # Canvas with scrollbar
-        canvas = tk.Canvas(self, height=300, width=180)
+        canvas = tk.Canvas(self, height=300, width=200)
         scrollbar = ttk.Scrollbar(self, orient="vertical", command=canvas.yview)
         canvas.configure(yscrollcommand=scrollbar.set)
 
@@ -205,12 +307,12 @@ class EditableTestColumn(ttk.LabelFrame):
         ttk.Label(scrollable_frame, text="✓", font=('Arial', 9, 'bold')).grid(
             row=0, column=0, padx=5, pady=5
         )
-        ttk.Label(scrollable_frame, text=f"Value {self.unit}", font=('Arial', 9, 'bold')).grid(
+        ttk.Label(scrollable_frame, text="Current (mA)", font=('Arial', 9, 'bold')).grid(
             row=0, column=1, padx=5, pady=5
         )
 
         # Data rows with checkboxes and editable entries
-        for idx, value in enumerate(self.values, start=1):
+        for idx, current_ma in enumerate(SIGNAL_LASER_CURRENTS_MA, start=1):
             # Checkbox
             var = tk.BooleanVar(value=True)  # All checked by default
             cb = ttk.Checkbutton(scrollable_frame, variable=var)
@@ -219,7 +321,7 @@ class EditableTestColumn(ttk.LabelFrame):
 
             # Editable entry
             entry = ttk.Entry(scrollable_frame, width=10, justify='right')
-            entry.insert(0, str(value))
+            entry.insert(0, str(current_ma))
             entry.grid(row=idx, column=1, padx=5, pady=2)
             self.entries.append(entry)
 
@@ -230,37 +332,37 @@ class EditableTestColumn(ttk.LabelFrame):
         btn_frame = ttk.Frame(self)
         btn_frame.pack(fill='x', pady=(10, 0))
 
-        ttk.Button(btn_frame, text="Select All", command=self.select_all, width=10).pack(side='top', pady=2)
-        ttk.Button(btn_frame, text="Deselect All", command=self.deselect_all, width=10).pack(side='top', pady=2)
+        ttk.Button(btn_frame, text="Select All", command=self.select_all, width=12).pack(side='top', pady=2)
+        ttk.Button(btn_frame, text="Deselect All", command=self.deselect_all, width=12).pack(side='top', pady=2)
 
     def select_all(self):
-        """Select all rows"""
+        """Select all signal currents"""
         for var in self.checkboxes:
             var.set(True)
 
     def deselect_all(self):
-        """Deselect all rows"""
+        """Deselect all signal currents"""
         for var in self.checkboxes:
             var.set(False)
 
-    def get_selected_values(self) -> List[float]:
-        """Get selected values as floats"""
+    def get_selected_currents(self) -> List[float]:
+        """Get selected signal currents as floats"""
         selected = []
         for checked, entry in zip(self.checkboxes, self.entries):
             if checked.get():
                 try:
-                    value = float(entry.get())
-                    selected.append(value)
+                    current = float(entry.get())
+                    selected.append(current)
                 except ValueError:
                     continue
         return selected
 
-    def load_values_from_list(self, values: List[float], checked: List[bool] = None):
-        """Load values from a list and optionally set checkbox states"""
-        for idx, value in enumerate(values):
+    def load_values(self, currents: List[float], checked: List[bool] = None):
+        """Load signal current values and optionally set checkbox states"""
+        for idx, current in enumerate(currents):
             if idx < len(self.entries):
                 self.entries[idx].delete(0, tk.END)
-                self.entries[idx].insert(0, str(value))
+                self.entries[idx].insert(0, str(current))
             if checked and idx < len(self.checkboxes):
                 self.checkboxes[idx].set(checked[idx])
 
@@ -321,8 +423,8 @@ class ComprehensiveTestGUI:
         self.meter2_display = PowerMeterDisplay(meters_frame, "Meter 2 (PM100USB)", "green")
         self.meter2_display.pack(side='left', padx=5)
 
-        # Middle section: 3-column test parameter selection
-        matrix_frame = ttk.LabelFrame(self.root, text="Test Parameter Selection (Independent Columns)", padding=10)
+        # Middle section: Test parameter selection
+        matrix_frame = ttk.LabelFrame(self.root, text="Test Parameter Selection", padding=10)
         matrix_frame.pack(fill='both', expand=True, padx=10, pady=10)
 
         # File upload button
@@ -330,23 +432,19 @@ class ComprehensiveTestGUI:
         upload_frame.pack(fill='x', pady=(0, 10))
 
         ttk.Button(upload_frame, text="📁 Load Configuration from File", command=self.load_config_file).pack(side='left', padx=5)
-        ttk.Label(upload_frame, text="Select test parameters below or load from file", foreground="gray").pack(side='left', padx=10)
+        ttk.Label(upload_frame, text="Test iterations = Pump pairs × Signal currents", foreground="gray", font=('Arial', 9, 'italic')).pack(side='left', padx=10)
 
-        # 3 columns side by side
-        columns_frame = ttk.Frame(matrix_frame)
-        columns_frame.pack(fill='both', expand=True)
+        # 2 panels side by side: Paired pumps + Signal
+        panels_frame = ttk.Frame(matrix_frame)
+        panels_frame.pack(fill='both', expand=True)
 
-        # Column 1: Pump Laser 1
-        self.pump1_column = EditableTestColumn(columns_frame, "Pump Laser 1 (mA)", PUMP1_CURRENTS_MA, "(mA)")
-        self.pump1_column.pack(side='left', fill='both', expand=True, padx=5)
+        # Left: Paired pump lasers (wider)
+        self.pump_panel = PairedPumpLaserPanel(panels_frame)
+        self.pump_panel.pack(side='left', fill='both', expand=True, padx=5)
 
-        # Column 2: Pump Laser 2
-        self.pump2_column = EditableTestColumn(columns_frame, "Pump Laser 2 (mA)", PUMP2_CURRENTS_MA, "(mA)")
-        self.pump2_column.pack(side='left', fill='both', expand=True, padx=5)
-
-        # Column 3: Signal Laser
-        self.signal_column = EditableTestColumn(columns_frame, "Signal Power (dBm)", SIGNAL_POWER_LEVELS_DBM, "(dBm)")
-        self.signal_column.pack(side='left', fill='both', expand=True, padx=5)
+        # Right: Signal laser
+        self.signal_panel = SignalLaserPanel(panels_frame)
+        self.signal_panel.pack(side='left', fill='both', expand=True, padx=5)
 
         # Bottom section: Control buttons, progress, and status
         control_frame = ttk.Frame(self.root, padding=10)
@@ -385,32 +483,31 @@ class ComprehensiveTestGUI:
             with open(filename, 'r') as f:
                 lines = f.readlines()
 
-            # Parse file format: pump1_values, pump2_values, signal_values
-            # Example format:
-            # PUMP1: 1411,1200,1100,1000
-            # PUMP2: 1335,1200,1100,1020
-            # SIGNAL: 0,1,3,5,7
+            # Parse file format:
+            # PUMP_PAIRS: pump1_1,pump2_1; pump1_2,pump2_2; ...
+            # SIGNAL: current1,current2,current3,...
 
-            pump1_values = []
-            pump2_values = []
-            signal_values = []
+            pump_pairs = []
+            signal_currents = []
 
             for line in lines:
                 line = line.strip()
-                if line.startswith("PUMP1:"):
-                    pump1_values = [float(x.strip()) for x in line.split(":")[1].split(",")]
-                elif line.startswith("PUMP2:"):
-                    pump2_values = [float(x.strip()) for x in line.split(":")[1].split(",")]
+                if line.startswith("PUMP_PAIRS:"):
+                    # Format: PUMP_PAIRS: 1411,1335; 1200,1200; 1100,1100
+                    pairs_str = line.split(":")[1].strip()
+                    for pair_str in pairs_str.split(";"):
+                        if pair_str.strip():
+                            parts = pair_str.split(",")
+                            if len(parts) == 2:
+                                pump_pairs.append((float(parts[0].strip()), float(parts[1].strip())))
                 elif line.startswith("SIGNAL:"):
-                    signal_values = [float(x.strip()) for x in line.split(":")[1].split(",")]
+                    signal_currents = [float(x.strip()) for x in line.split(":")[1].split(",")]
 
             # Apply to GUI
-            if pump1_values:
-                self.pump1_column.load_values_from_list(pump1_values)
-            if pump2_values:
-                self.pump2_column.load_values_from_list(pump2_values)
-            if signal_values:
-                self.signal_column.load_values_from_list(signal_values)
+            if pump_pairs:
+                self.pump_panel.load_values(pump_pairs)
+            if signal_currents:
+                self.signal_panel.load_values(signal_currents)
 
             messagebox.showinfo("Configuration Loaded", f"Loaded configuration from {os.path.basename(filename)}")
 
@@ -504,23 +601,21 @@ class ComprehensiveTestGUI:
             return
 
         # Get selected values
-        pump1_values = self.pump1_column.get_selected_values()
-        pump2_values = self.pump2_column.get_selected_values()
-        signal_values = self.signal_column.get_selected_values()
+        pump_pairs = self.pump_panel.get_selected_pairs()
+        signal_currents = self.signal_panel.get_selected_currents()
 
-        if not pump1_values or not pump2_values or not signal_values:
-            messagebox.showwarning("No Selection", "Please select at least one value from each column")
+        if not pump_pairs or not signal_currents:
+            messagebox.showwarning("No Selection", "Please select at least one pump pair and one signal current")
             return
 
-        # Calculate total combinations
-        total_points = len(pump1_values) * len(pump2_values) * len(signal_values)
+        # Calculate total iterations: pump_pairs × signal_currents
+        total_points = len(pump_pairs) * len(signal_currents)
 
         # Confirm with user
         msg = f"Start test sweep?\n\n"
-        msg += f"Pump1: {len(pump1_values)} values\n"
-        msg += f"Pump2: {len(pump2_values)} values\n"
-        msg += f"Signal: {len(signal_values)} values\n"
-        msg += f"\nTotal measurements: {total_points}"
+        msg += f"Pump pairs: {len(pump_pairs)}\n"
+        msg += f"Signal currents: {len(signal_currents)}\n"
+        msg += f"\nTotal measurements: {total_points} ({len(pump_pairs)} × {len(signal_currents)})"
 
         if not messagebox.askyesno("Confirm Test", msg):
             return
@@ -529,63 +624,59 @@ class ComprehensiveTestGUI:
         self.test_running = True
         self.stop_requested = False
         self.test_data = []
-        threading.Thread(target=self._run_test_sweep, args=(pump1_values, pump2_values, signal_values), daemon=True).start()
+        threading.Thread(target=self._run_test_sweep, args=(pump_pairs, signal_currents), daemon=True).start()
 
-    def _run_test_sweep(self, pump1_values, pump2_values, signal_values):
+    def _run_test_sweep(self, pump_pairs, signal_currents):
         """Run the test sweep (background thread)"""
-        total_points = len(pump1_values) * len(pump2_values) * len(signal_values)
+        total_points = len(pump_pairs) * len(signal_currents)
         current_point = 0
 
         try:
-            # Triple nested loop for all combinations
-            for pump1_current in pump1_values:
+            # Nested loop: pump_pairs × signal_currents
+            for pump1_ma, pump2_ma in pump_pairs:
                 if self.stop_requested:
                     break
 
-                for pump2_current in pump2_values:
+                # Set pump currents
+                if self.pump1 and self.pump1.is_connected:
+                    self.pump1.set_current_ma(pump1_ma)
+                if self.pump2 and self.pump2.is_connected:
+                    self.pump2.set_current_ma(pump2_ma)
+
+                time.sleep(2)  # Stabilization time for pumps
+
+                for signal_ma in signal_currents:
                     if self.stop_requested:
                         break
 
-                    # Set pump currents
-                    if self.pump1 and self.pump1.is_connected:
-                        self.pump1.set_current_ma(pump1_current)
-                    if self.pump2 and self.pump2.is_connected:
-                        self.pump2.set_current_ma(pump2_current)
+                    current_point += 1
+                    progress = (current_point / total_points) * 100
 
-                    time.sleep(2)  # Stabilization time
+                    # Set signal current
+                    if self.signal and self.signal.is_connected:
+                        self.signal.set_current_ma(signal_ma)
 
-                    for signal_power in signal_values:
-                        if self.stop_requested:
-                            break
+                    time.sleep(2)  # Stabilization time for signal
 
-                        current_point += 1
-                        progress = (current_point / total_points) * 100
+                    # Update status
+                    status_msg = f"Point {current_point}/{total_points}: Pump1={pump1_ma}mA, Pump2={pump2_ma}mA, Signal={signal_ma}mA"
+                    self.root.after(0, lambda s=status_msg: self.status_var.set(s))
+                    self.root.after(0, lambda p=progress: self.progress_var.set(p))
 
-                        # Set signal power
-                        if self.signal and self.signal.is_connected:
-                            self.signal.set_power_dbm(signal_power)
+                    # Read power meters
+                    meter1_dbm = self.meter1.get_power_dbm() if self.meter1 and self.meter1.is_connected else None
+                    meter2_dbm = self.meter2.get_power_dbm() if self.meter2 and self.meter2.is_connected else None
 
-                        time.sleep(2)  # Stabilization time
-
-                        # Update status
-                        status_msg = f"Point {current_point}/{total_points}: Pump1={pump1_current}mA, Pump2={pump2_current}mA, Signal={signal_power}dBm"
-                        self.root.after(0, lambda s=status_msg: self.status_var.set(s))
-                        self.root.after(0, lambda p=progress: self.progress_var.set(p))
-
-                        # Read power meters
-                        meter1_dbm = self.meter1.get_power_dbm() if self.meter1 and self.meter1.is_connected else None
-                        meter2_dbm = self.meter2.get_power_dbm() if self.meter2 and self.meter2.is_connected else None
-
-                        # Store data
-                        data_point = {
-                            'timestamp': datetime.now().isoformat(),
-                            'pump1_current_ma': pump1_current,
-                            'pump2_current_ma': pump2_current,
-                            'signal_power_dbm': signal_power,
-                            'meter1_power_dbm': meter1_dbm,
-                            'meter2_power_dbm': meter2_dbm,
-                        }
-                        self.test_data.append(data_point)
+                    # Store data
+                    data_point = {
+                        'timestamp': datetime.now().isoformat(),
+                        'pump1_current_ma': pump1_ma,
+                        'pump2_current_ma': pump2_ma,
+                        'signal_current_ma': signal_ma,
+                        'meter1_power_dbm': meter1_dbm,
+                        'meter2_power_dbm': meter2_dbm,
+                    }
+                    self.test_data.append(data_point)
 
             # Test complete
             if self.stop_requested:
