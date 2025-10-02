@@ -13,13 +13,14 @@ Features:
 - File upload for test configuration
 
 Test Logic:
-- Pump pairs (13 pairs) × Signal values (10 values) = Total iterations
-- Example: 2 pump pairs selected × 5 signal values = 10 tests
+- Pump pairs (18 pairs) × Signal powers (10 dBm values) = Total iterations
+- Example: 3 pump pairs selected × 5 signal powers = 15 tests
+- Yellow line limits: Values above yellow line unchecked by default for safety
 
 Instruments:
-1. Pump Laser 1: Thorlabs CLD1015 (M01093719)
-2. Pump Laser 2: Thorlabs CLD1015 (M00859480)
-3. Signal Laser: Agilent 8164A (GPIB) - Current in mA
+1. Pump Laser 1: Thorlabs CLD1015 (M01093719) - Current in mA
+2. Pump Laser 2: Thorlabs CLD1015 (M00859480) - Current in mA
+3. Signal Laser: Agilent 8164A (GPIB) - Power in dBm
 4. Power Meter 1: Keysight N7748C (TCPIP) - Channel 1
 5. Power Meter 2: Thorlabs PM100USB (USB .NET)
 """
@@ -43,7 +44,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'Python-Driver-for-Th
 
 # Import drivers
 from src.drivers.pump_laser_driver import PumpLaserDriver
-from src.drivers.signal_laser_driver import SignalLaserDriver
+from signallaser.hp8164a import HP8164A as SignalLaserDriver
 from src.drivers.power_meter_driver_dotnet import KeysightN7748CDriver, ThorlabsPM100USBDriver
 from src.config.instrument_addresses import (
     PUMP_LASER_1_ADDRESS,
@@ -53,25 +54,32 @@ from src.config.instrument_addresses import (
     THORLABS_PM100USB_ADDRESS as POWER_METER_PM100USB_ADDRESS
 )
 
-# SOW0: 13 pump current pairs from specification
+# SOW: Pump current pairs from specification
+# Yellow line limits: Pump#1 max=50mA, Pump#2 max=200mA (below yellow line for safe testing)
 PUMP_CURRENT_PAIRS = [
-    (1, 1411, 1335),
-    (2, 1200, 1200),
-    (3, 1100, 1100),
-    (4, 1000, 1020),
-    (5, 900, 900),
-    (6, 800, 800),
-    (7, 700, 700),
-    (8, 600, 600),
-    (9, 512, 509),
-    (10, 400, 400),
-    (11, 300, 300),
-    (12, 200, 200),
-    (13, 100, 100),
+    # (Item#, Pump1 mA, Pump2 mA, Default_Checked)
+    (1, 1450, 1300, False),
+    (2, 1400, 1200, False),
+    (3, 1300, 1100, False),
+    (4, 1200, 1000, False),
+    (5, 1100, 900, False),
+    (6, 1000, 800, False),
+    (7, 900, 700, False),
+    (8, 800, 600, False),
+    (9, 700, 500, False),
+    (10, 600, 400, False),
+    (11, 500, 300, False),
+    (12, 400, 200, False),
+    (13, 300, 100, False),
+    (14, 200, 100, False),
+    (15, 100, 100, False),
+    (16, 50, 200, True),   # Below yellow line - safe default
+    (17, 50, 100, True),   # Below yellow line - safe default
+    (18, 50, 50, True),    # Below yellow line - ADDED per SOW (extend Pump2 to 50mA)
 ]
 
-# SOW1: 10 signal laser current settings (mA, not dBm - that was a typo)
-SIGNAL_LASER_CURRENTS_MA = [0, 1, 3, 5, 7, 9, 11, 13, 15, 17]
+# SOW1: 10 signal laser power settings (dBm)
+SIGNAL_LASER_POWERS_DBM = [0, 1, 3, 5, 7, 9, 11, 13, 15, 17]
 
 
 class InstrumentPanel(ttk.LabelFrame):
@@ -167,13 +175,162 @@ class PowerMeterDisplay(ttk.LabelFrame):
 
     def update_reading(self, dbm: Optional[float]):
         """Update power reading"""
-        if dbm is not None and dbm > -199:
+        if dbm is not None:
             self.dbm_var.set(f"{dbm:.2f} dBm")
-            mw = 10 ** (dbm / 10.0)
-            self.mw_var.set(f"{mw:.6f} mW")
+            # Calculate mW from dBm
+            if dbm > -100:  # Only show mW for meaningful signals
+                mw = 10 ** (dbm / 10.0)
+                self.mw_var.set(f"{mw:.6f} mW")
+            else:
+                self.mw_var.set(f"{10 ** (dbm / 10.0):.6e} mW")
         else:
             self.dbm_var.set("--- dBm")
             self.mw_var.set("")
+
+
+class LaserCurrentDisplay(ttk.LabelFrame):
+    """Real-time laser current display (for pump lasers) with set/actual comparison"""
+
+    def __init__(self, parent, laser_name, color="orange"):
+        super().__init__(parent, text=laser_name, padding=10)
+        self.color = color
+        self.actual_var = tk.StringVar(value="---")
+        self.set_var = tk.StringVar(value="---")
+        self.diff_var = tk.StringVar(value="")
+        self.setup_ui()
+
+    def setup_ui(self):
+        """Create display widgets with labeled set/actual comparison"""
+        # Frame for set value
+        set_frame = ttk.Frame(self)
+        set_frame.pack(fill='x', pady=(5, 2))
+
+        ttk.Label(
+            set_frame,
+            text="Set:",
+            font=('Arial', 10, 'bold'),
+            foreground="gray"
+        ).pack(side='left', padx=(5, 5))
+
+        ttk.Label(
+            set_frame,
+            textvariable=self.set_var,
+            font=('Arial', 16),
+            foreground="gray"
+        ).pack(side='left')
+
+        # Frame for actual value (emphasized)
+        actual_frame = ttk.Frame(self)
+        actual_frame.pack(fill='x', pady=2)
+
+        ttk.Label(
+            actual_frame,
+            text="Actual:",
+            font=('Arial', 10, 'bold'),
+            foreground=self.color
+        ).pack(side='left', padx=(5, 5))
+
+        ttk.Label(
+            actual_frame,
+            textvariable=self.actual_var,
+            font=('Arial', 20, 'bold'),
+            foreground=self.color
+        ).pack(side='left')
+
+        # Difference indicator (small, italic)
+        diff_label = ttk.Label(
+            self,
+            textvariable=self.diff_var,
+            font=('Arial', 9, 'italic'),
+            foreground="darkred",
+            anchor='center'
+        )
+        diff_label.pack(pady=(0, 5))
+
+    def update_reading(self, current_ma: Optional[float], setpoint_ma: Optional[float] = None):
+        """Update current reading with optional setpoint comparison"""
+        if current_ma is not None:
+            self.actual_var.set(f"{current_ma:.2f} mA")
+
+            if setpoint_ma is not None:
+                self.set_var.set(f"{setpoint_ma:.2f} mA")
+                diff = current_ma - setpoint_ma
+                diff_sign = "+" if diff > 0 else ""
+
+                # Color code difference based on magnitude
+                if abs(diff) < 0.1:
+                    self.diff_var.set(f"(Δ {diff_sign}{diff:.2f} mA) ✓")
+                else:
+                    self.diff_var.set(f"(Δ {diff_sign}{diff:.2f} mA)")
+            else:
+                self.set_var.set("--- mA")
+                self.diff_var.set("")
+        else:
+            self.actual_var.set("--- mA")
+            self.set_var.set("--- mA")
+            self.diff_var.set("")
+
+
+class SignalLaserPowerDisplay(ttk.LabelFrame):
+    """Real-time signal laser power display (in dBm) with set/get comparison"""
+
+    def __init__(self, parent, laser_name, color="purple"):
+        super().__init__(parent, text=laser_name, padding=10)
+        self.color = color
+        self.set_var = tk.StringVar(value="---")
+        self.get_var = tk.StringVar(value="---")
+        self.setup_ui()
+
+    def setup_ui(self):
+        """Create display widgets with labeled set/get comparison"""
+        # Frame for set value
+        set_frame = ttk.Frame(self)
+        set_frame.pack(fill='x', pady=(5, 2))
+
+        ttk.Label(
+            set_frame,
+            text="Set:",
+            font=('Arial', 10, 'bold'),
+            foreground="gray"
+        ).pack(side='left', padx=(5, 5))
+
+        ttk.Label(
+            set_frame,
+            textvariable=self.set_var,
+            font=('Arial', 16),
+            foreground="gray"
+        ).pack(side='left')
+
+        # Frame for get value (readback from instrument)
+        get_frame = ttk.Frame(self)
+        get_frame.pack(fill='x', pady=2)
+
+        ttk.Label(
+            get_frame,
+            text="Get:",
+            font=('Arial', 10, 'bold'),
+            foreground=self.color
+        ).pack(side='left', padx=(5, 5))
+
+        ttk.Label(
+            get_frame,
+            textvariable=self.get_var,
+            font=('Arial', 20, 'bold'),
+            foreground=self.color
+        ).pack(side='left')
+
+    def update_reading(self, power_dbm: Optional[float], set_power_dbm: Optional[float] = None):
+        """Update power reading with optional set/get comparison"""
+        if power_dbm is not None:
+            self.get_var.set(f"{power_dbm:.2f} dBm")
+
+            if set_power_dbm is not None:
+                self.set_var.set(f"{set_power_dbm:.2f} dBm")
+            else:
+                self.set_var.set("--- dBm")
+        else:
+            self.get_var.set("--- dBm")
+            self.set_var.set("--- dBm")
 
 
 class PairedPumpLaserPanel(ttk.LabelFrame):
@@ -209,9 +366,9 @@ class PairedPumpLaserPanel(ttk.LabelFrame):
             )
 
         # Data rows - shared checkbox for both pump lasers
-        for idx, (item_num, pump1, pump2) in enumerate(PUMP_CURRENT_PAIRS, start=1):
-            # Shared checkbox for this pump pair
-            var = tk.BooleanVar(value=True)  # All checked by default
+        for idx, (item_num, pump1, pump2, default_checked) in enumerate(PUMP_CURRENT_PAIRS, start=1):
+            # Shared checkbox for this pump pair - use default_checked from config
+            var = tk.BooleanVar(value=default_checked)
             cb = ttk.Checkbutton(scrollable_frame, variable=var)
             cb.grid(row=idx, column=0, padx=5, pady=2)
             self.checkboxes.append(var)
@@ -280,10 +437,10 @@ class PairedPumpLaserPanel(ttk.LabelFrame):
 
 
 class SignalLaserPanel(ttk.LabelFrame):
-    """Signal laser current selection panel (independent from pump lasers)"""
+    """Signal laser power selection panel (independent from pump lasers)"""
 
     def __init__(self, parent):
-        super().__init__(parent, text="Signal Laser Current (mA)", padding=10)
+        super().__init__(parent, text="Signal Laser Power (dBm)", padding=10)
         self.checkboxes = []
         self.entries = []
         self.setup_ui()
@@ -307,12 +464,12 @@ class SignalLaserPanel(ttk.LabelFrame):
         ttk.Label(scrollable_frame, text="✓", font=('Arial', 9, 'bold')).grid(
             row=0, column=0, padx=5, pady=5
         )
-        ttk.Label(scrollable_frame, text="Current (mA)", font=('Arial', 9, 'bold')).grid(
+        ttk.Label(scrollable_frame, text="Power (dBm)", font=('Arial', 9, 'bold')).grid(
             row=0, column=1, padx=5, pady=5
         )
 
         # Data rows with checkboxes and editable entries
-        for idx, current_ma in enumerate(SIGNAL_LASER_CURRENTS_MA, start=1):
+        for idx, power_dbm in enumerate(SIGNAL_LASER_POWERS_DBM, start=1):
             # Checkbox
             var = tk.BooleanVar(value=True)  # All checked by default
             cb = ttk.Checkbutton(scrollable_frame, variable=var)
@@ -321,7 +478,7 @@ class SignalLaserPanel(ttk.LabelFrame):
 
             # Editable entry
             entry = ttk.Entry(scrollable_frame, width=10, justify='right')
-            entry.insert(0, str(current_ma))
+            entry.insert(0, str(power_dbm))
             entry.grid(row=idx, column=1, padx=5, pady=2)
             self.entries.append(entry)
 
@@ -336,33 +493,33 @@ class SignalLaserPanel(ttk.LabelFrame):
         ttk.Button(btn_frame, text="Deselect All", command=self.deselect_all, width=12).pack(side='top', pady=2)
 
     def select_all(self):
-        """Select all signal currents"""
+        """Select all signal powers"""
         for var in self.checkboxes:
             var.set(True)
 
     def deselect_all(self):
-        """Deselect all signal currents"""
+        """Deselect all signal powers"""
         for var in self.checkboxes:
             var.set(False)
 
-    def get_selected_currents(self) -> List[float]:
-        """Get selected signal currents as floats"""
+    def get_selected_powers(self) -> List[float]:
+        """Get selected signal powers in dBm as floats"""
         selected = []
         for checked, entry in zip(self.checkboxes, self.entries):
             if checked.get():
                 try:
-                    current = float(entry.get())
-                    selected.append(current)
+                    power_dbm = float(entry.get())
+                    selected.append(power_dbm)
                 except ValueError:
                     continue
         return selected
 
-    def load_values(self, currents: List[float], checked: List[bool] = None):
-        """Load signal current values and optionally set checkbox states"""
-        for idx, current in enumerate(currents):
+    def load_values(self, powers_dbm: List[float], checked: List[bool] = None):
+        """Load signal power values (dBm) and optionally set checkbox states"""
+        for idx, power_dbm in enumerate(powers_dbm):
             if idx < len(self.entries):
                 self.entries[idx].delete(0, tk.END)
-                self.entries[idx].insert(0, str(current))
+                self.entries[idx].insert(0, str(power_dbm))
             if checked and idx < len(self.checkboxes):
                 self.checkboxes[idx].set(checked[idx])
 
@@ -382,6 +539,9 @@ class ComprehensiveTestGUI:
         self.meter1 = None
         self.meter2 = None
 
+        # Track last commanded values for comparison
+        self.last_signal_power_set = None
+
         # Test state
         self.test_running = False
         self.test_data = []
@@ -392,6 +552,9 @@ class ComprehensiveTestGUI:
 
         # Start real-time meter updates
         self.start_meter_updates()
+
+        # Register cleanup on window close
+        self.root.protocol("WM_DELETE_WINDOW", self.on_closing)
 
         # Auto-trigger connection test after GUI loads
         self.root.after(500, self.test_all_connections)
@@ -413,9 +576,30 @@ class ComprehensiveTestGUI:
         self.instrument_panel.set_address("meter1", POWER_METER_N7748C_ADDRESS)
         self.instrument_panel.set_address("meter2", POWER_METER_PM100USB_ADDRESS)
 
-        # Right top: Meter displays side by side
-        meters_frame = ttk.Frame(top_frame)
-        meters_frame.pack(side='left', fill='y')
+        # Right top: Real-time displays (lasers + meters)
+        displays_frame = ttk.Frame(top_frame)
+        displays_frame.pack(side='left', fill='y')
+
+        # Row 1: Pump laser current displays
+        pump_displays_frame = ttk.Frame(displays_frame)
+        pump_displays_frame.pack(fill='x', pady=(0, 5))
+
+        self.pump1_display = LaserCurrentDisplay(pump_displays_frame, "Pump Laser 1 Current", "darkorange")
+        self.pump1_display.pack(side='left', padx=5)
+
+        self.pump2_display = LaserCurrentDisplay(pump_displays_frame, "Pump Laser 2 Current", "orangered")
+        self.pump2_display.pack(side='left', padx=5)
+
+        # Row 2: Signal laser power display
+        signal_display_frame = ttk.Frame(displays_frame)
+        signal_display_frame.pack(fill='x', pady=(0, 5))
+
+        self.signal_display = SignalLaserPowerDisplay(signal_display_frame, "Signal Laser Power", "purple")
+        self.signal_display.pack(side='left', padx=5)
+
+        # Row 3: Power meter displays
+        meters_frame = ttk.Frame(displays_frame)
+        meters_frame.pack(fill='x')
 
         self.meter1_display = PowerMeterDisplay(meters_frame, "Meter 1 (N7748C Ch1)", "blue")
         self.meter1_display.pack(side='left', padx=5)
@@ -485,15 +669,15 @@ class ComprehensiveTestGUI:
 
             # Parse file format:
             # PUMP_PAIRS: pump1_1,pump2_1; pump1_2,pump2_2; ...
-            # SIGNAL: current1,current2,current3,...
+            # SIGNAL: power1,power2,power3,... (in dBm)
 
             pump_pairs = []
-            signal_currents = []
+            signal_powers_dbm = []
 
             for line in lines:
                 line = line.strip()
                 if line.startswith("PUMP_PAIRS:"):
-                    # Format: PUMP_PAIRS: 1411,1335; 1200,1200; 1100,1100
+                    # Format: PUMP_PAIRS: 50,200; 50,100; 50,50
                     pairs_str = line.split(":")[1].strip()
                     for pair_str in pairs_str.split(";"):
                         if pair_str.strip():
@@ -501,13 +685,13 @@ class ComprehensiveTestGUI:
                             if len(parts) == 2:
                                 pump_pairs.append((float(parts[0].strip()), float(parts[1].strip())))
                 elif line.startswith("SIGNAL:"):
-                    signal_currents = [float(x.strip()) for x in line.split(":")[1].split(",")]
+                    signal_powers_dbm = [float(x.strip()) for x in line.split(":")[1].split(",")]
 
             # Apply to GUI
             if pump_pairs:
                 self.pump_panel.load_values(pump_pairs)
-            if signal_currents:
-                self.signal_panel.load_values(signal_currents)
+            if signal_powers_dbm:
+                self.signal_panel.load_values(signal_powers_dbm)
 
             messagebox.showinfo("Configuration Loaded", f"Loaded configuration from {os.path.basename(filename)}")
 
@@ -517,78 +701,129 @@ class ComprehensiveTestGUI:
     def test_all_connections(self):
         """Test connections to all instruments"""
         self.status_var.set("Testing connections...")
+        start_time = time.time()
 
         def test_connections_thread():
+            connection_times = {}
+
             # Pump Laser 1
             try:
+                t0 = time.time()
                 self.pump1 = PumpLaserDriver(PUMP_LASER_1_ADDRESS)
                 connected = self.pump1.connect()
                 identity = self.pump1.get_identity() if connected else ""
+                connection_times['pump1'] = time.time() - t0
                 self.root.after(0, lambda: self.instrument_panel.update_status("pump1", connected, identity))
             except Exception as e:
+                connection_times['pump1'] = time.time() - t0
                 self.root.after(0, lambda: self.instrument_panel.update_status("pump1", False))
 
             # Pump Laser 2
             try:
+                t0 = time.time()
                 self.pump2 = PumpLaserDriver(PUMP_LASER_2_ADDRESS)
                 connected = self.pump2.connect()
                 identity = self.pump2.get_identity() if connected else ""
+                connection_times['pump2'] = time.time() - t0
                 self.root.after(0, lambda: self.instrument_panel.update_status("pump2", connected, identity))
             except Exception as e:
+                connection_times['pump2'] = time.time() - t0
                 self.root.after(0, lambda: self.instrument_panel.update_status("pump2", False))
 
             # Signal Laser
             try:
+                t0 = time.time()
                 self.signal = SignalLaserDriver(SIGNAL_LASER_ADDRESS)
                 connected = self.signal.connect()
                 identity = self.signal.get_identity() if connected else ""
+                connection_times['signal'] = time.time() - t0
                 self.root.after(0, lambda: self.instrument_panel.update_status("signal", connected, identity))
             except Exception as e:
+                connection_times['signal'] = time.time() - t0
                 self.root.after(0, lambda: self.instrument_panel.update_status("signal", False))
 
             # Power Meter 1 (N7748C)
             try:
+                t0 = time.time()
                 self.meter1 = KeysightN7748CDriver(POWER_METER_N7748C_ADDRESS, channel=1)
                 connected = self.meter1.connect()
                 identity = self.meter1.get_identity() if connected else ""
+                connection_times['meter1'] = time.time() - t0
                 self.root.after(0, lambda: self.instrument_panel.update_status("meter1", connected, identity))
                 if connected:
                     self.meter1.configure_for_measurement()
             except Exception as e:
+                connection_times['meter1'] = time.time() - t0
                 self.root.after(0, lambda: self.instrument_panel.update_status("meter1", False))
 
             # Power Meter 2 (PM100USB)
             try:
+                t0 = time.time()
                 self.meter2 = ThorlabsPM100USBDriver(POWER_METER_PM100USB_ADDRESS)
                 connected = self.meter2.connect()
                 identity = self.meter2.get_identity() if connected else ""
+                connection_times['meter2'] = time.time() - t0
                 self.root.after(0, lambda: self.instrument_panel.update_status("meter2", connected, identity))
                 if connected:
                     self.meter2.configure_for_measurement()
             except Exception as e:
+                connection_times['meter2'] = time.time() - t0
                 self.root.after(0, lambda: self.instrument_panel.update_status("meter2", False))
 
-            self.root.after(0, lambda: self.status_var.set("Connection test complete. Ready to run sweep."))
+            total_time = time.time() - start_time
+            timing_msg = f"Connection test complete ({total_time:.2f}s): " + ", ".join(
+                f"{k}={v:.2f}s" for k, v in connection_times.items()
+            )
+            self.root.after(0, lambda: self.status_var.set(timing_msg))
 
         threading.Thread(target=test_connections_thread, daemon=True).start()
 
     def start_meter_updates(self):
-        """Start background thread for real-time meter updates"""
+        """Start background thread for real-time updates of lasers and meters"""
         def update_loop():
             while True:
+                # Update pump laser 1 current (actual + setpoint for comparison)
+                if self.pump1 and self.pump1.is_connected:
+                    try:
+                        actual1 = self.pump1.get_current_actual()
+                        setpoint1 = self.pump1.get_current_setpoint()
+                        self.root.after(0, lambda a=actual1, s=setpoint1: self.pump1_display.update_reading(a, s))
+                    except Exception as e:
+                        print(f"Pump 1 update error: {e}")
+
+                # Update pump laser 2 current (actual + setpoint for comparison)
+                if self.pump2 and self.pump2.is_connected:
+                    try:
+                        actual2 = self.pump2.get_current_actual()
+                        setpoint2 = self.pump2.get_current_setpoint()
+                        self.root.after(0, lambda a=actual2, s=setpoint2: self.pump2_display.update_reading(a, s))
+                    except Exception as e:
+                        print(f"Pump 2 update error: {e}")
+
+                # Update signal laser power (get from API + track last set value)
+                if self.signal and self.signal.is_connected:
+                    try:
+                        power_get = self.signal.get_power_dbm()
+                        power_set = self.last_signal_power_set
+                        self.root.after(0, lambda g=power_get, s=power_set: self.signal_display.update_reading(g, s))
+                    except Exception as e:
+                        print(f"Signal laser update error: {e}")
+
+                # Update power meter 1
                 if self.meter1 and self.meter1.is_connected:
                     try:
                         dbm1 = self.meter1.get_power_dbm()
                         self.root.after(0, lambda d=dbm1: self.meter1_display.update_reading(d))
-                    except:
-                        pass
+                    except Exception as e:
+                        print(f"Meter 1 update error: {e}")
 
+                # Update power meter 2
                 if self.meter2 and self.meter2.is_connected:
                     try:
                         dbm2 = self.meter2.get_power_dbm()
                         self.root.after(0, lambda d=dbm2: self.meter2_display.update_reading(d))
-                    except:
-                        pass
+                    except Exception as e:
+                        print(f"Meter 2 update error: {e}")
 
                 time.sleep(0.5)  # Update every 0.5 seconds
 
@@ -602,20 +837,20 @@ class ComprehensiveTestGUI:
 
         # Get selected values
         pump_pairs = self.pump_panel.get_selected_pairs()
-        signal_currents = self.signal_panel.get_selected_currents()
+        signal_powers_dbm = self.signal_panel.get_selected_powers()
 
-        if not pump_pairs or not signal_currents:
-            messagebox.showwarning("No Selection", "Please select at least one pump pair and one signal current")
+        if not pump_pairs or not signal_powers_dbm:
+            messagebox.showwarning("No Selection", "Please select at least one pump pair and one signal power")
             return
 
-        # Calculate total iterations: pump_pairs × signal_currents
-        total_points = len(pump_pairs) * len(signal_currents)
+        # Calculate total iterations: pump_pairs × signal_powers
+        total_points = len(pump_pairs) * len(signal_powers_dbm)
 
         # Confirm with user
         msg = f"Start test sweep?\n\n"
         msg += f"Pump pairs: {len(pump_pairs)}\n"
-        msg += f"Signal currents: {len(signal_currents)}\n"
-        msg += f"\nTotal measurements: {total_points} ({len(pump_pairs)} × {len(signal_currents)})"
+        msg += f"Signal powers: {len(signal_powers_dbm)} (dBm)\n"
+        msg += f"\nTotal measurements: {total_points} ({len(pump_pairs)} × {len(signal_powers_dbm)})"
 
         if not messagebox.askyesno("Confirm Test", msg):
             return
@@ -624,42 +859,43 @@ class ComprehensiveTestGUI:
         self.test_running = True
         self.stop_requested = False
         self.test_data = []
-        threading.Thread(target=self._run_test_sweep, args=(pump_pairs, signal_currents), daemon=True).start()
+        threading.Thread(target=self._run_test_sweep, args=(pump_pairs, signal_powers_dbm), daemon=True).start()
 
-    def _run_test_sweep(self, pump_pairs, signal_currents):
+    def _run_test_sweep(self, pump_pairs, signal_powers_dbm):
         """Run the test sweep (background thread)"""
-        total_points = len(pump_pairs) * len(signal_currents)
+        total_points = len(pump_pairs) * len(signal_powers_dbm)
         current_point = 0
 
         try:
-            # Nested loop: pump_pairs × signal_currents
+            # Nested loop: pump_pairs × signal_powers_dbm
             for pump1_ma, pump2_ma in pump_pairs:
                 if self.stop_requested:
                     break
 
                 # Set pump currents
                 if self.pump1 and self.pump1.is_connected:
-                    self.pump1.set_current_ma(pump1_ma)
+                    self.pump1.set_current(pump1_ma)
                 if self.pump2 and self.pump2.is_connected:
-                    self.pump2.set_current_ma(pump2_ma)
+                    self.pump2.set_current(pump2_ma)
 
                 time.sleep(2)  # Stabilization time for pumps
 
-                for signal_ma in signal_currents:
+                for signal_dbm in signal_powers_dbm:
                     if self.stop_requested:
                         break
 
                     current_point += 1
                     progress = (current_point / total_points) * 100
 
-                    # Set signal current
+                    # Set signal power in dBm and track it
                     if self.signal and self.signal.is_connected:
-                        self.signal.set_current_ma(signal_ma)
+                        self.signal.set_power_dbm(signal_dbm)
+                        self.last_signal_power_set = signal_dbm
 
                     time.sleep(2)  # Stabilization time for signal
 
                     # Update status
-                    status_msg = f"Point {current_point}/{total_points}: Pump1={pump1_ma}mA, Pump2={pump2_ma}mA, Signal={signal_ma}mA"
+                    status_msg = f"Point {current_point}/{total_points}: Pump1={pump1_ma}mA, Pump2={pump2_ma}mA, Signal={signal_dbm}dBm"
                     self.root.after(0, lambda s=status_msg: self.status_var.set(s))
                     self.root.after(0, lambda p=progress: self.progress_var.set(p))
 
@@ -672,7 +908,7 @@ class ComprehensiveTestGUI:
                         'timestamp': datetime.now().isoformat(),
                         'pump1_current_ma': pump1_ma,
                         'pump2_current_ma': pump2_ma,
-                        'signal_current_ma': signal_ma,
+                        'signal_power_dbm': signal_dbm,
                         'meter1_power_dbm': meter1_dbm,
                         'meter2_power_dbm': meter2_dbm,
                     }
@@ -766,6 +1002,125 @@ class ComprehensiveTestGUI:
 
         except Exception as e:
             messagebox.showerror("Plot Error", f"Failed to create plot: {e}")
+
+    def disconnect_all_instruments(self):
+        """Disconnect all instruments and return timing information"""
+        disconnect_times = {}
+
+        # Disconnect Pump Laser 1
+        if self.pump1:
+            try:
+                t0 = time.time()
+                self.pump1.disconnect()
+                disconnect_times['pump1'] = time.time() - t0
+            except Exception as e:
+                disconnect_times['pump1'] = f"Error: {e}"
+
+        # Disconnect Pump Laser 2
+        if self.pump2:
+            try:
+                t0 = time.time()
+                self.pump2.disconnect()
+                disconnect_times['pump2'] = time.time() - t0
+            except Exception as e:
+                disconnect_times['pump2'] = f"Error: {e}"
+
+        # Disconnect Signal Laser
+        if self.signal:
+            try:
+                t0 = time.time()
+                self.signal.disconnect()
+                disconnect_times['signal'] = time.time() - t0
+            except Exception as e:
+                disconnect_times['signal'] = f"Error: {e}"
+
+        # Disconnect Power Meter 1
+        if self.meter1:
+            try:
+                t0 = time.time()
+                self.meter1.disconnect()
+                disconnect_times['meter1'] = time.time() - t0
+            except Exception as e:
+                disconnect_times['meter1'] = f"Error: {e}"
+
+        # Disconnect Power Meter 2
+        if self.meter2:
+            try:
+                t0 = time.time()
+                self.meter2.disconnect()
+                disconnect_times['meter2'] = time.time() - t0
+            except Exception as e:
+                disconnect_times['meter2'] = f"Error: {e}"
+
+        return disconnect_times
+
+    def on_closing(self):
+        """Handle window close event with proper cleanup"""
+        if self.test_running:
+            result = messagebox.askyesno(
+                "Test Running",
+                "A test is currently running. Stop the test and exit?"
+            )
+            if not result:
+                return
+            self.stop_requested = True
+            time.sleep(0.5)  # Give test thread time to stop
+
+        # Create progress window
+        progress_window = tk.Toplevel(self.root)
+        progress_window.title("Closing Application")
+        progress_window.geometry("500x200")
+        progress_window.transient(self.root)
+        progress_window.grab_set()
+
+        # Center the window
+        progress_window.update_idletasks()
+        x = (progress_window.winfo_screenwidth() // 2) - (500 // 2)
+        y = (progress_window.winfo_screenheight() // 2) - (200 // 2)
+        progress_window.geometry(f"500x200+{x}+{y}")
+
+        ttk.Label(
+            progress_window,
+            text="Disconnecting instruments...",
+            font=('Arial', 12)
+        ).pack(pady=20)
+
+        status_text = scrolledtext.ScrolledText(
+            progress_window,
+            height=6,
+            width=60,
+            font=('Courier', 9)
+        )
+        status_text.pack(padx=10, pady=10)
+
+        progress_window.update()
+
+        # Disconnect all instruments
+        start_time = time.time()
+        status_text.insert(tk.END, "Disconnecting instruments...\n")
+        status_text.update()
+
+        disconnect_times = self.disconnect_all_instruments()
+
+        # Display timing
+        for instrument, timing in disconnect_times.items():
+            if isinstance(timing, str):
+                status_text.insert(tk.END, f"{instrument}: {timing}\n")
+            else:
+                status_text.insert(tk.END, f"{instrument}: {timing:.2f}s\n")
+        status_text.update()
+
+        total_time = time.time() - start_time
+        status_text.insert(tk.END, f"\nTotal disconnect time: {total_time:.2f}s\n")
+        status_text.insert(tk.END, "Cleanup complete. Closing...\n")
+        status_text.update()
+
+        # Brief delay to show completion
+        time.sleep(1.0)
+
+        # Close windows
+        progress_window.destroy()
+        self.root.destroy()
 
     def run(self):
         """Start the GUI"""

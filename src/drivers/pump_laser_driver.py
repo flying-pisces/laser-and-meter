@@ -71,6 +71,15 @@ class PumpLaserDriver:
                 self.instrument = None
                 self.is_connected = False
 
+        # Close resource manager to release resources
+        if self.rm:
+            try:
+                self.rm.close()
+            except:
+                pass
+            finally:
+                self.rm = None
+
     def get_identity(self) -> str:
         """Get instrument identification"""
         if not self.is_connected:
@@ -98,7 +107,9 @@ class PumpLaserDriver:
         try:
             # Convert mA to A
             current_a = current_ma / 1000.0
-            self.instrument.write(f":SOURCE:CURRENT {current_a}")
+
+            # Use official Thorlabs SCPI command (source1 = LD channel)
+            self.instrument.write(f"source1:current:level:amplitude {current_a}")
             time.sleep(0.1)
 
             # Verify
@@ -111,14 +122,52 @@ class PumpLaserDriver:
             return False
 
     def get_current(self) -> float:
-        """Get current setting in mA"""
+        """
+        Get current in mA (tries actual measured first, falls back to setpoint)
+
+        Returns actual measured current if available, otherwise returns setpoint.
+        This provides the most accurate reading for real-time display.
+        """
         if not self.is_connected:
             return 0.0
+
+        # Try to get actual measured current first (more accurate)
         try:
-            current_a = float(self.instrument.query(":SOURCE:CURRENT?"))
+            current_a = float(self.instrument.query("sense3:current:data?"))
+            return current_a * 1000.0  # Convert A to mA
+        except Exception as e:
+            logger.debug(f"Could not read actual current, trying setpoint: {e}")
+
+        # Fall back to setpoint if actual measurement not available
+        try:
+            # Use official Thorlabs SCPI command
+            current_a = float(self.instrument.query("source1:current:level:amplitude?"))
             return current_a * 1000.0  # Convert A to mA
         except Exception as e:
             logger.error(f"Failed to get current: {e}")
+            return 0.0
+
+    def get_current_setpoint(self) -> float:
+        """Get current setpoint in mA (what was commanded)"""
+        if not self.is_connected:
+            return 0.0
+        try:
+            # Use official Thorlabs SCPI command
+            current_a = float(self.instrument.query("source1:current:level:amplitude?"))
+            return current_a * 1000.0  # Convert A to mA
+        except Exception as e:
+            logger.error(f"Failed to get current setpoint: {e}")
+            return 0.0
+
+    def get_current_actual(self) -> float:
+        """Get actual measured current in mA (real-time measurement)"""
+        if not self.is_connected:
+            return 0.0
+        try:
+            current_a = float(self.instrument.query("sense3:current:data?"))
+            return current_a * 1000.0  # Convert A to mA
+        except Exception as e:
+            logger.error(f"Failed to get actual current: {e}")
             return 0.0
 
     def set_output(self, enable: bool) -> bool:
@@ -126,10 +175,11 @@ class PumpLaserDriver:
         if not self.is_connected:
             return False
         try:
-            state = "ON" if enable else "OFF"
-            self.instrument.write(f":OUTPUT {state}")
+            # Use official Thorlabs SCPI command (output1 = LD output)
+            state = "1" if enable else "0"
+            self.instrument.write(f"output1 {state}")
             time.sleep(0.2)
-            logger.info(f"{self.laser_id} output: {state}")
+            logger.info(f"{self.laser_id} output: {'ON' if enable else 'OFF'}")
             return True
         except Exception as e:
             logger.error(f"Failed to set output: {e}")
@@ -140,7 +190,8 @@ class PumpLaserDriver:
         if not self.is_connected:
             return False
         try:
-            state = self.instrument.query(":OUTPUT?").strip()
+            # Use official Thorlabs SCPI command
+            state = self.instrument.query("output1?").strip()
             return state == "1" or state.upper() == "ON"
         except Exception as e:
             logger.error(f"Failed to get output state: {e}")
@@ -152,13 +203,17 @@ class PumpLaserDriver:
             return {
                 "connected": False,
                 "current_ma": 0.0,
+                "current_setpoint_ma": 0.0,
+                "current_actual_ma": 0.0,
                 "output_enabled": False,
                 "identity": "Not Connected"
             }
 
         return {
             "connected": True,
-            "current_ma": self.get_current(),
+            "current_ma": self.get_current(),  # Best available (actual or setpoint)
+            "current_setpoint_ma": self.get_current_setpoint(),
+            "current_actual_ma": self.get_current_actual(),
             "output_enabled": self.get_output_state(),
             "identity": self.get_identity()
         }
