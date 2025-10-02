@@ -360,6 +360,76 @@ class TestSignalLaserDriver(unittest.TestCase):
             actual_power = driver.get_power_dbm()
             self.assertAlmostEqual(actual_power, power_dbm, places=1)
 
+    @patch('drivers.signal_laser_driver.pyvisa.ResourceManager')
+    def test_set_and_read_power_dbm_all_sow_values(self, mock_rm_class):
+        """Test set power dBm and read back for all SOW1 values"""
+        # SOW1: Signal laser power settings in dBm
+        sow1_powers_dbm = [0, 1, 3, 5, 7, 9, 11, 13, 15, 17]
+
+        # Setup mock
+        mock_rm = Mock()
+        mock_inst = Mock()
+
+        # Create query side effects for connect + set/get operations
+        query_responses = ["Hewlett-Packard,8164A,US12345678,A.01.00"]  # IDN
+        for power_dbm in sow1_powers_dbm:
+            query_responses.append(str(power_dbm))  # Readback after set
+            query_responses.append(str(power_dbm))  # Readback from get_power_dbm
+
+        mock_inst.query.side_effect = query_responses
+        mock_rm.open_resource.return_value = mock_inst
+        mock_rm_class.return_value = mock_rm
+
+        # Test
+        driver = SignalLaserDriver(self.resource_name)
+        driver.connect()
+
+        # Test each power value: set and verify readback
+        for power_dbm in sow1_powers_dbm:
+            # Set power
+            result = driver.set_power_dbm(power_dbm)
+            self.assertTrue(result, f"Failed to set {power_dbm}dBm")
+
+            # Read back power
+            readback_dbm = driver.get_power_dbm()
+            self.assertAlmostEqual(readback_dbm, power_dbm, places=1,
+                                 msg=f"Readback mismatch: set {power_dbm}dBm, got {readback_dbm}dBm")
+
+    @patch('drivers.signal_laser_driver.pyvisa.ResourceManager')
+    def test_set_and_read_power_dbm_edge_cases(self, mock_rm_class):
+        """Test set power dBm and read back for edge cases"""
+        # Test edge cases: negative, zero, fractional values
+        test_powers = [-10.0, -5.5, 0.0, 0.5, 10.5, 17.0]
+
+        # Setup mock
+        mock_rm = Mock()
+        mock_inst = Mock()
+
+        # Create query side effects for connect + set/get operations
+        query_responses = ["Hewlett-Packard,8164A,US12345678,A.01.00"]  # IDN
+        for power_dbm in test_powers:
+            query_responses.append(str(power_dbm))  # Readback after set
+            query_responses.append(str(power_dbm))  # Readback from get_power_dbm
+
+        mock_inst.query.side_effect = query_responses
+        mock_rm.open_resource.return_value = mock_inst
+        mock_rm_class.return_value = mock_rm
+
+        # Test
+        driver = SignalLaserDriver(self.resource_name)
+        driver.connect()
+
+        # Test each power value: set and verify readback
+        for power_dbm in test_powers:
+            # Set power
+            result = driver.set_power_dbm(power_dbm)
+            self.assertTrue(result, f"Failed to set {power_dbm}dBm")
+
+            # Read back power
+            readback_dbm = driver.get_power_dbm()
+            self.assertAlmostEqual(readback_dbm, power_dbm, places=1,
+                                 msg=f"Readback mismatch: set {power_dbm}dBm, got {readback_dbm}dBm")
+
 
 if __name__ == '__main__':
     unittest.main()

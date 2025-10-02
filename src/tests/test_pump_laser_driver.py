@@ -283,6 +283,76 @@ class TestPumpLaserDriver(unittest.TestCase):
         self.assertEqual(len(lasers), 2)
         self.assertTrue(all("0x804F" in laser for laser in lasers))
 
+    @patch('drivers.pump_laser_driver.pyvisa.ResourceManager')
+    def test_set_and_read_current_pump1_limits(self, mock_rm_class):
+        """Test set current and read back for Pump Laser #1 within limits (≤50mA)"""
+        # SOW limit for Pump Laser #1: 50mA maximum for safe testing
+        test_currents = [50, 40, 30, 20, 10, 5]  # Within yellow line limit
+
+        # Setup mock
+        mock_rm = Mock()
+        mock_inst = Mock()
+
+        # Create query side effects for connect + set/get operations
+        query_responses = ["Thorlabs,CLD1015,M01093719,1.0.0"]  # IDN
+        for current_ma in test_currents:
+            query_responses.append(str(current_ma / 1000.0))  # Readback after set
+            query_responses.append(str(current_ma / 1000.0))  # Readback from get_current
+
+        mock_inst.query.side_effect = query_responses
+        mock_rm.open_resource.return_value = mock_inst
+        mock_rm_class.return_value = mock_rm
+
+        # Test
+        driver = PumpLaserDriver(self.resource_name, self.laser_id)
+        driver.connect()
+
+        # Test each current value: set and verify readback
+        for current_ma in test_currents:
+            # Set current
+            result = driver.set_current(current_ma)
+            self.assertTrue(result, f"Failed to set {current_ma}mA")
+
+            # Read back current
+            readback_ma = driver.get_current()
+            self.assertAlmostEqual(readback_ma, current_ma, places=1,
+                                 msg=f"Readback mismatch: set {current_ma}mA, got {readback_ma}mA")
+
+    @patch('drivers.pump_laser_driver.pyvisa.ResourceManager')
+    def test_set_and_read_current_pump2_limits(self, mock_rm_class):
+        """Test set current and read back for Pump Laser #2 within limits (≤200mA)"""
+        # SOW limit for Pump Laser #2: 200mA maximum for safe testing
+        test_currents = [200, 150, 100, 50]  # Within yellow line limit
+
+        # Setup mock
+        mock_rm = Mock()
+        mock_inst = Mock()
+
+        # Create query side effects for connect + set/get operations
+        query_responses = ["Thorlabs,CLD1015,M00859480,1.0.0"]  # IDN
+        for current_ma in test_currents:
+            query_responses.append(str(current_ma / 1000.0))  # Readback after set
+            query_responses.append(str(current_ma / 1000.0))  # Readback from get_current
+
+        mock_inst.query.side_effect = query_responses
+        mock_rm.open_resource.return_value = mock_inst
+        mock_rm_class.return_value = mock_rm
+
+        # Test
+        driver = PumpLaserDriver("USB0::0x1313::0x804F::M00859480::INSTR", "laser2")
+        driver.connect()
+
+        # Test each current value: set and verify readback
+        for current_ma in test_currents:
+            # Set current
+            result = driver.set_current(current_ma)
+            self.assertTrue(result, f"Failed to set {current_ma}mA")
+
+            # Read back current
+            readback_ma = driver.get_current()
+            self.assertAlmostEqual(readback_ma, current_ma, places=1,
+                                 msg=f"Readback mismatch: set {current_ma}mA, got {readback_ma}mA")
+
 
 if __name__ == '__main__':
     unittest.main()

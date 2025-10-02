@@ -66,6 +66,15 @@ class SignalLaserDriver:
                 self.instrument = None
                 self.is_connected = False
 
+        # Close resource manager to release resources
+        if self.rm:
+            try:
+                self.rm.close()
+            except:
+                pass
+            finally:
+                self.rm = None
+
     def get_identity(self) -> str:
         """Get instrument identification"""
         if not self.is_connected:

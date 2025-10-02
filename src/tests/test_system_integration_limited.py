@@ -1,7 +1,8 @@
 """
 Limited System Integration Test
-Tests first 2 steps only for safety (avoid high current)
-Validates complete workflow: Signal laser -> Pump lasers -> Power meters
+Tests within yellow line safety limits (Pump1≤50mA, Pump2≤200mA)
+Validates complete workflow: Signal laser (dBm) -> Pump lasers (mA) -> Both Power meters
+SOW specification compliance testing with both Keysight N7748C and Thorlabs PM100USB
 """
 
 import unittest
@@ -20,18 +21,23 @@ from config.instrument_addresses import INSTRUMENT_ADDRESSES
 
 class TestSystemIntegrationLimited(unittest.TestCase):
     """
-    Limited system integration test - 2 steps only for safety
-    Tests: 2 signal power levels × 2 pump current steps = 4 iterations
+    Limited system integration test - within yellow line limits for safety
+    Tests: 2 signal power levels (dBm) × 3 pump current pairs (mA) = 6 iterations
+    Yellow line limits: Pump #1 ≤ 50mA, Pump #2 ≤ 200mA
+    Validates both Meter #1 (N7748C) and Meter #2 (PM100USB) operation
     """
 
     @classmethod
     def setUpClass(cls):
         """Set up connections to all instruments"""
         print("\n" + "="*70)
-        print("SYSTEM INTEGRATION TEST - LIMITED (2 STEPS ONLY)")
+        print("SYSTEM INTEGRATION TEST - YELLOW LINE LIMITS")
         print("="*70)
-        print("\nSafety: Testing only first 2 current steps (100mA, 200mA)")
-        print("This validates functionality without engaging high currents\n")
+        print("\nSafety: Testing within SOW yellow line limits")
+        print("  Pump Laser #1: ≤50mA")
+        print("  Pump Laser #2: ≤200mA")
+        print("  Signal Laser: dBm values (0-5 dBm)")
+        print("This validates functionality with safe operating parameters\n")
 
         cls.instruments_available = True
         cls.pump1 = None
@@ -160,23 +166,25 @@ class TestSystemIntegrationLimited(unittest.TestCase):
         self.assertIn("N7748C", meter1_idn)
         self.assertIn("PM100USB", meter2_idn)
 
-    def test_03_limited_sweep_first_2_steps(self):
+    def test_03_limited_sweep_within_yellow_limits(self):
         """
-        Test limited sweep: 2 signal powers × 2 pump currents = 4 iterations
-        SAFETY: Only uses first 2 current steps (100mA, 200mA)
+        Test limited sweep: 2 signal powers × 3 pump pairs = 6 iterations
+        SAFETY: Only uses currents within yellow line limits (Pump1≤50mA, Pump2≤200mA)
         """
         if not self.instruments_available:
             self.skipTest("Instruments not available")
 
         print("\n" + "-"*70)
-        print("STARTING LIMITED SWEEP TEST (4 iterations)")
+        print("STARTING LIMITED SWEEP TEST (6 iterations)")
+        print("SAFETY: Within yellow line limits - Pump1≤50mA, Pump2≤200mA")
         print("-"*70)
 
-        # Limited test parameters (SAFETY: first 2 steps only)
-        signal_powers = [0, 1]  # First 2 signal power levels (dBm)
-        pump_currents = [
-            (13, 100, 100),  # Step 13: 100mA for both pumps (LOWEST, SAFEST)
-            (12, 200, 200),  # Step 12: 200mA for both pumps
+        # Limited test parameters (SAFETY: within yellow line limits from SOW)
+        signal_powers_dbm = [0, 1]  # First 2 signal power levels (dBm)
+        pump_current_pairs = [
+            (18, 50, 50),   # Step 18: Both at minimum - SAFEST
+            (17, 50, 100),  # Step 17: Pump1 at limit, Pump2 medium
+            (16, 50, 200),  # Step 16: Pump1 at limit, Pump2 at limit
         ]
 
         stabilization_time = 1.0  # seconds
@@ -184,49 +192,49 @@ class TestSystemIntegrationLimited(unittest.TestCase):
         iteration = 0
 
         try:
-            # Turn on all lasers with minimal settings
+            # Turn on all lasers with minimal settings (safest values)
             print("\nInitializing lasers...")
-            self.signal.set_power_dbm(signal_powers[0])
+            self.signal.set_power_dbm(signal_powers_dbm[0])
             self.signal.set_output(True)
 
-            self.pump1.set_current(pump_currents[0][1])  # Set to 100mA (safest)
+            self.pump1.set_current(pump_current_pairs[0][1])  # Set to 50mA (safest)
             self.pump1.set_output(True)
 
-            self.pump2.set_current(pump_currents[0][2])  # Set to 100mA (safest)
+            self.pump2.set_current(pump_current_pairs[0][2])  # Set to 50mA (safest)
             self.pump2.set_output(True)
 
             time.sleep(2.0)  # Initial stabilization
 
-            # Nested loop test: signal power (outer) × pump currents (inner)
-            for signal_power in signal_powers:
-                print(f"\n--- Signal Power: {signal_power} dBm ---")
+            # Nested loop test: signal power (outer) × pump pairs (inner)
+            for signal_dbm in signal_powers_dbm:
+                print(f"\n--- Signal Power: {signal_dbm} dBm ---")
 
                 # Set signal power
-                self.signal.set_power_dbm(signal_power)
+                self.signal.set_power_dbm(signal_dbm)
                 time.sleep(stabilization_time)
 
-                # Sweep pump currents
-                for step, pump1_ma, pump2_ma in pump_currents:
+                # Sweep pump current pairs
+                for step, pump1_ma, pump2_ma in pump_current_pairs:
                     iteration += 1
-                    print(f"\n  Iteration {iteration}/4 - Step {step}: "
-                          f"Pump1={pump1_ma}mA, Pump2={pump2_ma}mA")
+                    print(f"\n  Iteration {iteration}/6 - Step {step}: "
+                          f"Pump1={pump1_ma}mA, Pump2={pump2_ma}mA, Signal={signal_dbm}dBm")
 
                     # Set pump currents
                     self.pump1.set_current(pump1_ma)
                     self.pump2.set_current(pump2_ma)
                     time.sleep(stabilization_time)
 
-                    # Read power meters
+                    # Read power meters (both Meter #1 and Meter #2)
                     meter1_dbm = self.meter1.get_power_dbm()
                     meter2_dbm = self.meter2.get_power_dbm()
 
-                    print(f"    Meter #1: {meter1_dbm:.2f} dBm" if meter1_dbm else "    Meter #1: N/A")
-                    print(f"    Meter #2: {meter2_dbm:.2f} dBm" if meter2_dbm else "    Meter #2: N/A")
+                    print(f"    Meter #1 (N7748C): {meter1_dbm:.2f} dBm" if meter1_dbm is not None else "    Meter #1: N/A")
+                    print(f"    Meter #2 (PM100USB): {meter2_dbm:.2f} dBm" if meter2_dbm is not None else "    Meter #2: N/A")
 
                     # Store result
                     results.append({
                         "iteration": iteration,
-                        "signal_dbm": signal_power,
+                        "signal_dbm": signal_dbm,
                         "step": step,
                         "pump1_ma": pump1_ma,
                         "pump2_ma": pump2_ma,
@@ -239,7 +247,7 @@ class TestSystemIntegrationLimited(unittest.TestCase):
             print("-"*70)
 
             # Validate results
-            self.assertEqual(len(results), 4, "Should have 4 iterations")
+            self.assertEqual(len(results), 6, "Should have 6 iterations")
 
             # Check that we got readings from both meters
             meter1_readings = [r for r in results if r["meter1_dbm"] is not None]
@@ -247,14 +255,14 @@ class TestSystemIntegrationLimited(unittest.TestCase):
 
             print(f"\nResults Summary:")
             print(f"  Total iterations: {len(results)}")
-            print(f"  Meter #1 successful readings: {len(meter1_readings)}/4")
-            print(f"  Meter #2 successful readings: {len(meter2_readings)}/4")
+            print(f"  Meter #1 (N7748C) successful readings: {len(meter1_readings)}/6")
+            print(f"  Meter #2 (PM100USB) successful readings: {len(meter2_readings)}/6")
 
-            # Verify we got at least some readings
+            # Verify we got at least some readings from both meters
             self.assertGreater(len(meter1_readings), 0, "Should get readings from Meter #1")
             self.assertGreater(len(meter2_readings), 0, "Should get readings from Meter #2")
 
-            print("\n✓ Limited sweep test PASSED")
+            print("\n✓ Limited sweep test PASSED - Both meters operational")
 
         finally:
             # SAFETY: Turn off all lasers
@@ -265,95 +273,88 @@ class TestSystemIntegrationLimited(unittest.TestCase):
             print("All lasers turned off\n")
 
     def test_04_pump_laser_current_setting(self):
-        """Test that pump lasers can set currents accurately (first 2 steps only)"""
+        """Test that pump lasers can set currents accurately within yellow line limits"""
         if not self.instruments_available:
             self.skipTest("Instruments not available")
 
-        print("\nTesting pump laser current setting (SAFE: 100mA, 200mA only)...")
+        print("\nTesting pump laser current setting (Yellow line limits: Pump1≤50mA, Pump2≤200mA)...")
 
-        # Test Pump #1
-        self.pump1.set_current(100.0)
-        time.sleep(0.5)
-        actual1 = self.pump1.get_current()
-        print(f"  Pump #1: Set 100mA, Read {actual1:.1f}mA")
-        self.assertAlmostEqual(actual1, 100.0, delta=10.0)
+        # Test Pump #1 - Max 50mA per SOW yellow line
+        test_currents_pump1 = [50.0, 30.0, 10.0]
+        for current_ma in test_currents_pump1:
+            self.pump1.set_current(current_ma)
+            time.sleep(0.5)
+            actual = self.pump1.get_current()
+            print(f"  Pump #1: Set {current_ma}mA, Read {actual:.1f}mA")
+            self.assertAlmostEqual(actual, current_ma, delta=5.0)
 
-        self.pump1.set_current(200.0)
-        time.sleep(0.5)
-        actual1 = self.pump1.get_current()
-        print(f"  Pump #1: Set 200mA, Read {actual1:.1f}mA")
-        self.assertAlmostEqual(actual1, 200.0, delta=10.0)
+        # Test Pump #2 - Max 200mA per SOW yellow line
+        test_currents_pump2 = [200.0, 100.0, 50.0]
+        for current_ma in test_currents_pump2:
+            self.pump2.set_current(current_ma)
+            time.sleep(0.5)
+            actual = self.pump2.get_current()
+            print(f"  Pump #2: Set {current_ma}mA, Read {actual:.1f}mA")
+            self.assertAlmostEqual(actual, current_ma, delta=10.0)
 
-        # Test Pump #2
-        self.pump2.set_current(100.0)
-        time.sleep(0.5)
-        actual2 = self.pump2.get_current()
-        print(f"  Pump #2: Set 100mA, Read {actual2:.1f}mA")
-        self.assertAlmostEqual(actual2, 100.0, delta=10.0)
-
-        self.pump2.set_current(200.0)
-        time.sleep(0.5)
-        actual2 = self.pump2.get_current()
-        print(f"  Pump #2: Set 200mA, Read {actual2:.1f}mA")
-        self.assertAlmostEqual(actual2, 200.0, delta=10.0)
-
-        print("✓ Pump current setting test PASSED")
+        print("✓ Pump current setting test PASSED - Within yellow line limits")
 
     def test_05_signal_laser_power_setting(self):
-        """Test that signal laser can set powers accurately (first 2 steps only)"""
+        """Test that signal laser can set powers (dBm) accurately"""
         if not self.instruments_available:
             self.skipTest("Instruments not available")
 
-        print("\nTesting signal laser power setting (0dBm, 1dBm)...")
+        print("\nTesting signal laser power setting (SOW1 values in dBm)...")
 
-        # Test 0 dBm
-        self.signal.set_power_dbm(0.0)
-        time.sleep(0.5)
-        actual = self.signal.get_power_dbm()
-        print(f"  Set 0dBm, Read {actual:.1f}dBm")
-        self.assertAlmostEqual(actual, 0.0, delta=1.0)
+        # Test first few SOW1 power values
+        test_powers_dbm = [0.0, 1.0, 3.0, 5.0]
+        for power_dbm in test_powers_dbm:
+            self.signal.set_power_dbm(power_dbm)
+            time.sleep(0.5)
+            actual = self.signal.get_power_dbm()
+            print(f"  Signal: Set {power_dbm}dBm, Read {actual:.1f}dBm")
+            self.assertAlmostEqual(actual, power_dbm, delta=1.0)
 
-        # Test 1 dBm
-        self.signal.set_power_dbm(1.0)
-        time.sleep(0.5)
-        actual = self.signal.get_power_dbm()
-        print(f"  Set 1dBm, Read {actual:.1f}dBm")
-        self.assertAlmostEqual(actual, 1.0, delta=1.0)
+        print("✓ Signal power (dBm) setting test PASSED")
 
-        print("✓ Signal power setting test PASSED")
-
-    def test_06_power_meter_readings(self):
-        """Test that power meters can read power"""
+    def test_06_power_meter_readings_both_meters(self):
+        """Test that both power meters (N7748C and PM100USB) can read power"""
         if not self.instruments_available:
             self.skipTest("Instruments not available")
 
-        print("\nTesting power meter readings...")
+        print("\nTesting power meter readings for both Meter #1 and Meter #2...")
 
         # Enable signal laser at low power for testing
         self.signal.set_power_dbm(0.0)
         self.signal.set_output(True)
         time.sleep(1.0)
 
-        # Test Meter #1
+        # Test Meter #1 (Keysight N7748C)
         power1 = self.meter1.get_power_dbm()
         if power1 is not None:
-            print(f"  Meter #1: {power1:.2f} dBm")
+            print(f"  Meter #1 (N7748C): {power1:.2f} dBm")
             self.assertIsInstance(power1, float)
+            self.assertGreater(power1, -100, "Meter #1 reading should be reasonable")
         else:
-            print("  Meter #1: No reading")
+            print("  Meter #1 (N7748C): No reading")
 
-        # Test Meter #2
+        # Test Meter #2 (Thorlabs PM100USB)
         power2 = self.meter2.get_power_dbm()
         if power2 is not None:
-            print(f"  Meter #2: {power2:.2f} dBm")
+            print(f"  Meter #2 (PM100USB): {power2:.2f} dBm")
             self.assertIsInstance(power2, float)
+            self.assertGreater(power2, -100, "Meter #2 reading should be reasonable")
         else:
-            print("  Meter #2: No reading")
+            print("  Meter #2 (PM100USB): No reading")
+
+        # Verify at least one meter is working
+        self.assertTrue(power1 is not None or power2 is not None,
+                       "At least one power meter should provide readings")
 
         # Turn off signal
         self.signal.set_output(False)
 
-        print("✓ Power meter reading test PASSED")
+        print("✓ Power meter reading test PASSED - Both meters tested")
 
 
 if __name__ == '__main__':

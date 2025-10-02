@@ -643,10 +643,26 @@ class ComprehensiveTestGUI:
         ttk.Button(btn_row, text="💾 Save Results", command=self.save_results, width=15).pack(side='left', padx=5)
         ttk.Button(btn_row, text="📊 View Plot", command=self.plot_results, width=15).pack(side='left', padx=5)
 
+        # Progress section
+        progress_frame = ttk.Frame(control_frame)
+        progress_frame.pack(fill='x', pady=(10, 0))
+
+        # Progress bar with iteration count label
+        progress_info_frame = ttk.Frame(progress_frame)
+        progress_info_frame.pack(fill='x', pady=(0, 5))
+
+        ttk.Label(progress_info_frame, text="Progress:", font=('Arial', 9, 'bold')).pack(side='left', padx=(0, 10))
+
+        self.iteration_var = tk.StringVar(value="0/0")
+        ttk.Label(progress_info_frame, textvariable=self.iteration_var, font=('Arial', 11, 'bold'), foreground='blue').pack(side='left', padx=(0, 10))
+
+        self.progress_percent_var = tk.StringVar(value="0%")
+        ttk.Label(progress_info_frame, textvariable=self.progress_percent_var, font=('Arial', 10), foreground='gray').pack(side='left')
+
         # Progress bar
         self.progress_var = tk.DoubleVar()
-        self.progress_bar = ttk.Progressbar(control_frame, variable=self.progress_var, maximum=100)
-        self.progress_bar.pack(fill='x', pady=(10, 5))
+        self.progress_bar = ttk.Progressbar(progress_frame, variable=self.progress_var, maximum=100)
+        self.progress_bar.pack(fill='x', pady=(0, 5))
 
         # Status label
         self.status_var = tk.StringVar(value="Ready. Select test parameters and click RUN to start sweep.")
@@ -878,6 +894,20 @@ class ComprehensiveTestGUI:
                 if self.pump2 and self.pump2.is_connected:
                     self.pump2.set_current(pump2_ma)
 
+                # Force immediate GUI update to show new pump currents
+                try:
+                    if self.pump1 and self.pump1.is_connected:
+                        actual1 = self.pump1.get_current_actual()
+                        setpoint1 = self.pump1.get_current_setpoint()
+                        self.root.after(0, lambda a=actual1, s=setpoint1: self.pump1_display.update_reading(a, s))
+                    if self.pump2 and self.pump2.is_connected:
+                        actual2 = self.pump2.get_current_actual()
+                        setpoint2 = self.pump2.get_current_setpoint()
+                        self.root.after(0, lambda a=actual2, s=setpoint2: self.pump2_display.update_reading(a, s))
+                    self.root.update_idletasks()  # Force Tkinter to refresh NOW
+                except Exception as e:
+                    print(f"GUI update error: {e}")
+
                 time.sleep(2)  # Stabilization time for pumps
 
                 for signal_dbm in signal_powers_dbm:
@@ -894,10 +924,14 @@ class ComprehensiveTestGUI:
 
                     time.sleep(2)  # Stabilization time for signal
 
-                    # Update status
-                    status_msg = f"Point {current_point}/{total_points}: Pump1={pump1_ma}mA, Pump2={pump2_ma}mA, Signal={signal_dbm}dBm"
-                    self.root.after(0, lambda s=status_msg: self.status_var.set(s))
+                    # Update progress indicators
                     self.root.after(0, lambda p=progress: self.progress_var.set(p))
+                    self.root.after(0, lambda c=current_point, t=total_points: self.iteration_var.set(f"{c}/{t}"))
+                    self.root.after(0, lambda p=progress: self.progress_percent_var.set(f"{p:.1f}%"))
+
+                    # Update status
+                    status_msg = f"Testing: Pump1={pump1_ma:.0f}mA, Pump2={pump2_ma:.0f}mA, Signal={signal_dbm:.1f}dBm"
+                    self.root.after(0, lambda s=status_msg: self.status_var.set(s))
 
                     # Read power meters
                     meter1_dbm = self.meter1.get_power_dbm() if self.meter1 and self.meter1.is_connected else None

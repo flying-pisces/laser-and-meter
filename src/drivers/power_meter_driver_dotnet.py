@@ -75,6 +75,15 @@ class KeysightN7748CDriver:
                 self.instrument = None
                 self.is_connected = False
 
+        # Close resource manager to release resources
+        if self.rm:
+            try:
+                self.rm.close()
+            except:
+                pass
+            finally:
+                self.rm = None
+
     def get_identity(self) -> str:
         """Get instrument identification"""
         if not self.is_connected:
@@ -105,30 +114,31 @@ class KeysightN7748CDriver:
             return None
 
         try:
-            # Read power in watts - use correct SCPI command
-            # Try different command formats for N7748C
+            # N7748C can return power directly in dBm or in Watts
+            # Try reading dBm first (more direct)
             try:
-                power_w = float(self.instrument.query(f":READ{self.channel}:POW?"))
+                # Try reading power in dBm directly
+                power_dbm = float(self.instrument.query(f":FETC{self.channel}:POW?"))
+                logger.debug(f"Power reading (direct): {power_dbm} dBm")
+                return power_dbm
             except:
-                # Fallback to alternative format
+                # If that fails, try reading in Watts and convert
                 try:
-                    power_w = float(self.instrument.query(f":FETC{self.channel}:POW?"))
+                    power_w = float(self.instrument.query(f":READ{self.channel}:POW?"))
                 except:
-                    # Another alternative
+                    # Last fallback
                     power_w = float(self.instrument.query(f":MEAS{self.channel}:POW?"))
 
-            # N7748C returns -199.999969 W or similar very negative values when no signal
-            # This is normal and should be converted to dBm (~-200 dBm)
-            if power_w > 0:
-                import math
-                power_dbm = 10 * math.log10(power_w * 1000)
-                return power_dbm
-            elif power_w < -100:  # Very negative value = no signal
-                # Return approximately -200 dBm to indicate no signal
-                return -200.0
-            else:
-                logger.warning(f"Unexpected power reading: {power_w} W")
-                return None
+                # N7748C returns very small positive values when no signal
+                # e.g., 1E-200 W which is effectively -200 dBm
+                if power_w > 1e-100:  # Meaningful signal
+                    import math
+                    power_dbm = 10 * math.log10(power_w * 1000)  # Convert W to mW, then to dBm
+                    logger.debug(f"Power: {power_w} W = {power_dbm:.2f} dBm")
+                    return power_dbm
+                else:  # Very small value = no signal
+                    logger.debug(f"No signal detected: {power_w} W")
+                    return -200.0
 
         except Exception as e:
             logger.error(f"Failed to read power from channel {self.channel}: {e}")
@@ -276,6 +286,13 @@ class ThorlabsPM100USBDriver:
             finally:
                 self.device_net = None
                 self.is_connected = False
+
+        # Release all devices to ensure clean state
+        try:
+            from ThorlabsPowerMeter import ThorlabsPowerMeter
+            ThorlabsPowerMeter.releaseAllDevices()
+        except:
+            pass
 
     def get_identity(self) -> str:
         """Get instrument identification"""

@@ -110,10 +110,15 @@ class PumpLaserDriver:
 
             # Use official Thorlabs SCPI command (source1 = LD channel)
             self.instrument.write(f"source1:current:level:amplitude {current_a}")
-            time.sleep(0.1)
 
-            # Verify
-            actual = self.get_current()
+            # Wait for operation complete
+            try:
+                self.instrument.query("*OPC?")
+            except:
+                time.sleep(0.2)  # Fallback delay if *OPC? not supported
+
+            # Verify setpoint was actually set
+            actual = self.get_current_setpoint()
             logger.info(f"{self.laser_id} current set to {actual:.1f} mA (target: {current_ma:.1f} mA)")
             return True
 

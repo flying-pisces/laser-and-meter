@@ -11,29 +11,41 @@ PUMP_LASER_2_ADDRESS = "USB0::0x1313::0x804F::M00859480::0::INSTR"  # USBInstrum
 SIGNAL_LASER_ADDRESS = "GPIB0::20::INSTR"
 
 # Power Meters
-KEYSIGHT_N7748C_RESOURCE = "TCPIP0::K-N7748C-00152::inst0::INSTR"  # Corrected from N7745C typo in SOW1
+# Keysight N7748C - Use IP address for reliability (same as EC2-EDWA project)
+KEYSIGHT_N7748C_IP = "100.65.16.193"
+KEYSIGHT_N7748C_RESOURCE = f"TCPIP0::{KEYSIGHT_N7748C_IP}::inst0::INSTR"
 KEYSIGHT_N7748C_CHANNEL = 1
 
 THORLABS_PM100USB_ADDRESS = "USB0::0x1313::0x8072::1905573::0::INSTR"  # USBInstrument4
 
 # Test Sequence Configuration (from SOW images)
 
-# SOW0: Pump Laser Current Settings (13 measurement points)
+# SOW: Pump Laser Current Settings
+# Yellow line indicates current limits:
+#   - Pump#1: 50mA is MINIMUM for default testing (values above yellow line unchecked by default)
+#   - Pump#2: 200mA is MINIMUM for default testing (values above yellow line unchecked by default)
 PUMP_LASER_CURRENTS = [
-    # (Item#, Pump Laser#1 mA, Pump Laser#2 mA)
-    (1, 1411, 1335),
-    (2, 1200, 1200),
-    (3, 1100, 1100),
-    (4, 1000, 1020),
-    (5, 900, 900),
-    (6, 800, 800),
-    (7, 700, 700),
-    (8, 600, 600),
-    (9, 512, 509),
-    (10, 400, 400),
-    (11, 300, 300),
-    (12, 200, 200),
-    (13, 100, 100)
+    # (Item#, Pump Laser#1 mA, Pump Laser#2 mA, Default_Checked)
+    # Above yellow line - unchecked by default (outside safe testing range)
+    (1, 1450, 1300, False),
+    (2, 1400, 1200, False),
+    (3, 1300, 1100, False),
+    (4, 1200, 1000, False),
+    (5, 1100, 900, False),
+    (6, 1000, 800, False),
+    (7, 900, 700, False),
+    (8, 800, 600, False),
+    (9, 700, 500, False),
+    (10, 600, 400, False),
+    (11, 500, 300, False),
+    (12, 400, 200, False),  # Pump2 at yellow line
+    (13, 300, 100, False),
+    (14, 200, 100, False),
+    (15, 100, 100, False),
+    # Below yellow line - checked by default (safe testing range)
+    (16, 50, 200, True),    # Pump1 at yellow line, Pump2 at yellow line
+    (17, 50, 100, True),    # Pump1 at yellow line
+    (18, 50, 50, True),     # Both at minimum - ADDED per requirements
 ]
 
 # SOW1: Signal Laser Power Settings (10 levels in dBm)
