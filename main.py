@@ -883,6 +883,16 @@ class ComprehensiveTestGUI:
         current_point = 0
 
         try:
+            # Enable laser outputs before starting sweep (CRITICAL!)
+            self.root.after(0, lambda: self.status_var.set("Enabling laser outputs..."))
+            if self.pump1 and self.pump1.is_connected:
+                self.pump1.set_output(True)
+            if self.pump2 and self.pump2.is_connected:
+                self.pump2.set_output(True)
+            if self.signal and self.signal.is_connected:
+                self.signal.set_output(True)
+            time.sleep(1.0)  # Wait for outputs to stabilize
+
             # Nested loop: pump_pairs × signal_powers_dbm
             for pump1_ma, pump2_ma in pump_pairs:
                 if self.stop_requested:
@@ -960,6 +970,18 @@ class ComprehensiveTestGUI:
             self.root.after(0, lambda: self.status_var.set(f"Test error: {e}"))
 
         finally:
+            # Disable laser outputs for safety
+            self.root.after(0, lambda: self.status_var.set("Disabling laser outputs..."))
+            try:
+                if self.pump1 and self.pump1.is_connected:
+                    self.pump1.set_output(False)
+                if self.pump2 and self.pump2.is_connected:
+                    self.pump2.set_output(False)
+                if self.signal and self.signal.is_connected:
+                    self.signal.set_output(False)
+            except Exception as e:
+                print(f"Error disabling outputs: {e}")
+
             self.test_running = False
 
     def stop_test(self):
