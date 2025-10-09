@@ -1,0 +1,26 @@
+{% extends 'card.html' %}
+
+{% block title %}
+    Overview
+{% endblock %}
+
+{% block body %}
+    <a class="btn btn-sm btn-outline-primary me-2" href="{{ url_for('frontend.dataset_new', project_id=obj.mask.project.id, study_id=obj.id, owner_id=current_user().id) }} ">
+        <i class="fa fa-plus me-1"></i>
+            Add dataset
+    </a>
+    <table class="table table-sm table-hover mt-3">
+        {% for column in obj.__class__.__table__.columns %}
+            {% if column.name %}
+                <tr>
+                    <td class="align-middle">
+                        {{ column.name | desql }}
+                    </td>
+                    <td class="align-middle">
+                        {{ obj[column.name] | dash }}
+                    </td>
+                </tr>
+            {% endif %}
+        {% endfor %}
+    </table>
+{% endblock %}

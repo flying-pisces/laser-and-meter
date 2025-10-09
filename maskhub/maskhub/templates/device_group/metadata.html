@@ -1,0 +1,30 @@
+{% extends "card.html" %}
+
+{% block classes %}
+{% if not cell_metadata_summary %}
+bg-light text-muted d-flex align-items-center justify-content-center py-3
+{% endif %}
+{% endblock %}
+
+{% block body %}
+{% if cell_metadata_summary %}
+    {% for key, value in cell_metadata_summary.items() | sort(attribute='0') %}
+        {% if key not in ['device_group_id', 'device_id', "additional_device_groups"] %}
+            <div class="row d-flex align-items-center">
+                <div class="col-3 small">
+                    <tt>{{ key }}</tt>
+                </div>
+                <div class="col small">
+                    {% for v in value %}
+                            <code>{{ v }}</code>
+                        {%- if not loop.last %},{% endif -%}
+                    {% endfor %}
+                </div>
+            </div>
+            {% if not loop.last %}<hr/>{% endif %}
+        {% endif %}
+    {% endfor %}
+{% else %}
+    No metadata available for any of the devices in this device group.
+{% endif %}
+{% endblock %}

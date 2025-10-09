@@ -1,0 +1,18 @@
+{% extends 'card.html' %}
+{% block body %}
+    <div class="row">
+        {{ macros.autocol("Test Requests Count", aggregated_values[4]) }}
+        {{ macros.autocol("Unique Wafer Count", aggregated_values[5]) }}
+        {{ macros.autocol("Wafer Count", aggregated_values[1]) }}
+        {{ macros.autocol("Hours Per Wafer", aggregated_values[2]) }}
+        {{ macros.autocol("Estimated Test Hours", aggregated_values[0]) }}
+        {{ macros.autocol("Actual Test Hours", aggregated_values[6] if aggregated_values[6] != 0 else '-') }}
+    </div>
+{% endblock %}
+{% block footer %}
+    <div class="footer-message">
+        You can correlate these metrics with tool status hours using
+        <a href="{{ url_for("frontend.mes_get_tool_transactions_report") }}"
+           target="_blank">another report</a>.
+    </div>
+{% endblock %}

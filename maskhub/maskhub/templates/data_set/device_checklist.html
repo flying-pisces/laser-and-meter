@@ -1,0 +1,67 @@
+{% extends "card.html" %}
+
+{% block title %}
+Device Tracker
+{% endblock %}
+
+{% block body %}
+    {% if devices %}
+        <div class="table-container">
+            <button type="button" class="btn btn-sm btn-outline-primary btn-block" data-bs-toggle="collapse" data-bs-target="#devicechecklisttoggle">Show/Hide</button>
+            <div id="devicechecklisttoggle" class="collapse">
+                <table class="table" style="display: flex; justify-content: center;">
+                    <tbody>
+                        <tr>
+                            <th>Device</th>
+                            <th>Measured</th>
+                            <th>Heuristics</th>
+                            <th>Raw Data</th>
+                            <th>DA1 Analysis</th>
+                        </tr>
+                        {% for device in devices %}
+                        <tr>
+                            <td>{{ device }}</td>
+                            <td>
+                                {% if devices.get(device)[0] %}
+                                    <span style="color: green;"><i class="fas fa-check-circle"></i></span>
+                                {% else %}
+                                    <span style="color: red;"><i class="fas fa-times-circle"></i></span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if devices.get(device)[1] %}
+                                    <span style="color: red;"><i class="fas fa-times-circle"></i></span>
+                                {% elif devices.get(device)[2] %}
+                                    <span style="color: green;"><i class="fas fa-check-circle"></i></span>
+                                {% else %}
+                                    <span style="color: orange;"><i class="fas fa-question"></i></span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if devices.get(device)[3] %}
+                                    <span style="color: green;"><i class="fas fa-check-circle"></i></span>
+                                {% else %}
+                                    <span style="color: red;"><i class="fas fa-times-circle"></i></span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if devices.get(device)[4] and devices.get(device)[5]%}
+                                    <span style="color: green;"><i class="fas fa-check-circle"></i></span>
+                                {% elif devices.get(device)[4] and not devices.get(device)[5] %}
+                                    <span style="color: red;"><i class="fas fa-times-circle"></i></span>
+                                {% elif not devices.get(device)[4] %}
+                                    <span style="color: orange;"><i class="fas fa-question"></i></span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                </tbody>
+            </table>
+            </div>
+        </div>
+        {% else %}
+        <div class="col col-auto">
+        </div>
+            <i class="fas fa-times-circle text-danger lead me-2"></i>  No devices were found on this experiment recipe. Are you sure it contains a 'Measurements' sheet with 'device_id' as a column?
+    {% endif %}
+{% endblock %}

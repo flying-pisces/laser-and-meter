@@ -1,0 +1,33 @@
+{% extends "card.html" %}
+
+{% block title %}
+    Model Details
+{% endblock %}
+
+{% block body %}
+    <div class="col">
+        Subassembly tied to {{links.link(obj.subassembly_request)}}.
+    </div>
+    <table class="table table-sm table-hover mt-3">
+        {% for column in obj.__class__.__table__.columns %}
+            {% if obj[column.name] is not none and column.name not in ["purpose"] %}
+                <tr>
+                    <td class="align-middle">
+                        {{ column.name | desql }}
+                    </td>
+                    <td class="align-middle">
+                        {% if column.type | string == "JSONB" %}
+                            {{ macros.inline_json(obj[column.name]) }}
+                        {% elif  column.type | string == "DATETIME" %}
+                            {{ obj[column.name] | dual_time | dash }}
+                        {% elif column.name == "product_name" %}
+                            {{ links.link(obj.subassembly_request.subassembly_definition) }}
+                        {% else %}
+                            {{ obj[column.name] | dash }}
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endif %}
+        {% endfor %}
+    </table>
+{% endblock %}

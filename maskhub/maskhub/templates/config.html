@@ -1,0 +1,25 @@
+{% extends 'maskhub.html' %}
+{% block title %}
+Configuration
+{% endblock %}
+{% block body %}
+
+<div class="card mt-4">
+    <div class="card-header">
+        MaskHub Server Configuration
+    </div>
+    <div class="card-body">
+        <table class="table table-sm mt-4">
+            <tr>
+                <td>Database host</td>
+                <td><tt>{{ config.SQLALCHEMY_DATABASE_URI.split("@")[-1] }}</tt></td>
+            </tr>
+            <tr>
+                <td>Storage</td>
+                <td><tt>{{ config.STORAGE }}</tt></td>
+            </tr>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

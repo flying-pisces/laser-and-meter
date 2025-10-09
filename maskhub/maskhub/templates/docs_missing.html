@@ -1,0 +1,23 @@
+{% extends 'maskhub.html' %}
+{% block title %}
+Documentation missing
+{% endblock %}
+{% block body %}
+
+<h3 class="mt-5">Documentation missing</h3>
+
+<p>
+    You are probably running Maskhub locally, and need to build the Sphinx docs.
+</p>
+
+<pre><code>$ pip install sphinx
+$ pip install sphinx-rtd-theme
+$ cd doc/
+$ make html
+</code></pre>
+
+<p>
+    Then try again.
+</p> 
+
+{% endblock %}

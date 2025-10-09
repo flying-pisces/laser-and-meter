@@ -1,0 +1,44 @@
+{% extends "search/preview.html" %}
+
+{% block badges %}
+    {% if group_completion_flag and group_completion_flag[obj.id] %}
+        <span class="badge bg-success text-white">
+            <i class="fas fa-check text-white me-1"></i>
+            Completed
+        </span>
+    {% else %}
+        <span class="badge bg-warning text-white">
+            <i class="fas fa-times text-white me-1"></i>
+            Incomplete
+        </span>
+    {% endif %}
+{% endblock %}
+
+{% block info %}
+    Last Updated: {{ obj.updated | dual_time | dash }}
+    by: 
+    {% if obj.updated_user %}
+        {{links.link(obj.updated_user)}}
+    {% else %}
+        {{links.link(obj.user)}}
+    {% endif %}
+    {% include 'crud/metadata_table_view.html' %}
+<br>
+    {% for tr in obj.test_requests | sort_with_default('test_request_group_order', 100000) %}
+        <div>
+            <div>
+                Test Request: <a href="{{ url_for('frontend.testrequest', testrequest_id=tr.id) }}">{{ tr.id }}</a>
+            </div>
+            {% if test_request_status_enum %}
+                <div class="test-request-details text-muted">
+                    Status: {{ test_request_status_enum[tr.status].value }} |
+                    Order: {{ tr.test_request_group_order or 'None' }}
+                </div>
+            {% else %}
+                <div class="test-request-details text-muted">
+                    Order: {{ tr.test_request_group_order or 'None' }}
+                </div>
+            {% endif %}
+        </div>
+    {% endfor %}
+{% endblock %}

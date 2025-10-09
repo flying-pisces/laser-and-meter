@@ -1,0 +1,31 @@
+{% extends 'maskhub.html' %}
+{% block title %}MAAF Downloader{% endblock %}
+{% block body %}
+    <div class="card">
+        <div class="card-header bg-light text-black">
+            <h7 class="m-0">
+            MAAF Downloader
+            </h7>
+        </div>
+        <div class="card-body">
+            <form method="POST"
+                  action="{{ url_for("frontend.analysis_maaf_downloader") }}">
+                {{ wtf.quick_form(form, button_map = {"submit": "primary btn-block"}) }}
+            </form>
+        </div>
+    </div>
+    <hr>
+    <div class="card">
+        <div class="card-header bg-light text-black">
+            <h7 class="m-0">
+            MAAF DA2 Downloader
+            </h7>
+        </div>
+        <div class="card-body">
+            <form method="POST"
+                  action="{{ url_for("frontend.analysis_maaf_da2_downloader") }}">
+                {{ wtf.quick_form(form_da2, button_map = {"submit": "primary btn-block"}) }}
+            </form>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "search/preview.html" %}
+{% block name %}
+    <a href="{{ links.link_url(obj) }}">
+        {{ obj.name | highlight_lot_id }}
+    </a>
+
+    {% if obj.foundry %}
+        <span>
+            ({{ obj.foundry }})
+        </span>
+    {% endif %}
+
+{% endblock %}
+
+{% block info %}
+    {% for obj in obj.wafers[:5] %}
+    <div style="display: inline-block" class="text-center pe-2 pt-2 mt-2 me-4">
+        <a href="{{ links.link_url(obj) }}" class="text-center small">
+            <img height=60px src="{{ url_for('frontend.wafer_minimap', wafer_id=obj.id) }}">
+            <div>
+                <tt>{{ obj.name }}</tt>
+            </div>
+        </a>
+    </div>
+    {% endfor %}
+    
+    {% if obj.wafers | count > 5 %}
+    ...
+    {% endif %}
+{% endblock %}

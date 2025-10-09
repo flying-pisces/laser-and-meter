@@ -1,0 +1,42 @@
+{% extends "card.html" %}
+{% import "bootstrap/wtf.html" as wtf %}
+{% block body %}
+    <div class="m-2">
+        <form class="form form-horizontal"
+              method="post"
+              role="form"
+              enctype="multipart/form-data"
+              action="{{ active_card.get_url(obj.id) }}">
+            <div class="row mb-2 ms-0">Status</div>
+            <div class="row">
+                {{ form.hidden_tag() }}
+                {% set button_map = {"submit": "outline-primary btn-block"} %}
+                <div class="col">{{ form.status() }}</div>
+                <div id="gated-reason-container" style="display:none;" class="mt-2">
+                    {{ wtf.form_field(form.gated_reason, class_="form-control m-2") }}
+                </div>
+                {% if current_user().name | is_validation_lot_admin %}
+                    <div class="col-sm-auto">{{ wtf.form_field(form.save, class_="btn btn-outline-primary") }}</div>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+    <br>
+    <script>
+document.addEventListener("DOMContentLoaded", function () {
+    const statusField = document.querySelector("select[name='status']");
+    const gatedReasonContainer = document.getElementById("gated-reason-container");
+
+    function toggleGatedReason() {
+        if (statusField.value === "Gating") {
+            gatedReasonContainer.style.display = "block";
+        } else {
+            gatedReasonContainer.style.display = "none";
+        }
+    }
+
+    statusField.addEventListener("change", toggleGatedReason);
+    toggleGatedReason();
+});
+    </script>
+{% endblock %}

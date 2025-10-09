@@ -1,0 +1,8 @@
+{% extends "search/preview.html" %}
+{% block info %}
+    {% if obj.port_group_name%}
+        <div class=" mt-1 text-muted">
+            Port Group name : {{ obj.port_group_name }}
+        </div>
+    {% endif%}
+{% endblock %}

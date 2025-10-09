@@ -1,0 +1,19 @@
+{% extends "crud/form.html" %}
+{% block title %}
+Add run
+{% endblock %}
+{% block body %}
+<form class="mt-2 form form-horizontal" method="post" role="form" enctype="multipart/form-data" action="{{ active_card.get_url(obj.id) }}">
+  {{ form.hidden_tag() }}
+  {% set button_map = {"submit": "primary btn-block"} %}
+  <div class="row">
+      <div class="col">
+        {{ wtf.form_field(form.run, form_type="inline", parent=obj) }}
+      </div>
+      <div class="col-2 ms-0 ps-0">
+        {{ wtf.form_field(form.submit, button_map=button_map, form_type="inline", parent=obj) }}
+      </div>
+  </div>
+</form>
+
+{% endblock %}

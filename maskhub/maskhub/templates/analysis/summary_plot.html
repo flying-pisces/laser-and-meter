@@ -1,0 +1,13 @@
+{% extends 'card.html' %}
+
+{% block title %}
+Summary plot
+{% endblock %}
+
+{% block body %}
+    <div>
+        <a href="{{ url_for('frontend.analysis_thumbnail', analysis_id=obj.id) }}">
+            <img src="{{ url_for('frontend.analysis_thumbnail', analysis_id=obj.id) }}" alt="Error loading image" style="max-width: 100%;"/>
+        </a>
+    </div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "card.html" %}
+
+{% block body %}
+<div class="row d-flex align-items-center">
+    <div class="col">
+        This project has
+        {{ counting.link(obj, "lot", icon=False) }},
+        {{ counting.link(obj, "wafer", icon=False) }},
+        {{ counting.link(obj, "die", icon=False) }},
+        and
+        {{ counting.link(obj, "run", icon=False) }}
+    </div>
+    <div class="col-auto">
+        <span class="me-3" hx-get="{{ url_for('frontend.project_favourite', project_id=obj.id) }}" hx-trigger="load">
+        </span>
+        {{ links.new_link("mask", obj, classes="btn btn-sm btn-primary me-1") }}
+        {{ links.new_link("lot", obj, classes="btn btn-sm btn-outline-primary me-1") }}
+        {{ links.new_link("dataset", obj, classes="btn btn-sm btn-outline-primary") }}
+    </div>
+</div>
+{% endblock %}
+

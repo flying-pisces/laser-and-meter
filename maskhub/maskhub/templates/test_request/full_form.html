@@ -1,0 +1,126 @@
+{% import "bootstrap/wtf.html" as wtf %}
+{% extends "card.html" %}
+{% block body %}
+    <script src="{{get_static_file('js/d3.v7.min.js')}}"></script>
+    <script src="{{get_static_file('wafermap/wafer_map.js')}}"></script>
+    <link rel="stylesheet"
+          href="{{ get_static_file("wafermap/wafer_map.css") }}">
+    <script src="{{get_static_file('test_requests/test_requests.js')}}"></script>
+    <style>
+    #overview_cell fieldset .form-group{
+        display:inline-block;
+        width:19%;
+    }
+    #material_details_cell,#test_details_cell{
+        padding-top:20px;
+        width:50%;
+    }
+    #material_details_cell fieldset,#test_details_cell fieldset{
+        width:80%;
+        max-width:500px;
+    }
+    #submit_div{
+        display:flex;
+        justify-content:center;
+    }
+    #overview_cell fieldset .form-group:last-child{
+        width:95%
+    }
+    label, div.dropdown.bootstrap-select {
+        width: 100% !important;
+    }
+    </style>
+    <form method="post"
+          role="form"
+          action="{{ action or url_for('frontend.testrequest_edit_form', testrequest_id=obj.id) }}">
+        <table class="table tr-overview">
+            {{ wtf.form_errors(form, hiddens="only") }}
+            {{ form.hidden_tag() }}
+            <tr>
+                <td colspan="6">{{ wtf.form_field(form.run_name) }}</td>
+            </tr>
+            <tr>
+                <td id="overview_cell" colspan="6">
+                    {{ wtf.form_field(form.overview) }}
+                    {{ form.overview.form.hidden_tag() }}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="3" id="test_details_cell">
+                    <legend>
+                        <label for="test_details">Test Details</label>
+                    </legend>
+                    {{ wtf.form_field(form.test_details.test_type) }}
+                    {{ wtf.form_field(form.test_details.test_goal) }}
+                    <div id="htmxTriggerDiv"
+                         hx-trigger="load, change 1ms"
+                         hx-get="{{ url_for("frontend.testrequest_estimate_test_duration") }}"
+                         hx-target="#standard_test_time"
+                         hx-swap="innerHTML"
+                         hx-include="[id={{ form.test_details.standard_device_list.id }}], [id={{ form.material_details.die_selection.id }}]">
+                        {{ wtf.form_field(form.test_details.standard_device_list) }}
+                    </div>
+                    <span class="small text-muted" id="standard_test_time"></span>
+                    {{ wtf.form_field(form.test_details.custom_device_list) }}
+                    {% if (request.args.get("test_type") == "Die") or (obj and obj.meta.get("form_data", {}).get("test_type") == "Die") %}
+                        {{ wtf.form_field(form.test_details.preset_temperatures) }}
+                        {{ wtf.form_field(form.test_details.custom_temperatures) }}
+                        {{ wtf.form_field(form.test_details.test_instructions) }}
+                    {% else %}
+                        {{ wtf.form_field(form.test_details.test_instructions) }}
+                    {% endif %}
+                    {{ form.test_details.form.hidden_tag() }}
+                </td>
+                <td colspan="3" id="material_details_cell">
+                    <legend>
+                        <label for="material_details">Material Details</label>
+                    </legend>
+                    {% if obj and obj.created | is_date_after("2025-07-17") %}
+                        {% include "test_request/wrr_material_details_form.html" %}
+                    {% elif not obj and today() | is_date_after("2025-07-17") %}
+                        {% include "test_request/wrr_material_details_form.html" %}
+                    {% else %}
+                        {{ wtf.form_field(form.material_details.lot_description) }}
+                        {{ wtf.form_field(form.material_details.wafer_id) }}
+                        {{ wtf.form_field(form.material_details.arrival) }}
+                        {{ wtf.form_field(form.material_details.tracking_id) }}
+                        {{ wtf.form_field(form.material_details.fab_id) }}
+                        {{ wtf.form_field(form.material_details.lot_id) }}
+                    {% endif %}
+                    <div hx-trigger="load, change 1ms"
+                         hx-get="{{ url_for("frontend.testrequest_estimate_test_duration") }}"
+                         hx-target="#standard_test_time"
+                         hx-swap="innerHTML"
+                         hx-include="[id={{ form.test_details.standard_device_list.id }}], [id={{ form.material_details.die_selection.id }}]">
+                        {{ wtf.form_field(form.material_details.die_selection) }}
+                    </div>
+                    {% if (request.args.get("test_type") == "Die" or request.form.get("test_type") == "Die") or (obj and obj.meta.get("form_data", {}).get("test_type") == "Die") %}
+                        {{ wtf.form_field(form.material_details.teg_mes_id) }}
+                    {% endif %}
+                    {{ form.material_details.form.hidden_tag() }}
+                </td>
+            </tr>
+            {% if form.material_details.form.die_size %}
+                <tr>
+                    <td colspan="6">
+                        <div style="display:flex;
+                                    justify-content: center"
+                             hx-trigger="click"
+                             hx-get="{{ url_for("frontend.testrequest_estimate_test_duration") }}"
+                             hx-target="#standard_test_time"
+                             hx-swap="innerHTML"
+                             hx-include="[id={{ form.test_details.standard_device_list.id }}], [id={{ form.material_details.die_selection.id }}]">
+                            <svg id="wafer_map" style="max-width: 800px; max-height: 800px">
+                            </svg>
+                        </div>
+                    </td>
+                </tr>
+            {% endif %}
+        </table>
+        <div id="submit_div">{{ wtf.form_field(form.submit, button_map={"submit":"primary"}) }}</div>
+    </form>
+    <script>
+    const wafer_map_elem = document.getElementById('wafer_map');
+    configure_wafer_map(wafer_map_elem);
+    </script>
+{% endblock %}

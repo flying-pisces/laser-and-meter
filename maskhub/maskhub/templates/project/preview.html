@@ -1,0 +1,9 @@
+{% extends "search/preview.html" %}
+
+{% block children %}
+{% endblock %}
+
+{% block thumbnail %}
+    <div hx-get="{{ url_for('frontend.project_favourite', project_id=obj.id) }}" hx-trigger="load">
+    </div>
+{% endblock %}

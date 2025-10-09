@@ -1,0 +1,15 @@
+{% extends 'card.html' %}
+
+{% block classes %}
+{% if not obj.meta %}
+bg-light
+{% endif %}
+{% endblock %}
+
+{% block body %}
+    {% if obj.meta %}
+        {{ macros.inline_json(obj.meta, True) }}
+    {% else %}
+        No metadata for this cell.
+    {% endif %}
+{% endblock %}

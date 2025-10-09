@@ -1,0 +1,33 @@
+{% extends "card.html" %}
+
+{% block body %}
+<div class="row d-flex align-items-center">
+    <div class="col">
+        {{ links.link(obj.heuristic) }} (<tt>{{obj.heuristic.function}}</tt>) was run against <a href="{{ links.link_url(obj.measurement) }}">Measurement #{{obj.measurement.id}}</a>
+        <hr/>
+        {% if obj.success %}
+            The measurement passed the test!
+        {% else %}
+            {% if obj.exception %}
+                <p>Maskhub encountered an issue while evaluating the heuristic:</p>
+                <div>
+                    <code class="small" style="white-space: pre-line;">{{ obj.exception }}</code>
+                </div>
+            {% else %}
+                {{ obj.heuristic.message }}
+            {% endif %}
+        {% endif %}
+    </div>
+    <div class="col-auto mx-3 text-center" style="font-size:30pt">
+        {% if obj.success %}
+            <i class="fas fa-check-circle text-success"></i>
+        {% else %}
+            {% if obj.exception %}
+                <i class="fas fa-exclamation-circle text-warning"></i>
+            {% else %}
+                <i class="fas fa-times-circle text-danger"></i>
+            {% endif %}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

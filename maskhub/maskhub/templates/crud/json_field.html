@@ -1,0 +1,17 @@
+{% with uid = uuid() %}
+    <textarea
+        id="{{ field.id }}"
+        name="{{ field.name }}"
+        class="form-control json-editor"
+        placeholder="Enter valid JSON"
+        rows="{{ field.render_kw.rows or 5 }}"
+        hx-trigger="load, keyup changed"
+        hx-post="{{ url_for('frontend.validate_json', field=field.name) }}"
+        hx-target="#{{ uid }}">
+        {{- field.data | tojson(indent=4) if field.data or field.data == [] else "{}" -}}
+    </textarea>
+
+    <div class="json-error">
+        <span id="{{ uid }}">{{ ", ".join(field.errors) }}</span>
+    </div>
+{% endwith %}

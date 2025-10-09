@@ -1,0 +1,20 @@
+{% extends "crud/form.html" %}
+
+{% block body %}
+<form class="mt-2 form form-horizontal" method="post" role="form" enctype="multipart/form-data" action="{{ active_card.get_url(obj.id) }}">
+    <div class="row mb-2 ms-0">
+        SYSTEM
+    </div>
+    <div class="row">
+    {{ form.hidden_tag() }}
+    {% set button_map = {"submit": "outline-primary btn-block"} %}
+    <div class="col">
+        {{ form.system() }}
+    </div>
+    <div class="col-sm-auto">
+        {{ wtf.form_field(form.save, class_="btn btn-outline-primary") }}
+    </div>
+    </div>
+</form>
+{% endblock %}
+

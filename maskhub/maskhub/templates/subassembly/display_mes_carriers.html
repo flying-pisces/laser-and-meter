@@ -1,0 +1,19 @@
+{% extends 'card.html' %}
+{% block title %}MES Details{% endblock %}
+{% block body %}
+    {% if container_details_dic is not string or non_carrier_containers is not string %}
+        {% include "mes/container_details_table.html" %}
+    {% else %}
+        <div>Could not connect to MES database.</div>
+        <table class="table">
+            <tr>
+                <th>Subassembly Name</th>
+            </tr>
+            {% for subassembly in unique_container_ids %}
+                <tr>
+                    <td>{{ subassembly }}</td>
+                </tr>
+            {% endfor %}
+        </table>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,9 @@
+<div class="btn-group">
+    <a class="btn-outline-success btn-block me-2">
+        {% if obj.is_completed %}
+            {{ crud_macros.toggle_form(crud, obj, 'is_completed', 'btn-outline-secondary btn-block', 'fas fa-question', 'Mark Incomplete') }}
+        {% else %}
+            {{ crud_macros.toggle_form(crud, obj, 'is_completed', 'btn-outline-primary btn-block', 'fas fa-check-circle', 'Mark Complete') }}
+        {% endif %}
+    </a>
+</div>

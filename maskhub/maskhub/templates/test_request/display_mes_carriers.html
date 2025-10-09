@@ -1,0 +1,15 @@
+{% if container_details_dic is not string or non_carrier_containers is not string %}
+    {% include "test_request/wafer_details_table.html" %}
+{% else %}
+    <div>Could not connect to MES database.</div>
+    <table class="table">
+        <tr>
+            <th>Wafer ID</th>
+        </tr>
+        {% for container in unique_container_ids %}
+            <tr>
+                <td>{{ container }}</td>
+            </tr>
+        {% endfor %}
+    </table>
+{% endif %}

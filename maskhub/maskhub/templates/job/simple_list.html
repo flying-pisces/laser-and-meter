@@ -1,0 +1,12 @@
+{% if jobs %}
+    {% for obj in jobs %}
+        {% include "job/preview.html" %}
+        {% if not loop.last %}
+            <hr/>
+        {% endif %}
+    {% endfor %}
+{% else %}
+	<div class="alert alert-warning">
+		<b>No jobs are running or in a failed state.</b>
+	</div>
+{% endif %}

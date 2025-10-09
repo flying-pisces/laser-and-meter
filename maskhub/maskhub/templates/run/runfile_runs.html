@@ -1,0 +1,73 @@
+{% extends "card.html" %}
+{% block body %}
+
+<div class="row">
+    {{ macros.autocol("Product", material.product) }}
+    {{ macros.autocol("Tapeout", material.tapeout) }}
+    {{ macros.autocol("Platform", material.platform) }}
+    {{ macros.autocol("Process", material.process) }}
+    {{ macros.autocol("Process step", material.process_step, url=objects.get('process_step_url')) }}
+    {% if "mask" in objects %}
+        {{ macros.autocol("Mask", objects.mask.name, url=objects.get('mask_url')) }}
+    {% else %}
+        {{ macros.autocol("Mask", material.mask_id) }}
+    {% endif %}
+
+    {% if material.home_device_id %}
+        <div class="col-auto">
+                <div class="small text-muted">
+                    Home device
+                </div>
+                <a href="{{ objects.get('home_device_url') }}">
+                {{ material.home_device_id|truncmid(30) }}
+            </a>
+            <span class="small text-muted">
+                @ 
+                {{ "{:.0f}".format(material.home_device_mask_x_um) }},
+                {{ "{:.0f}".format(material.home_device_mask_y_um) }}
+            </span>
+        </div>
+    {% endif %}
+    <div class="col text-end">
+        <a class="btn btn-sm btn-outline-success me-1" href="{{ url_for('frontend.run_runfile', run_id=obj.id) }}">
+            <i class="fa fa-download me-1"></i> Download Run file
+        </a>
+        <div class="small text-muted mt-1">
+        Runfile ID: <span hx-get="{{ url_for('frontend.run_runfile_hash', run_id=obj.id) }}" hx-trigger="load">
+            <span class="text-muted">Loading...</span> </span>
+        </div>
+    </div>
+</div>
+
+{% if material.comments  %}
+    <div class="small">
+        {{ material.comments }}
+    </div>
+{% endif %}
+
+<hr/>
+
+{% for run in run_summary.values() %}
+    <div class="row d-flex align-items-center">
+        <div class="col">
+            <a href="#run-{{ run.name }}">
+                <tt>{{ run.name }}</tt>
+            </a>
+            <div>
+                {{ run.device_count }} measurements per die &times;
+                {{ run.die_count }} dies 
+                <span class="text-muted">= {{ run.device_count * run.die_count }} total</span>
+            </div>
+            <div class="small">
+                {{ run.temperature }}&deg;K {{ macros.slash() }} Slot {{ run.slot }}
+            </div>
+        </div>
+        <div class="col-auto">
+            <img src="{{ run.thumbnail_url }}"/>
+        </div>
+
+        {% if not loop.last %}<hr/>{% endif %}
+    </div>
+{% endfor %}
+
+{% endblock %}

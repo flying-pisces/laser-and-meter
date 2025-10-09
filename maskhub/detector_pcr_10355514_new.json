@@ -1,0 +1,636 @@
+{
+    "df": {
+        "erf_pcr_fig_name": [
+            "typpe__erf_ppcr__attenuation_dB__30p0",
+            NaN,
+            NaN,
+            "typpe__erf_ppcr__attenuation_dB__56p0",
+            NaN,
+            NaN
+        ],
+        "erf_plateau_fig_name": [
+            "typpe__erf_pplateau__attenuation_dB__30p0",
+            NaN,
+            NaN,
+            "typpe__erf_pplateau__attenuation_dB__56p0",
+            NaN,
+            NaN
+        ],
+        "derf_pcr_fig_name": [
+            NaN,
+            "typpe__derf_ppcr__attenuation_dB__30p0",
+            NaN,
+            NaN,
+            "typpe__derf_ppcr__attenuation_dB__56p0",
+            NaN
+        ],
+        "derf_plateau_fig_name": [
+            NaN,
+            "typpe__derf_pplateau__attenuation_dB__30p0",
+            NaN,
+            NaN,
+            "typpe__derf_pplateau__attenuation_dB__56p0",
+            NaN
+        ],
+        "attenuation_dB": [
+            NaN,
+            NaN,
+            30.0,
+            NaN,
+            NaN,
+            56.0
+        ],
+        "dcr_max": [
+            NaN,
+            NaN,
+            71397431.9,
+            NaN,
+            NaN,
+            71397431.9
+        ],
+        "pcr_filtered_max": [
+            NaN,
+            NaN,
+            89194047.0,
+            NaN,
+            NaN,
+            318438.0
+        ],
+        "is_dcr_above_budget": [
+            NaN,
+            NaN,
+            true,
+            NaN,
+            NaN,
+            true
+        ],
+        "is_dcr_max_at_highest_voltage_source": [
+            NaN,
+            NaN,
+            true,
+            NaN,
+            NaN,
+            true
+        ],
+        "dcr_limit_V": [
+            NaN,
+            NaN,
+            0.22041105456947185,
+            NaN,
+            NaN,
+            0.22041105456947185
+        ],
+        "dcr_limit_A": [
+            NaN,
+            NaN,
+            9.355941256712769e-06,
+            NaN,
+            NaN,
+            9.355941256712769e-06
+        ],
+        "pcr_bias_filter_V": [
+            NaN,
+            NaN,
+            0.21450016900000002,
+            NaN,
+            NaN,
+            0.20950072
+        ],
+        "pcr_bias_filter_A": [
+            NaN,
+            NaN,
+            9.105351053852137e-06,
+            NaN,
+            NaN,
+            8.893400928210756e-06
+        ],
+        "dcr_at_pcr_latch": [
+            NaN,
+            NaN,
+            961.9,
+            NaN,
+            NaN,
+            303.9
+        ],
+        "slope_pcr_uA": [
+            NaN,
+            NaN,
+            15278894.92964628,
+            NaN,
+            NaN,
+            111706.94015091125
+        ],
+        "slope_pcr_uA_normalized": [
+            NaN,
+            NaN,
+            0.17827205122413828,
+            NaN,
+            NaN,
+            0.3509589669029222
+        ],
+        "log_slope_pcr": [
+            NaN,
+            NaN,
+            77934.16642206248,
+            NaN,
+            NaN,
+            153340.7825601097
+        ],
+        "relative_counts_change_last_500nA": [
+            NaN,
+            NaN,
+            0.08913602561206914,
+            NaN,
+            NaN,
+            0.1754794834514611
+        ],
+        "current_switch_A": [
+            NaN,
+            NaN,
+            1.02046e-05,
+            NaN,
+            NaN,
+            1.03657e-05
+        ],
+        "current_switch_dark_A": [
+            NaN,
+            NaN,
+            1.03755e-05,
+            NaN,
+            NaN,
+            1.03755e-05
+        ],
+        "rel_current_switch_decrease_with_light": [
+            NaN,
+            NaN,
+            -0.016471495349621577,
+            NaN,
+            NaN,
+            -0.000944532793600257
+        ],
+        "erf_SMAP_error": [
+            NaN,
+            NaN,
+            0.27281233974971736,
+            NaN,
+            NaN,
+            0.43945044635586106
+        ],
+        "erf_SMAP_error_top_99p9_per": [
+            NaN,
+            NaN,
+            0.07500109939186878,
+            NaN,
+            NaN,
+            0.14688668176744665
+        ],
+        "erf_last_point_off_per": [
+            NaN,
+            NaN,
+            0.05027953712998226,
+            NaN,
+            NaN,
+            0.04762074312116749
+        ],
+        "erf_efficiency100_cps": [
+            NaN,
+            NaN,
+            85429865.5143277,
+            NaN,
+            NaN,
+            320096.70393657684
+        ],
+        "erf_efficiency": [
+            NaN,
+            NaN,
+            [
+                1.5451270958381865e-06,
+                1.4163665045183375e-06,
+                2.3656832277946778e-05,
+                0.0001206954960999056,
+                0.0005191861152182342,
+                0.0018315725894916428,
+                0.005523864484146422,
+                0.014183166422014181,
+                0.032178137978444564,
+                0.06481548304756891,
+                0.11725900467817016,
+                0.19186529091809246,
+                0.2857836759195808,
+                0.3919604906130176,
+                0.5031499902430611,
+                0.6098258341664203,
+                0.7063490927523425,
+                0.7900008807655339,
+                0.8608349733111333,
+                0.9201907263545415,
+                0.9692629094226151,
+                NaN,
+                NaN
+            ],
+            NaN,
+            NaN,
+            [
+                0.0006591757972047316,
+                -0.0002624206965175235,
+                0.001696362359631134,
+                -0.0007841380336416476,
+                0.014733047675912391,
+                0.02184339892917291,
+                0.045636208746761706,
+                0.08352788289034555,
+                0.14203207793419867,
+                0.21757174986031436,
+                0.3074852030325863,
+                0.40264082202338686,
+                0.5000395131582301,
+                0.5921148130208607,
+                0.6765268037339974,
+                0.7619666088418278,
+                0.8467722305997408,
+                0.9200750784936357,
+                0.9948181161624661
+            ]
+        ],
+        "erf_plateau_length_at_efficiency_target_V": [
+            NaN,
+            NaN,
+            NaN,
+            NaN,
+            NaN,
+            0.011232611088885647
+        ],
+        "erf_plateau_length_at_efficiency_target_A": [
+            NaN,
+            NaN,
+            NaN,
+            NaN,
+            NaN,
+            4.878845214247771e-07
+        ],
+        "erf_efficiency_at_plateau_length_target": [
+            NaN,
+            NaN,
+            1.5451270958381865e-06,
+            NaN,
+            NaN,
+            0.0006591757972047316
+        ],
+        "erf_efficiency_at_dc_budget": [
+            NaN,
+            NaN,
+            0.9975362775009968,
+            NaN,
+            NaN,
+            0.9870120878220161
+        ],
+        "erf_efficiency_at_bias_filter": [
+            NaN,
+            NaN,
+            0.9928540677086305,
+            NaN,
+            NaN,
+            0.9485458969331912
+        ],
+        "erf_pcr_fit_success": [
+            NaN,
+            NaN,
+            true,
+            NaN,
+            NaN,
+            true
+        ],
+        "erf_pcr_fit_residual_std": [
+            NaN,
+            NaN,
+            208.8578648839551,
+            NaN,
+            NaN,
+            13.56988642578756
+        ],
+        "erf_params_c": [
+            NaN,
+            NaN,
+            96009678.049539,
+            NaN,
+            NaN,
+            454149.7381278566
+        ],
+        "erf_params_A_center": [
+            NaN,
+            NaN,
+            0.17400233430245046,
+            NaN,
+            NaN,
+            0.19040781676433696
+        ],
+        "erf_params_A_width": [
+            NaN,
+            NaN,
+            0.027743004434871654,
+            NaN,
+            NaN,
+            0.036632895716657884
+        ],
+        "erf_params_B_center": [
+            NaN,
+            NaN,
+            0.15699727203685962,
+            NaN,
+            NaN,
+            0.15934777542102666
+        ],
+        "erf_params_B_width": [
+            NaN,
+            NaN,
+            0.014699928456532448,
+            NaN,
+            NaN,
+            0.014669076413674834
+        ],
+        "derf_SMAP_error": [
+            NaN,
+            NaN,
+            0.10659643191641888,
+            NaN,
+            NaN,
+            0.444982722720672
+        ],
+        "derf_SMAP_error_top_99p9_per": [
+            NaN,
+            NaN,
+            0.0034814849666208935,
+            NaN,
+            NaN,
+            0.1534171575588815
+        ],
+        "derf_last_point_off_per": [
+            NaN,
+            NaN,
+            0.0013280767834253776,
+            NaN,
+            NaN,
+            0.0035846374486449505
+        ],
+        "derf_efficiency100_cps": [
+            NaN,
+            NaN,
+            96009678.049539,
+            NaN,
+            NaN,
+            454149.7381278566
+        ],
+        "derf_efficiency": [
+            NaN,
+            NaN,
+            [
+                1.3748613960760366e-06,
+                1.2602896130697002e-06,
+                2.1049961223255076e-05,
+                0.00010739542314348496,
+                0.0004619742603148222,
+                0.0016297419507985873,
+                0.004915160737821742,
+                0.012620248548014143,
+                0.028632259328914597,
+                0.05767312329849634,
+                0.10433761682682884,
+                0.17072264310211072,
+                0.2542916661735148,
+                0.34876829794932096,
+                0.4477052404844138,
+                0.5426259108286859,
+                0.6285127627327748,
+                0.7029465192579516,
+                0.7659750297470466,
+                0.8187900594712749,
+                0.8624547200051526,
+                0.8989625812042229,
+                0.929010999849179
+            ],
+            NaN,
+            NaN,
+            [
+                0.00046460447355932915,
+                -0.00018496102264921161,
+                0.001195640896410975,
+                -0.0005526811510113347,
+                0.010384240271591452,
+                0.015395803218610567,
+                0.03216560260547242,
+                0.058872653125856794,
+                0.10010795159194948,
+                0.15335030311168682,
+                0.2167236744553411,
+                0.283791862418107,
+                0.3524410267411364,
+                0.41733812460471037,
+                0.4768339202235401,
+                0.5370541465144126,
+                0.5968273836672161,
+                0.6484931626605626,
+                0.7011740253615434
+            ]
+        ],
+        "derf_plateau_length_at_efficiency_target_V": [
+            NaN,
+            NaN,
+            NaN,
+            NaN,
+            NaN,
+            NaN
+        ],
+        "derf_plateau_length_at_efficiency_target_A": [
+            NaN,
+            NaN,
+            NaN,
+            NaN,
+            NaN,
+            NaN
+        ],
+        "derf_efficiency_at_plateau_length_target": [
+            NaN,
+            NaN,
+            1.3748613960760366e-06,
+            NaN,
+            NaN,
+            0.00046460447355932915
+        ],
+        "derf_efficiency_at_dc_budget": [
+            NaN,
+            NaN,
+            0.9528098099152315,
+            NaN,
+            NaN,
+            0.7936012935256569
+        ],
+        "derf_efficiency_at_bias_filter": [
+            NaN,
+            NaN,
+            0.9277780206542541,
+            NaN,
+            NaN,
+            0.6986650675442897
+        ],
+        "derf_pcr_fit_success": [
+            NaN,
+            NaN,
+            true,
+            NaN,
+            NaN,
+            true
+        ],
+        "derf_pcr_fit_residual_std": [
+            NaN,
+            NaN,
+            10.120236735226053,
+            NaN,
+            NaN,
+            6.568564888801369
+        ],
+        "derf_params_c": [
+            NaN,
+            NaN,
+            96009678.049539,
+            NaN,
+            NaN,
+            454149.7381278566
+        ],
+        "derf_params_A_center": [
+            NaN,
+            NaN,
+            0.17400233430245046,
+            NaN,
+            NaN,
+            0.19040781676433696
+        ],
+        "derf_params_A_width": [
+            NaN,
+            NaN,
+            0.027743004434871654,
+            NaN,
+            NaN,
+            0.036632895716657884
+        ],
+        "derf_params_B_center": [
+            NaN,
+            NaN,
+            0.15699727203685962,
+            NaN,
+            NaN,
+            0.15934777542102666
+        ],
+        "derf_params_B_width": [
+            NaN,
+            NaN,
+            0.014699928456532448,
+            NaN,
+            NaN,
+            0.014669076413674834
+        ],
+        "best_fit": [
+            NaN,
+            NaN,
+            "derf",
+            NaN,
+            NaN,
+            "erf"
+        ],
+        "best_fit_efficiency_at_dc_budget": [
+            NaN,
+            NaN,
+            0.9528098099152315,
+            NaN,
+            NaN,
+            0.9870120878220161
+        ],
+        "best_fit_efficiency_at_bias_filter": [
+            NaN,
+            NaN,
+            0.9277780206542541,
+            NaN,
+            NaN,
+            0.9485458969331912
+        ],
+        "best_fit_SMAP_error": [
+            NaN,
+            NaN,
+            0.10659643191641888,
+            NaN,
+            NaN,
+            0.43945044635586106
+        ],
+        "best_fit_last_point_off_per": [
+            NaN,
+            NaN,
+            0.0013280767834253776,
+            NaN,
+            NaN,
+            0.04762074312116749
+        ]
+    },
+    "v_to_i_slope": 4.239469702388829e-05,
+    "v_to_i_intercept": 1.1681377524302166e-08,
+    "groupby": [
+        "attenuation_dB"
+    ],
+    "attenuation_dB_closest_to_target": 56.0,
+    "dcr_max_closest_to_target": 71397431.9,
+    "pcr_filtered_max_closest_to_target": 318438.0,
+    "is_dcr_above_budget_closest_to_target": true,
+    "is_dcr_max_at_highest_voltage_source_closest_to_target": true,
+    "dcr_limit_V_closest_to_target": 0.22041105456947185,
+    "dcr_limit_A_closest_to_target": 9.355941256712769e-06,
+    "pcr_bias_filter_V_closest_to_target": 0.20950072,
+    "pcr_bias_filter_A_closest_to_target": 8.893400928210756e-06,
+    "dcr_at_pcr_latch_closest_to_target": 303.9,
+    "slope_pcr_uA_closest_to_target": 111706.94015091125,
+    "slope_pcr_uA_normalized_closest_to_target": 0.3509589669029222,
+    "log_slope_pcr_closest_to_target": 153340.7825601097,
+    "relative_counts_change_last_500nA_closest_to_target": 0.1754794834514611,
+    "current_switch_A_closest_to_target": 1.03657e-05,
+    "current_switch_dark_A_closest_to_target": 1.03755e-05,
+    "rel_current_switch_decrease_with_light_closest_to_target": -0.000944532793600257,
+    "erf_SMAP_error_closest_to_target": 0.43945044635586106,
+    "erf_SMAP_error_top_99p9_per_closest_to_target": 0.14688668176744665,
+    "erf_last_point_off_per_closest_to_target": 0.04762074312116749,
+    "erf_efficiency100_cps_closest_to_target": 320096.70393657684,
+    "erf_plateau_length_at_efficiency_target_V_closest_to_target": 0.011232611088885647,
+    "erf_plateau_length_at_efficiency_target_A_closest_to_target": 4.878845214247771e-07,
+    "erf_efficiency_at_plateau_length_target_closest_to_target": 0.0006591757972047316,
+    "erf_efficiency_at_dc_budget_closest_to_target": 0.9870120878220161,
+    "erf_efficiency_at_bias_filter_closest_to_target": 0.9485458969331912,
+    "erf_pcr_fit_success_closest_to_target": true,
+    "erf_pcr_fit_residual_std_closest_to_target": 13.56988642578756,
+    "erf_params_c_closest_to_target": 454149.7381278566,
+    "erf_params_A_center_closest_to_target": 0.19040781676433696,
+    "erf_params_A_width_closest_to_target": 0.036632895716657884,
+    "erf_params_B_center_closest_to_target": 0.15934777542102666,
+    "erf_params_B_width_closest_to_target": 0.014669076413674834,
+    "derf_SMAP_error_closest_to_target": 0.444982722720672,
+    "derf_SMAP_error_top_99p9_per_closest_to_target": 0.1534171575588815,
+    "derf_last_point_off_per_closest_to_target": 0.0035846374486449505,
+    "derf_efficiency100_cps_closest_to_target": 454149.7381278566,
+    "derf_plateau_length_at_efficiency_target_V_closest_to_target": NaN,
+    "derf_plateau_length_at_efficiency_target_A_closest_to_target": NaN,
+    "derf_efficiency_at_plateau_length_target_closest_to_target": 0.00046460447355932915,
+    "derf_efficiency_at_dc_budget_closest_to_target": 0.7936012935256569,
+    "derf_efficiency_at_bias_filter_closest_to_target": 0.6986650675442897,
+    "derf_pcr_fit_success_closest_to_target": true,
+    "derf_pcr_fit_residual_std_closest_to_target": 6.568564888801369,
+    "derf_params_c_closest_to_target": 454149.7381278566,
+    "derf_params_A_center_closest_to_target": 0.19040781676433696,
+    "derf_params_A_width_closest_to_target": 0.036632895716657884,
+    "derf_params_B_center_closest_to_target": 0.15934777542102666,
+    "derf_params_B_width_closest_to_target": 0.014669076413674834,
+    "best_fit_closest_to_target": "erf",
+    "best_fit_efficiency_at_dc_budget_closest_to_target": 0.9870120878220161,
+    "best_fit_efficiency_at_bias_filter_closest_to_target": 0.9485458969331912,
+    "best_fit_SMAP_error_closest_to_target": 0.43945044635586106,
+    "best_fit_last_point_off_per_closest_to_target": 0.04762074312116749,
+    "dark_count_attenuation_ref": 9999.0,
+    "best_fit_efficiency_at_dc_budget_below_threshold_median": 0.9528098099152315,
+    "best_fit_efficiency_at_dc_budget_below_threshold_mean": 0.9528098099152315,
+    "best_fit_efficiency_at_bias_filter_below_threshold_median": 0.9277780206542541,
+    "best_fit_efficiency_at_bias_filter_below_threshold_mean": 0.9277780206542541
+}

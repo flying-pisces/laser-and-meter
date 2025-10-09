@@ -1,0 +1,124 @@
+<form method="POST" id="dieForm">
+    {{ form.hidden_tag() }}
+
+    <div class="form-group">
+        {{ wtf.form_field(form.name) }}
+        {{ wtf.form_field(form.description) }}
+        {% if (obj and not obj.wafer_map_submitted_to_mes) or not obj %}
+            {{ wtf.form_field(form.project_id) }}
+        {% endif %}
+        {{ wtf.form_field(form.die_size_x) }}
+        {{ wtf.form_field(form.die_size_y) }}
+        {{ wtf.form_field(form.die_offset_x) }}
+        {{ wtf.form_field(form.die_offset_y) }}
+        {{ wtf.form_field(form.die_selection_presets) }}
+        {{ wtf.form_field(form.meta) }}
+    </div>
+    <hr>
+    <input type="hidden" name="{{ form.wafer_dies.name }}" id="selectedDiesInput" value="{{ form.wafer_dies.data or '' }}">
+    {% if (obj and not obj.wafer_map_submitted_to_mes) or not obj %}
+        <h7>Wafer Dies Selection</h7>
+        <div id="grid" class="grid" style="overflow-x: auto;">
+            {% for y in range(15, -16, -1) %}
+                {% for x in range(-15, 16) %}
+                    <div class="cell" data-coord="{{ x }},{{ y }}">{{ x }},{{ y }}</div>
+                {% endfor %}
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div onclick="submitSelection()">
+        {% set button_map = {"done": "primary btn-block"} or {} %}
+        {{ wtf.form_field(form.done, button_map=button_map) }}
+    </div>
+</form>
+<style>
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(31, 40px);
+        grid-gap: 1px;
+        margin: 20px auto;
+        width: max-content;
+        border: 2px solid black;
+        padding: 10px;
+        background-color: #f5f5f5;
+    }
+
+    .cell {
+        width: 40px;
+        height: 40px;
+        border: 1px solid gray;
+        text-align: center;
+        cursor: pointer;
+        user-select: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+    }
+
+    .selected {
+        background-color: lightblue;
+    }
+</style>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        let selectedDies = new Set();
+        let isDragging = false;
+        let initialDies = document.getElementById("selectedDiesInput").value.trim();
+
+        if (initialDies) {
+            let dieArray = initialDies.split(",");
+            for (let i = 0; i < dieArray.length; i += 2) {
+                let coord = `${dieArray[i]},${dieArray[i + 1]}`;
+                selectedDies.add(coord);
+            }
+        }
+
+        document.querySelectorAll(".cell").forEach(cell => {
+            let coord = cell.getAttribute("data-coord");
+
+            if (selectedDies.has(coord)) {
+                cell.classList.add("selected");
+            }
+
+            cell.addEventListener("mousedown", function () {
+                isDragging = true;
+                toggleSelection(this);
+            });
+
+            cell.addEventListener("mouseenter", function () {
+                if (isDragging) {
+                    toggleSelection(this);
+                }
+            });
+
+            cell.addEventListener("mouseup", function () {
+                isDragging = false;
+            });
+        });
+
+        document.addEventListener("mouseup", function () {
+            isDragging = false;
+        });
+
+        function toggleSelection(cell) {
+            let coord = cell.getAttribute("data-coord");
+
+            if (selectedDies.has(coord)) {
+                selectedDies.delete(coord);
+                cell.classList.remove("selected");
+            } else {
+                selectedDies.add(coord);
+                cell.classList.add("selected");
+            }
+            document.getElementById("selectedDiesInput").value = Array.from(selectedDies).join(",");
+        }
+
+        function submitSelection() {
+            document.getElementById("selectedDiesInput").value = Array.from(selectedDies).join(",");
+            document.getElementById("dieForm").submit();
+        }
+    });
+</script>

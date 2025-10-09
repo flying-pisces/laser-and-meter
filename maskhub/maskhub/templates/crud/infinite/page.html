@@ -1,0 +1,24 @@
+{# 
+    We want to be able to use preview templates directly in the loop. 
+    But preview templates use `obj` as the name of the object to render as a row.
+    We also have the "parent" object - for instance the run, when rendering a bunch of measurements.
+    This gets renamed to `parent`.
+#}
+
+{% if rows %}
+    {% with parent=obj %}
+        {% for obj in rows %}
+            {% include active_card.row_template %}
+            <hr/>
+        {% endfor %}
+        <div hx-get="{{ active_card.get_url(parent.id, page=page+1) }}"
+            hx-trigger="intersect once"
+            hx-swap="afterend"
+            hx-indicator="#infinite-scroll-loading-indicator">
+        </div>
+    {% endwith %}
+{% else %}
+    <div class="text-center">
+        &bull;
+    </div>
+{% endif %}

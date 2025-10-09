@@ -1,0 +1,70 @@
+{% import "bootstrap/wtf.html" as wtf %}
+{% import 'macros.html' as macros %}
+{% import 'crud/macros.html' as crud_macros %}
+{% import 'form_macros.html' as form_macros %}
+
+<!DOCTYPE html>
+<html lang="en" xml:lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="google" content="notranslate">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+        <link rel="shortcut icon" href="{{ get_static_file('img/favicon.ico') }}">
+        <link rel="stylesheet" href="{{get_static_file('css/bootstrap.min.css')}}">
+        <link rel="stylesheet" href="{{get_static_file('css/code.css')}}">
+        <link rel="stylesheet" href="{{get_static_file('css/custom.css')}}">
+        <link rel="stylesheet" href="{{get_static_file('css/sidebar.css')}}">
+        <link rel="stylesheet" href="{{get_static_file('css/lot_id.css')}}">
+        <link rel="stylesheet" href="{{get_static_file('css/fontawesome-all.css')}}">
+        <link rel="stylesheet" href="{{get_static_file('css/gdsview.css')}}">
+        <link rel="stylesheet" href="{{get_static_file('css/json-viewer.css')}}">
+        <link rel="stylesheet" href="{{get_static_file('css/bootstrap-select.min.css')}}">
+        <link rel="stylesheet" href="{{get_static_file('css/bootstrap-table.min.css')}}">
+        <link rel="stylesheet" href="{{get_static_file('css/bootstrap-icons.min.css')}}">
+        <link rel="stylesheet" href="{{get_static_file('css/wafermap.css')}}">
+
+        {% if not config.STRICT_LOCAL %}
+            <link rel="stylesheet" href="{{ get_static_file('css/plex_sans.css')}}">
+            <link rel="stylesheet" href="{{ get_static_file('css/plex_mono.css')}}">
+        {% endif %}
+
+        <title>
+            {% block title %}{% endblock %} - MaskHub
+        </title>
+    </head>
+
+    <body>
+        <script src="{{get_static_file('js/jquery-3.3.1.slim.min.js')}}" crossorigin="anonymous"></script>
+        <script src="{{get_static_file('js/popper.min.js')}}" crossorigin="anonymous"></script>
+        <script src="{{get_static_file('js/bootstrap.min.js')}}" crossorigin="anonymous"></script>
+        <script src="{{get_static_file('js/plotly.min.js')}}" crossorigin="anonymous"></script>
+        <script src="{{get_static_file('js/htmx.min.js')}}" crossorigin="anonymous"></script>
+        <script src="{{get_static_file('js/lookup.js')}}" crossorigin="anonymous"></script>
+        <script src="{{get_static_file('js/json-viewer.js')}}" crossorigin="anonymous"></script>
+        <script src="{{get_static_file('js/json-viewer-hooks.js')}}" crossorigin="anonymous"></script>
+        <script src="{{get_static_file('js/gds.js')}}" crossorigin="anonymous"></script>
+        <script src="{{get_static_file('js/clipboard.js')}}" crossorigin="anonymous"></script>
+        <script src="{{get_static_file('js/bootstrap-select.min.js')}}" crossorigin="anonymous"></script>
+        <script src="{{get_static_file('js/bootstrap-table.min.js')}}" crossorigin="anonymous"></script>
+
+        {% if logged_in() %}
+            <script>api_key = "{{ current_user().jwt }}";</script>
+        {% endif %}
+        <script src="{{get_static_file('js/htmx-auth.js')}}" crossorigin="anonymous"></script>
+
+        <main role="main">
+            {% include "messages.html" %}
+            {% include "sidebar.html" %}
+            <div class="main-scroll" style="overflow-y: scroll">
+                {% block breadcrumb %}
+                {% endblock %}
+                {% block body %}
+                {% endblock %}
+                {% include "footer.html" %}
+            </div>
+        </main>
+
+        <script src="{{get_static_file('js/enable_popovers.js')}}" crossorigin="anonymous"></script>
+    </body>
+</html>

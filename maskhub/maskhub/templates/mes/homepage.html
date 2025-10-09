@@ -1,0 +1,93 @@
+{% extends 'maskhub.html' %}
+{% block title %}MES Utilities{% endblock %}
+{% block body %}
+    <div class="card mt-5">
+        <span class="card-header bg-light text-black">
+            <h7 class="m-0">
+            MES Actions
+            </h7>
+        </span>
+        <div class="card-body">
+            <div class="row mt-1 d-flex align-items-center">
+                <div class="col">
+                    <span class="card-text border-dark"><a href="{{ url_for("frontend.mes_get_container_details_form") }}">Container Details</a></span>
+                    <div class="mkdown-inline small">
+                        <p>Displays Carrier Name, Location, Slot, Fab and more for Wafers, Chips, or Subassemblies.</p>
+                    </div>
+                </div>
+            </div>
+            <hr>
+            <div class="row mt-1 d-flex align-items-center">
+                <div class="col">
+                    <span class="card-text border-dark"><a href="{{ url_for("frontend.mes_get_carrier_details_form") }}">Carrier Details</a></span>
+                    <div class="mkdown-inline small">
+                        <p>Displays Container Name, Location, Slot, Fab and more for Carrier Name(s), Set Location and Print Labels</p>
+                    </div>
+                </div>
+            </div>
+            <hr>
+            <div class="row mt-1 d-flex align-items-center">
+                <div class="col">
+                    <span class="card-text border-dark"><a href="{{ url_for("frontend.mes_get_wafer_tracking_info_form") }}">Wafer Tracking</a></span>
+                    <div class="mkdown-inline small">
+                        <p>Displays wafer receiving, shipping, and associated test request information.</p>
+                    </div>
+                </div>
+            </div>
+            <hr>
+            <div class="row mt-1 d-flex align-items-center">
+                <div class="col">
+                    <span class="card-text border-dark"><a href="{{ url_for("frontend.mes_get_tool_transactions_report") }}">Tool Transactions</a></span>
+                    <div class="mkdown-inline small">
+                        <p>Summarizes each tool's idle, productive, and downtime durations.</p>
+                    </div>
+                </div>
+            </div>
+            <hr>
+            <div class="row mt-1 d-flex align-items-center">
+                <div class="col">
+                    <span class="card-text border-dark"><a href="{{ url_for("frontend.mes_location_setting_transaction") }}">Location Setting</a></span>
+                    <div class="mkdown-inline small">
+                        <p>Set MES locations for carriers, containers, and other material. Supports barcodes.</p>
+                    </div>
+                </div>
+            </div>
+            <hr>
+            <div class="row mt-1 d-flex align-items-center">
+                <div class="col">
+                    <span class="card-text border-dark"><a href="{{ url_for("frontend.mes_material_checkout") }}">Material Checkout</a></span>
+                    <div class="mkdown-inline small">
+                        <p>Checkout material to yourself or another user.</p>
+                    </div>
+                </div>
+            </div>
+            <hr>
+            <div class="row mt-1 d-flex align-items-center">
+                <div class="col">
+                    <span class="card-text border-dark"><a href="{{ url_for("frontend.mes_t0sa_inventory_management") }}">T0SA Inventory Management</a></span>
+                    <div class="mkdown-inline small">
+                        <p>Reduce inventory for T0SA products.</p>
+                    </div>
+                </div>
+            </div>
+            <hr>
+            <div class="row mt-1 d-flex align-items-center">
+                <div class="col">
+                    <span class="card-text border-dark"><a href="{{ url_for("frontend.mes_pqf_material_moves") }}">PQF Material Moves</a></span>
+                    <div class="mkdown-inline small">
+                        <p>Move material in and out of PQF.</p>
+                    </div>
+                </div>
+            </div>
+            <hr>
+            <div class="row mt-1 d-flex align-items-center">
+                <div class="col">
+                    <span class="card-text border-dark"><a href="{{ url_for("frontend.mes_pqf_lot_splitting") }}">PQF Lot Splitting</a></span>
+                    <div class="mkdown-inline small">
+                        <p>Assign a PQF LOT ID to a set of wafers.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

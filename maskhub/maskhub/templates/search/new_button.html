@@ -1,0 +1,6 @@
+{% if user_has_required_role(url) %}
+<a class="{{ classes or 'btn btn-sm btn-primary' }}" href="{{ url }}" role="button" data-bs-toggle="tooltip" data-bs-placement="bottom">
+    <i class="fas fa-plus me-1"></i> 
+    Create {{ target_name |  desql }}
+</a> 
+{% endif %}

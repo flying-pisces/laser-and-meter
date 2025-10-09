@@ -1,0 +1,15 @@
+{% if owner %}
+    {% if owner is string %}
+    <span class="text-muted small"></span>
+        <i class="fas fa-question-circle"></i>
+        No owner
+    </span>
+    {% else %}
+    <span class="small"></span>
+        {{ links.icon("maskhubuser") }}
+        <a href="{{ links.link_url(owner) }}">
+            {{ owner.name }}
+        </a>
+    </span>
+    {% endif %}
+{% endif %}

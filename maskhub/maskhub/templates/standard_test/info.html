@@ -1,0 +1,12 @@
+{% extends 'card.html' %}
+
+{% block body %}
+        Mask: {{ links.link(obj.mask) }}
+        <br>
+        {% if obj.compatible_stations %}
+            Compatible Test Station:
+            {% for compatible_station in obj.compatible_stations %}
+                {{ links.link(compatible_station) }}
+            {% endfor %}
+        {% endif %}
+{% endblock %}

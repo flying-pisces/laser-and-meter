@@ -1,0 +1,11 @@
+{% for worksheet_name, rows in devices %}
+    {% if worksheet_name in run_summary %}
+        {% with show = "show" %}
+            {% include "run/runfile_device_worksheet.html" %}
+        {% endwith %}
+    {% else %}
+        {% with show = "" %}
+            {% include "run/runfile_device_worksheet.html" %}
+        {% endwith %}
+    {% endif %}
+{% endfor %}

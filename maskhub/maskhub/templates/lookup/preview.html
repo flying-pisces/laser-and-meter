@@ -1,0 +1,23 @@
+{% extends "search/preview.html" %}
+
+{% block id %}
+{% endblock %}
+
+{% block children %}
+{% endblock %}
+
+{% block name %}
+    {{ links.link(obj) }}
+{% endblock %}
+
+{% block buttons %}
+    <button 
+        type="button" 
+        class="btn btn-sm btn-outline-success" 
+        onclick="lookupComplete('{{target_field}}', {{obj.id}})">
+        <i class="fas fa-check me-1"></i> Select
+    </button>
+    <div class="small text-muted text-center mt-1">
+        #{{ obj.id }}
+    </div>
+{% endblock %}

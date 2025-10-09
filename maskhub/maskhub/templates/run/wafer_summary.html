@@ -1,0 +1,9 @@
+{% extends "card.html" %}
+
+{% block body %}
+    <div class="d-flex justify-content-evenly">
+        {% with data=wafers %}
+            {% include "run/maps.html" %}
+        {% endwith %}
+    </div>
+{% endblock %}

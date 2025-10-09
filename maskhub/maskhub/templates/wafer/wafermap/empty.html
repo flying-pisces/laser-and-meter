@@ -1,0 +1,14 @@
+<div class="wafermap-die no-objects">
+    <div>
+        {% if die.die %}
+            <a href="{{ links.link_url(die.die) }}">
+                <b>{{x}}, {{y}}</b>
+            </a>
+        {% else %}
+            <span class="text-muted">{{x}}, {{y}}</span>
+        {% endif %}
+    </div>
+    <div class="small text-muted mt-1" style="opacity:0.8">
+        MES ID: {{ die.mes_id }}
+    </div>
+</div>

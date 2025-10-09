@@ -1,0 +1,12 @@
+{% extends "search/preview.html" %}
+
+{% block info %}
+    {% include 'crud/metadata_table_view.html' %}
+{% endblock %}
+
+
+{% block thumbnail %}
+    <a href="{{ links.link_url(obj.wafer) }}" data-toggle="tooltip" data-placement="top" title="Location on wafer">
+        <img height=60px src="{{ url_for('frontend.die_minimap', die_id=obj.id) }}">
+    </a>
+{% endblock %}

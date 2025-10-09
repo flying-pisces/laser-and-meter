@@ -1,0 +1,23 @@
+{% extends 'card.html' %}
+
+{% block body %}
+{{ stats.maaf }} out of {{ stats.total }} measurements have MAAF results.
+{% if stats.maaf == 0 %}
+    <div class="small text-muted">
+        Learn about MAAF configuration <a href="https://maskhub.psiquantum.com/docs/user_intro.html#analysis-configuration">here</a>. 
+        If there is no MAAF analysis present, it may be that this mask or teststation are not set up to run MAAF.
+    </div>
+{% endif %}
+
+{% if stats.maaf > 0 %}
+    <div class="row">
+        <div class="col align-self-center">
+            <div class="progress my-2" style="height: 20px;">
+                <div class="progress-bar bg-success" style="width: {{ 100 * stats.maaf/stats.total }}%;" data-toggle="tooltip" data-placement="top" title="{{ stats.maaf }} MAAF results">
+                </div>
+            </div>
+        </div>
+    </div>
+{% endif %}
+
+{% endblock %}

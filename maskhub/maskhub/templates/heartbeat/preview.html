@@ -1,0 +1,37 @@
+{% extends "search/preview.html" %}
+
+{% block name %}
+    {{ links.link(obj) }}
+{% endblock %}
+
+{% block info %}
+    <div>
+        Teststation: {{ links.link(obj.teststation) }}
+        {% if obj.wafer %}&nbsp;\&nbsp; Wafer: {{ links.link(obj.wafer) }} {% endif %}
+        {% if obj.die %}&nbsp;\&nbsp; Die: {{ links.link(obj.die) }} {% endif %}
+    </div>
+    <div>
+        Run: {{ links.link(obj.run) }}
+    </div>
+    {% if obj.exception %}
+        <div class="mt-2" style="max-width: 50em">
+            <code>
+                {{ obj.exception | dash }}
+            </code>
+        </div>
+    {% endif %}
+{% endblock %}
+
+{% block thumbnail %}
+  <div>
+      {% include "heartbeat/badge.html" %}
+  </div>
+{% endblock %}
+
+{% block images %}
+    {% if obj.meta %}
+        <div>
+            {{ obj.meta | dash }}
+        </div>
+    {% endif %}
+{% endblock %}

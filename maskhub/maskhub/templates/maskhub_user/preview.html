@@ -1,0 +1,22 @@
+{% extends "search/preview.html" %}
+
+{% block name %}
+    <a href="{{ links.link_url(obj) }}">
+        {{ obj.name if obj.name else obj.username }}
+    </a>
+{% endblock %}
+
+{% block info %}
+    <div>
+        <tt>{{ obj.username | dash }}</tt>
+    </div>
+{% endblock %}
+
+{% block thumbnail %}
+    {% set service_account = obj['service_account'] %}
+    {% if service_account or roles.SUPERADMIN in current_user_roles()%}
+        <div class="badge bg-primary">
+            SERVICE
+        </div>
+    {% endif %}
+{% endblock %}

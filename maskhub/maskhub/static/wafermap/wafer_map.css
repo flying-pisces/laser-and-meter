@@ -1,0 +1,15 @@
+.selected {
+    fill: lightgreen;
+}
+
+.unselected {
+    fill: none;
+}
+
+svg text {
+    font-size: 7px;
+    text-anchor: middle;
+    dominant-baseline: middle;
+    pointer-events: none;
+    user-select: none;
+}

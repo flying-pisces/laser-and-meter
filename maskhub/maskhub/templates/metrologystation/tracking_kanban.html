@@ -1,0 +1,83 @@
+{% extends "card.html" %}
+
+{% block title %}
+<h5>
+    Move material in a Kanban interface
+</h5>
+<p>
+    Drag individual materials between the different MES steps.
+</p>
+<p>
+    To move multiple materials simultaneously, drag the status above/below a group of materials
+</p>
+{% endblock %}
+
+{% set formId = "request-kanban" %}
+
+{% block body %}
+<script src="{{ get_static_file('js/Sortable.min.js') }}"></script>
+<script type="text/javascript">
+    htmx.onLoad(function(content) {
+        var sortables = content.querySelectorAll(".sortable");
+        for ( var i = 0; i < sortables.length; i++ ) {
+            var sortable = sortables[i];
+            var sortableInstance = new Sortable(sortable, {
+                animation: 150,
+                ghostClass: 'blue-background-class',
+                filter: ".htmx-indicator",
+                onMove: function (evt) {
+                    return evt.related.className.indexOf('htmx-indicator') === -1;
+                },
+                onEnd: function (evt) {
+                    this.option("disabled", true);
+                }
+            });
+
+            sortable.addEventListener("htmx:afterSwap", function() {
+                sortableInstance.option("disabled", false);
+            });
+        }
+    })
+
+    function steps_to_move_out(form_input_tags) {
+        var i, elem;
+        const steps = [];
+        for ( i = 0; i < form_input_tags.length; i += 1 ) {
+            elem = form_input_tags[i];
+            if ( elem.name == "Moved out" ) break;
+        }
+        for ( i = i + 1; i < form_input_tags.length; i += 1 ) {
+            elem = form_input_tags[i];
+            if ( ! elem.name.startsWith("Step") ) break;
+            steps.push(elem.name.substring("Step".length))
+        }
+        return steps;
+    }
+
+    function confirm_message(steps) {
+        return "Moving out the following step(s): " + steps + ". This is irreversible."
+    }
+
+    var firstPost = true;
+    document.body.addEventListener("htmx:beforeRequest", function(configEvent) {
+        if ( configEvent.target.id != "{{ formId }}" ) return;
+        if ( firstPost ) {
+            firstPost = false;
+            return;
+        }
+
+        const steps = steps_to_move_out(configEvent.target);
+        if ( steps.length && ! confirm(confirm_message(steps)) ) {
+            htmx.trigger('#{{ formId }}', 'htmx:abort');
+        }
+    })
+</script>
+
+<form
+    id="{{ formId }}"
+    class="sortable"
+    hx-post="{{ url_for('frontend.metrologystation_bulk_move', metrology_station_id=obj.id) }}"
+    hx-trigger="load,end"
+>
+</form>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% if jobs %}
+    <table class="table">
+        <tr>
+            <th>
+                Description
+            </th>
+            <th class="text-center">
+                Status
+            </th>
+            <th>
+                Progress
+            </th>
+            <th>
+                Started
+            </th>
+            <th>
+                Finished
+            </th>
+            <th>
+            </th>
+        </tr>
+        {% for job in jobs %}
+            <tbody>
+                <tr>
+                    <td class="align-middle" style="width: 30%">
+                        {{ job.description | truncate(100) }}<br/>
+				        <tt class="small text-muted">{{ job.id }}</tt><br/>
+                        {% for key, value in job.meta.items() %}
+                            {% if not key in ["progress", "message"] %}
+                            <i class="small text-muted"><tt>{{key}}: {{value}}</tt></i>
+                            {% endif %}
+                        {% endfor %}
+                    </td>
+                    <td class="align-middle lead text-center">
+                        {% if job.status == "Finished" %}<i class="fa fa-check-circle me-1 text-success"></i>{% endif %}
+                        {% if job.status == "Queued" %}<i class="fa fa-clock me-1 text-secondary"></i>{% endif %}
+                        {% if job.status == "Deferred" %}<i class="fa fa-pause-circle me-1 text-secondary"></i>{% endif %}
+                        {% if job.status == "Started" %}<i class="fa fa-play-circle me-1 text-primary"></i>{% endif %}
+                        {% if job.status == "Failed" %}<i class="fa fa-times-circle me-1 text-danger"></i>{% endif %}
+                    </td>
+                    <td class="align-middle" style="width: 30%">
+                        {% if job.meta %}
+                            <div class="small text-muted">
+                                {{ job.meta.message }}
+                            </div>
+                            <div class="progress" style="height: 3px">
+                                {% if job.status == "Finished" %}
+                                <div class="progress-bar bg-success" style="width: {{job.meta.progress}}%" role="progressbar"></div>
+                                {% else %}
+                                <div class="progress-bar" style="width: {{job.meta.progress}}%" role="progressbar"></div>
+                                {% endif %}
+                            </div>
+                        {% else %}
+                            &mdash;
+                        {% endif %}
+                    </td>
+                    <td class="align-middle">
+                        {{ job.created_at | human_time }}
+                    </td>
+                    <td class="align-middle">
+                        {% if job.status == "Finished" and job.ended_at %} 
+                            {{ job.ended_at | human_time }}
+                        {% else %}
+                            &mdash;
+                        {% endif %}
+                    </td>
+                    <td class="align-middle text-right">
+                        {% if roles.ADMIN in current_user_roles() %}
+                            <div class="btn-group" role="group">
+                                {% set url=url_for('api.job', id=job.id, command='delete') %}
+                                <button type="button" class="btn btn-light" 
+                                                      onclick="fetch('{{url}}', {method:'POST', headers: {'X-API-KEY': api_key}}).then(poll)">
+                                  <i class="fa fa-trash"></i>
+                                </button>
+                                {% set url=url_for('api.job', id=job.id, command='restart') %}
+                                {% if job.status=='Failed' %}
+                                    <button type="button" class="btn btn-light" 
+                                              onclick="fetch('{{url}}', {method:'POST', headers: {'X-API-KEY': api_key} } ).then(poll)">
+                                      <i class="fa fa-redo-alt"></i>
+                                    </button>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% if job.status == 'Failed' %}
+                    <tr>
+                        <td colspan=7 class="small">
+                            <div class="my-2">
+                                <b>Args:</b> <tt>{{ job.data }}</tt>
+                            </div>
+                            <div style="max-width:100%; white-space: pre-wrap"><tt>{{ job.exc_info.strip() }}</tt></div> </td> </tr>
+                {% endif %}
+            </tbody>
+        {% endfor %}
+    </table>
+{% else %}
+	<div class="alert alert-warning">
+		<b>No jobs are running or in a failed state.</b>
+	</div>
+{% endif %}

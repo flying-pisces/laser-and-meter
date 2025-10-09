@@ -1,0 +1,7 @@
+<a class="favourite-link" href="#" hx-post="{{ url_for('frontend.project_favourite', project_id=project.id) }}" hx-swap="outerHTML settle:50ms">
+    {% if is_favourite %}
+        <i class="fas fa-star text-warning favourite"></i>
+    {% else %}
+        <i class="far fa-star text-secondary notfavourite"></i>
+    {% endif %}
+</a>

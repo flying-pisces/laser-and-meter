@@ -1,0 +1,85 @@
+{% extends "card.html" %}
+{% block title %}Screening Configuration{% endblock %}
+{% block body %}
+    {{ macros.upload_modal(url_for('frontend.subdie_update_circuit_screening_config', subdie_id=obj.id) , "json", "Update screening configuration", ".json") }}
+    <div>
+        {% if obj.has_circuit_screening_config %}
+            <button id="visualizeBtn"
+                    type="button"
+                    class="btn btn-sm btn-outline-secondary btn-block me-2"
+                    hx-trigger="click"
+                    hx-target="visualizeConfig"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#visualizeConfig">
+                <i class="fa fa-eye me-2"></i>Visualize
+            </button>
+            <button type="button"
+                    class="btn btn-sm btn-outline-primary me-2"
+                    data-bs-toggle="modal"
+                    data-bs-target="#jsonUploadModal">
+                <i class="fa fa-redo-alt me-2"></i>Update
+            </button>
+            <a class="btn btn-sm btn-success"
+               href="{{ url_for('frontend.subdie_get_circuit_screening_config', subdie_id=obj.id) }}">
+                <i class="fa fa-download me-2"></i>Download
+            </a>
+            {% if roles.ADMIN in current_user_roles() %}
+                <button class="btn btn-sm btn-outline-danger"
+                        type="button"
+                        data-bs-toggle="modal"
+                        data-bs-target="#confirm_subdie_screening_config_delete">
+                    <i class="fa fa-trash me-2"></i> Delete
+                </button>
+            {% endif %}
+            <div class="modal fade"
+                 id="confirm_subdie_screening_config_delete"
+                 tabindex="-1"
+                 role="dialog"
+                 aria-labelledby="confirm_subdie_screening_config_delete"
+                 aria-hidden="true">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="confirm_subdie_delete">Delete Screening Config</h5>
+                            <button class="btn btn-sm btn-secondary close"
+                                    data-bs-dismiss="modal"
+                                    aria-label="Close"
+                                    form>
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="col small">
+                                <p>
+                                    Are you sure you want to delete the screening config?
+                                </b>
+                            </p>
+                            <p class="alert alert-warning">
+                                <i class="fas fa-skull me-2"></i> This action cannot be undone.
+                            </p>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-default" data-bs-dismiss="modal">Cancel</button>
+                            <form class="btn btn-sm pe-0 ps-0"
+                                  method="POST"
+                                  action="{{ url_for('frontend.subdie_delete_circuit_screening_config', subdie_id=obj.id) }}">
+                                <button type="submit" class="btn btn-danger" id="confirm">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <button type="button"
+                class="btn btn-sm btn-outline-primary me-1"
+                data-bs-toggle="modal"
+                data-bs-target="#jsonUploadModal">
+            <i class="fa fa-upload me-2"></i>Upload
+        </button>
+    {% endif %}
+</div>
+<div id="visualizeConfig" class="card collapse mt-2">
+    {% if screening_config_contents %}{{ macros.inline_json(screening_config_contents) }}{% endif %}
+</div>
+{% endblock %}

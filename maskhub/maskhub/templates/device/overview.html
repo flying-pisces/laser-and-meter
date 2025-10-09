@@ -1,0 +1,33 @@
+{% include "device/actions.html" %}
+
+{% if obj.cell.meta %}
+    {% with obj=obj.cell %}
+        {% include "cell/metadata.html" %}
+    {% endwith %}
+{% endif %}
+
+{% include "device/io.html" %}
+
+{% if obj.cell.mask.has_gds and obj.cell.mask.has_device_locations and obj.cell.mask.enable_gdsview %}
+    <div class="row mt-4">
+        <div class="col">
+        {% set mask = obj.cell.mask %}
+        {% include 'gdsview/ui.html' %}
+        <script async>
+            gdsViewer.init({{obj.cell.mask.id}}, function() {
+                var bbox = undefined;
+                {% if obj.x and obj.y %}
+                    var x = {{obj.x}};
+                    var y = {{obj.y}};
+                    bbox = [[x-100, y-100], [x+100, y+100]];
+                {% endif %}
+                {% if obj.bbox %}
+                   bbox = {{obj.bbox}};
+                {% endif %}
+                gdsViewer.setMainDevice({bbox: bbox , x:{{obj.x}}, y: {{obj.y}}});
+                gdsViewer.focus(bbox, buffer=2);
+            });
+        </script>
+        </div>
+    </div>
+{% endif %}

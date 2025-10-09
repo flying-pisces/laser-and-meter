@@ -1,0 +1,13 @@
+{% extends "card.html" %}
+
+{% block classes %}
+{% if not obj.polygons %}bg-light{% endif %}
+{% endblock %}
+
+{% block body %}
+{% if obj.polygons and not obj.mask.project.is_protected %}
+    {{ macros.inline_json(obj.polygons, True) }}
+{% else %}
+    No polygons for this cell.
+{% endif %}
+{% endblock %}

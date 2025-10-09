@@ -1,0 +1,61 @@
+{% extends 'card.html' %}
+
+{% block title %}
+    Runfiles
+{% endblock %}
+
+{% block body %}
+    {% if runfiles %}
+        {% for item in runfiles %}
+            {% include "subassembly_definition_standard_test/modals.html" %}
+            <div class="row">
+                <div class="col-sm-auto">
+                    <span>
+                        {{ item.filename }}
+                    </span>
+                </div>
+                <div class="col d-flex justify-content-end">
+                    {% if item.is_por %}
+                        <form class="btn btn-sm" method="POST"
+                        action="{{ url_for('frontend.subassembly_definition_standard_test_mark_runfile_not_por', subassembly_definition_standard_test_id=obj.id, runfile_id=item.id) }}">
+                            <button class="btn btn-sm btn-success" type="submit">
+                                <i class="far fa-star me-2"></i> Mark not POR
+                            </button>
+                        </form>
+                    {% else %}
+                        <form class="btn btn-sm" method="POST"
+                        action="{{ url_for('frontend.subassembly_definition_standard_test_mark_runfile_por', subassembly_definition_standard_test_id=obj.id, runfile_id=item.id) }}">
+                            <button class="btn btn-sm btn-outline-secondary" type="submit">
+                                <i class="fas fa-star me-2"></i> Mark POR
+                            </button>
+                        </form>
+                    {% endif %}
+                    <span>
+                        <a class="btn btn-sm btn-outline-primary mt-1 me-2" href="{{ url_for('frontend.subassembly_definition_standard_test_get_runfile', subassembly_definition_standard_test_id=obj.id, runfile_id=item.id) }}">
+                            <i class="fa fa-download me-1"></i>
+                            Download
+                        </a>
+                    </span>
+                    <span>
+                        <button class="btn btn-sm btn-outline-primary mt-1 me-2" data-bs-toggle="modal" data-bs-target="#updaterunfile{{ item.id }}UploadModal">
+                            <i class="fa fa-redo-alt me-1"></i>
+                            Update
+                        </button>
+                    </span>
+                    <span style="margin-left:3px;">
+                        <button class="btn btn-sm btn-outline-danger mt-1" data-bs-toggle="modal" data-bs-target="#deleteConfirmModal_{{ item.id }}">
+                            <i class="fa fa-trash me-1"></i>
+                            Delete
+                        </button>
+                    </span>
+                </div>
+            </div>
+            <hr>
+        {% endfor %}
+        <div class="text-center">
+            •
+        </div>
+    {% else %}
+        Null
+    {% endif %}
+{% endblock %}

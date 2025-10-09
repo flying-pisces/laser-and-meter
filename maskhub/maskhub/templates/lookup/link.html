@@ -1,0 +1,14 @@
+{% if obj %}
+    <span class="lookup-link">
+        {% if obj.model_name == "subdie" %}
+            Subdie: {{ links.link(obj) }}, Mask: {{ links.link(obj.mask) }}
+        {% elif obj.model_name == "validationlot" %}
+            Validation Lot: {{ links.link(obj) }}, Mask: {{ links.link(obj.mask) }}
+        {% else %}
+            {{ links.link(obj) }}
+        {% endif %}
+    </span>
+{% else %}
+    <span class="text-muted small"></span>
+{% endif %}
+{% if obj and changed %}<span class="text-muted small">*</span>{% endif %}

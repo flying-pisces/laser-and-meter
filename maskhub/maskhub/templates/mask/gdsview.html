@@ -1,0 +1,13 @@
+{% if obj.has_gds and obj.enable_gdsview and not obj.project.is_protected %}
+    <div class="row mt-4">
+        <div class="col">
+            {% include 'gdsview/shaders.html' %}
+            {% include 'gdsview/ui.html' %}
+            <script async>
+                gdsViewer.init({{obj.id}}, function() {
+                    gdsViewer.focus(gdsViewer.cells[gdsViewer.mask.top_cell_id].bbox);
+                });
+            </script>
+        </div>
+    </div>
+{% endif %}

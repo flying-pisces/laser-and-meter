@@ -1,0 +1,11 @@
+{% extends "card.html" %}
+
+{% block title %}
+{% if active_card.title %}
+{{ active_card.title }}
+{% endif %}
+{% endblock %}
+
+{% block body %}
+    {{ macros.inline_json(data) }}
+{% endblock %}

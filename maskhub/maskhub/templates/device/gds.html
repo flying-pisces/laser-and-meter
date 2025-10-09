@@ -1,0 +1,23 @@
+{% if not obj.cell.mask.project.is_protected %}
+    <div class="row mt-4">
+        <div class="col">
+        {% set mask = obj.cell.mask %}
+        {% include 'gdsview/ui.html' %}
+        <script async>
+            gdsViewer.init({{obj.cell.mask.id}}, function() {
+                var bbox = undefined;
+                {% if obj.x and obj.y %}
+                    var x = {{obj.x}};
+                    var y = {{obj.y}};
+                    bbox = [[x-100, y-100], [x+100, y+100]];
+                {% endif %}
+                {% if obj.bbox %}
+                bbox = {{obj.bbox}};
+                {% endif %}
+                gdsViewer.setMainDevice({bbox: bbox , x:{{obj.x}}, y: {{obj.y}}});
+                gdsViewer.focus(bbox, buffer=2);
+            });
+        </script>
+        </div>
+    </div>
+{% endif %}

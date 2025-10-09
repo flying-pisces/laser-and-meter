@@ -1,0 +1,44 @@
+{% extends 'card.html' %}
+{% import "bootstrap/wtf.html" as wtf %}
+
+{% block body %}
+    {{ macros.upload_modal(url_for('frontend.subassembly_definition_standard_test_post_runfile', subassembly_definition_standard_test_id=obj.id), "runfile", "Upload Test Run File", ".csv, .xlsx") }}
+    <div class="row">
+        {% if current_user().name in test_team_list %}
+            <div class="col-sm-auto">
+                <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#addCompatibleStationModal">
+                    <i class="fa fa-microscope me-2"></i>Add Compatible Stations
+                </button>
+            </div>
+        {% endif %}
+        <div class="col-sm-auto">
+            <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#runfileUploadModal">
+                <i class="fa fa-upload me-2"></i>Upload Test Run File
+            </button>
+        </div>
+        <div class="modal fade" id="addCompatibleStationModal" tabindex="-1" role="dialog">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Add Compatible stations</h5>
+                        <button type="button" class="close btn btn-sm btn-light" data-bs-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <form action="{{ url_for('frontend.subassembly_definition_standard_test_add_compatible_station', subassembly_definition_standard_test_id=obj.id) }}" method="POST">
+                    <div class="modal-body">
+                        <div class="col small">
+                            {{wtf.quick_form(compatible_station_form)}}
+                        </div>
+                        <hr>
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                <button type="submit" class="btn btn-primary">Confirm</button>
+                            </div>
+                    </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

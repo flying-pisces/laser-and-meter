@@ -1,0 +1,5 @@
+{% import "bootstrap/wtf.html" as wtf %}
+
+{% if not bootstrap_is_hidden_field(field) %}
+{{ wtf.form_field(field) }}
+{% endif %} 

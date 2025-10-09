@@ -1,0 +1,39 @@
+<html>
+    <body>
+        <p>Dear Photonics Team,</p>
+        <p>
+            A wafer receive request has been completed.
+            <a href="{{ url_for('frontend.waferreceiverequest', waferreceiverequest_id=wafer_receive_request.id, _external=True) }}">
+                Wafer Receive Request (WRR) #{{ wafer_receive_request.id }}
+            </a>.
+        </p>
+        <p>
+            <strong>Request Details:</strong>
+            <ul>
+                <li>
+                    <strong>Validation Lot:</strong>  <a href="{{ links.link_url(wafer_receive_request.validation_lot, _external=True) }}">{{ wafer_receive_request.validation_lot.name }}</a>
+                </li>
+                <li>
+                    <strong>Vendor Lot:</strong>  <a href="{{ links.link_url(wafer_receive_request.wafers[0].lot, _external=True) }}">{{ wafer_receive_request.wafers[0].lot.name }}</a>
+                </li>
+                <ul>
+                    {% for wafer in wafer_receive_request.wafers %}
+                        <li>
+                            <strong>Wafer ID {{ loop.index }}:</strong>
+                            <a href="{{ links.link_url(wafer, _external=True) }}">{{ wafer.name }}</a>
+                        </li>
+                    {% endfor %}
+                </ul>
+                <li>
+                    <strong>Mask:</strong> <a href="{{ links.link_url(wafer_receive_request.validation_lot.mask, _external=True) }}">{{ wafer_receive_request.validation_lot.mask.name }}</a>
+                </li>
+                <li>
+                    <strong>Project:</strong> <a href="{{ links.link_url(wafer_receive_request.validation_lot.mask.project, _external=True) }}">{{ wafer_receive_request.validation_lot.mask.project.name }}</a>
+                </li>
+            </ul>
+        </p>
+        <p>
+            Please update <a href="https://maskhub.psiquantum.com/testrequest/search?search=meta%5B%22form_data%22%5D%5B%22material_details%22%5D%5B%22lot_description%22%5D%3A+%22{{ wafer_receive_request.validation_lot.name }}%22">the relevant test requests associated with the validation lot</a> at your earliest convenience (if needed).
+        </p>
+    </body>
+</html>

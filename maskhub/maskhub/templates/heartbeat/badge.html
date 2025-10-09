@@ -1,0 +1,21 @@
+{% if obj and obj.status != 'No status set' %}
+    {% set color = "success" if obj.code|abs == obj.code else "danger" %}
+    {% if obj.code|abs == obj.code and obj.status == "RUNNING" %}
+        {% set color = "secondary" %}
+    {% endif %}
+    <div class="badge bg-{{ color }} text-white text-center">
+        {{obj.status}}
+
+        {% if obj.current_iteration %}
+            <span class="ms-1">
+            {{ obj.current_iteration | dash }} / {{ obj.total_iterations | dash }} 
+              {% if obj.failed_iterations %}
+                ({{obj.failed_iterations | dash }} failed) 
+              {% endif %}
+            </span>
+        {% endif %}
+        {% if obj.failed_iterations %}
+          ({{ obj.failed_iterations}} failed) 
+        {% endif %}
+    </div>
+{% endif %}

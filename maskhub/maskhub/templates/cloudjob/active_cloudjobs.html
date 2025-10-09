@@ -1,0 +1,10 @@
+{% extends 'card.html' %}
+
+{% block body %}
+    {% for cloudjob in cloudjobs %}
+        {% with obj=cloudjob %}
+            {% include "cloudjob/preview.html" %}
+        {% endwith %}
+    <hr>
+    {% endfor %}
+{% endblock %}

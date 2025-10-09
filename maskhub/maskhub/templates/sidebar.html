@@ -1,0 +1,213 @@
+{% set user = current_user() %}
+{% set db_models_with_search_support = get_db_models_with_search_support() %}
+{% macro pinnable(model_name) -%}
+    {% set endpoint = get_search_url_for_model_name(model_name) %}
+    <div class="row sidebar-row {{ 'changed-pinnable' if changed == model_name else '' }}">
+        <div class="col">
+            <a class="sidebar-link" href="{{ url_for(endpoint) }}">
+                <i class="sidebar-light-icon {{ links.icon_class(model_name) }}"></i>
+                {{ model_name | desql | plural | title }}
+            </a>
+        </div>
+        <div class="col-auto">
+            {% if user %}
+                <a href="#"
+                   class="small sidebar-pin"
+                   data-bs-toggle="tooltip"
+                   data-bs-trigger="hover focus"
+                   data-placement="right"
+                   title="{{ "Unpin" if model_is_pinned_to_sidebar(model_name) else "Pin" }}"
+                   hx-post="{{ url_for('frontend.sidebar', model=model_name) }}"
+                   hx-swap="outerHTML"
+                   hx-target="#sidebar">
+                    {% if model_is_pinned_to_sidebar(model_name) %}
+                        <i class="fas fa-times small"></i>
+                    {% else %}
+                        <i class="fas fa-thumbtack small"></i>
+                    {% endif %}
+                </a>
+            {% endif %}
+        </div>
+    </div>
+{%- endmacro %}
+{% macro icon(model_name) -%}
+    {% set endpoint = get_search_url_for_model_name(model_name) %}
+    <a class="sidebar-icon"
+       href="{{ url_for(endpoint) }}"
+       data-bs-toggle="tooltip"
+       data-bs-trigger="hover focus"
+       data-placement="right"
+       title="{{ model_name | desql | plural }} ">
+        <i class="{{ links.icon_class(model_name) }}"></i>
+    </a>
+{%- endmacro %}
+{% macro section(title, model_names) -%}
+    {% set name = title.lower().replace(" ", "-") %}
+    {% if not all_models_are_pinned(model_names) %}
+        <div class="row sidebar-row">
+            <div class="col d-flex">
+                <button class="btn"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#{{ name }}-collapse">{{ title | title }}</button>
+            </div>
+        </div>
+        <div class="collapse" id="{{ name }}-collapse">
+            {% for model_name in model_names %}
+                {% if not model_is_pinned_to_sidebar(model_name) and model_name in db_models_with_search_support %}
+                    {{ pinnable(model_name) }}
+                {% endif %}
+            {% endfor %}
+        </div>
+    {% endif %}
+{%- endmacro %}
+{% macro sidebar_toggle_button(value) -%}
+    {% if user.sidebar_preference != "auto" %}
+        <a href="#"
+           class="sidebar-toggle"
+           data-bs-toggle="tooltip"
+           data-bs-trigger="hover focus"
+           data-placement="right"
+           title="{{ value | title }}"
+           hx-post="{{ url_for('frontend.sidebar', set_sidebar_preference='auto') }}"
+           hx-swap="outerHTML"
+           hx-target="#sidebar">
+            <i class="bi bi-layout-sidebar"></i>
+        </a>
+    {% else %}
+        <a href="#"
+           class="sidebar-toggle"
+           data-bs-toggle="tooltip"
+           data-bs-trigger="hover focus"
+           data-placement="right"
+           title="{{ value | title }}"
+           hx-post="{{ url_for('frontend.sidebar', set_sidebar_preference=value) }}"
+           hx-swap="outerHTML"
+           hx-target="#sidebar">
+            {% if value == "collapse" %}
+                <i class="bi bi-layout-sidebar"></i>
+            {% else %}
+                <i class="bi bi-layout-sidebar"></i>
+            {% endif %}
+        </a>
+    {% endif %}
+{%- endmacro %}
+{% macro regular_link(text, url, icon=None) -%}
+    <div class="row sidebar-row">
+        <div class="col">
+            <a class="sidebar-link" href="{{ url }}">
+                {% if icon %}<i class="sidebar-light-icon {{ icon }}"></i>{% endif %}
+                {{ text }}
+            </a>
+        </div>
+    </div>
+{%- endmacro %}
+<div id="sidebar">
+    <div id="sidebar-expanded" class="force-{{ user.sidebar_preference }}">
+        <div class="d-flex flex-column flex-grow-1">
+            <div class="row align-items-center gap-2 mt-2 mb-2">
+                <div class="col d-flex align-items-center gap-2">
+                    <a href="/">
+                        <img src="{{ get_static_file("img/newrila.png") }}" height=20px>
+                    </a>
+                    <a class="sidebar-title" href="/">MaskHub</a>
+                </div>
+                <div class="col-auto">{{ sidebar_toggle_button("collapse") }}</div>
+            </div>
+            <input class="form-control form-control-sm"
+                   type="search"
+                   placeholder="Search Tabs"
+                   id="sidebar-search"
+                   oninput="searchSidebar()">
+            <div id="search-results"></div>
+            {% if user %}
+                {% for model_name in user.pinned_models.split(",") %}
+                    {% if model_name and model_name in db_models_with_search_support %}{{ pinnable(model_name) }}{% endif %}
+                {% endfor %}
+            {% endif %}
+            <div>
+                {{ section('Data', ['measurement', 'run', 'dataset']) }}
+                {{ section('Analysis', ['analysis', 'heuristicresult', 'heuristic', 'spec', 'speclimit', 'speclimitresult']) }}
+                {{ section('Design', ['testsite', 'mask', 'validationlot', 'devicegroup', 'device', 'cell', 'subdie', 'circuit']) }}
+                {{ section ("Silicon", ["lot", "wafer", "die"]) }}
+                {{ section('Project management', ['project', 'testrequest', 'testrequestgroup', 'subassemblytestrequest', 'waferreceiverequest']) }}
+                {{ section('Equipment', ['teststation', 'teststationgroup']) }}
+                {{ section('Test definitions', ['testsetting', 'standardtest', 'testmethod', 'subassemblydefinitionstandardtest']) }}
+                {{ section('Packaging', ['subassemblydefinition', 'subassemblyrequest', 'subassembly', 'box', 'opticalpath', 'fiberarrayunit', 'faupart', 'fiber', 'port', 'chip']) }}
+                {{ section('Metrology', ['metrologyrequest', 'metrologystep', 'metrologystation']) }}
+                {{ section('More', ['attachment', 'heartbeat', 'label', 'layermap']) }}
+            </div>
+            {{ regular_link("MES utilities", url_for("frontend.mes_homepage") , "fas fa-industry") }}
+            {{ regular_link("Detector Reports", url_for("frontend.detector_reports_homepage") , "fas fa-table") }}
+            {{ regular_link("Users", url_for("frontend.maskhubuser_search") , "fas fa-user") }}
+            {{ regular_link("Job queue", url_for("frontend.cloudjob_search") , "fas fa-cogs") }}
+            {{ regular_link('API v2', '/api/v2', 'fas fa-project-diagram') }}
+            {{ regular_link('API v3', '/api/v3', 'fas fa-project-diagram') }}
+            {{ regular_link('Python client', 'https://gitlab.psiquantum.com/hardware/maskhub_sql_client', 'fas fa-code-branch') }}
+            {{ regular_link('System health', 'https://grafana.psiquantum.com/d/e6e22602-7266-4991-902d-d18c7b67da30/ecs-performance-dashboard?from=now-1h&to=now&var-ecs_server=maskhub_ecs_production&var-ecs_cw_server=maskhub-ecs-service-production&var-ec2_server=maskhub_prod&var-ec2_cw_server=i-050f44e97742c52bf', 'fas fa-tachometer-alt') }}
+            {{ regular_link("Documentation", url_for("docs.index") , "fas fa-book") }}
+            {{ regular_link("SQL Query", url_for("frontend.sql") , "fas fa-terminal") }}
+            <hr />
+            <div class="row align-items-center pb-3">
+                <div class="col">
+                    {% if 'user' in session %}
+                        <a class="sidebar-link sidebar-profile-link"
+                           href="{{ url_for("frontend.profile") }}">
+                            <i class="fas fa-user me-2"></i> {{ current_user().username | truncmid }}
+                        </a>
+                    {% elif not disabled_auth %}
+                        <a class="sidebar-link sidebar-profile-link"
+                           href="{{ url_for("oidc.login") }}">Log In</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="sidebar-collapsed"
+         class="flex-column align-items-center justify-items-space-between gap-2 flex-grow-1 force-{{ user.sidebar_preference }}">
+        <div class="d-flex flex-column align-items-center gap-2 flex-grow-1">
+            {{ sidebar_toggle_button("expand") }}
+            <a href="/" class="logo">
+                <img src="{{ get_static_file("img/newrila.png") }}" height=20px />
+            </a>
+            {% if user %}
+                {% for model_name in user.pinned_models.split(",") %}
+                    {% if model_name and model_name in db_models_with_search_support %}{{ icon(model_name) }}{% endif %}
+                {% endfor %}
+            {% endif %}
+            {% for model_name in ["project", "run", "lot", "wafer", "die", "testrequest", "teststation", "analysis", "measurement", "device", "mask"] %}
+                {% if not model_is_pinned_to_sidebar(model_name) and model_name in db_models_with_search_support %}
+                    {{ icon(model_name) }}
+                {% endif %}
+            {% endfor %}
+        </div>
+        <div></div>
+    </div>
+    <script type="text/javascript">
+        let searchSidebar = () => {
+            const searchInput = document.getElementById('sidebar-search');
+            const filter = searchInput.value.toLowerCase();
+
+            const search_results = document.getElementById('search-results');
+
+            search_results.innerHTML = ''; // Clear previous results
+
+            // hide everything in the sidebar, clone the relavent links
+            document.querySelectorAll('.sidebar-row').forEach(row => {
+                is_link = row.querySelector('.sidebar-link');
+                if (filter) {
+                    row.style.display = 'none';
+                    if (is_link && row.textContent.toLowerCase().includes(filter)) {
+                        const clone = row.cloneNode(true);
+                        clone.style.display = '';
+                        search_results.appendChild(clone);
+                    }
+                } else {
+                    row.style.display = '';
+                }
+            });
+
+            // Tell htmx to process the search results content, so that features such as pinning tabs works
+            htmx.process(search_results);
+        }
+    </script>
+</div>

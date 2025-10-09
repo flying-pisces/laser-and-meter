@@ -1,0 +1,128 @@
+{% extends "search/preview.html" %}
+{% set last_measurement = latest_measurements[obj.id] if latest_measurements[obj.id] else None %}
+{% set last_heartbeat = latest_heartbeats[obj.id] if latest_heartbeats[obj.id] else None %}
+{% block location %}
+    {% if last_measurement and last_measurement.run.test_software_name and last_measurement.run.test_software_version %}
+        <div class="text-muted">
+            <tt>{{ last_measurement.run.test_software_name }} v{{ last_measurement.run.test_software_version }}</tt>
+        </div>
+    {% elif obj.version %}
+        <div class="text-muted">
+            <tt>Software v{{ obj.version }}</tt>
+        </div>
+    {% endif %}
+{% endblock %}
+{% block badges %}
+    {% include "heartbeat/badge.html" %}
+    {% if obj.spc_days_overdue and spc_latest_run[obj.id] and spc_latest_run[obj.id]["overdue"] %}
+        <span class="me-1">
+            <span class="badge bg-danger text-white">
+                <i class="fa fa-exclamation text-white me-1"></i>
+                SPC Overdue
+            </span>
+        </span>
+    {% endif %}
+{% endblock %}
+{% block info %}
+    {% if obj.spc_days_overdue and spc_latest_run[obj.id] %}
+        <div class="text-muted">Last SPC Run: {{ spc_latest_run.get(obj.id)["last_spc_run_timestamp"] | dual_time }}</div>
+    {% endif %}
+    {% with obj=last_heartbeat %}
+        {#
+        {% include "heartbeat/big_badge.html" %}
+    #}
+        {% if obj.current_iteration and obj.total_iterations>0 %}
+            {% set percent = 100*obj.current_iteration/obj.total_iterations %}
+            <div class="progress mt-2 mb-2" style="width:20em; height:5px;">
+                <div class="progress-bar" role="progressbar" style="width: {{ percent }}%"></div>
+            </div>
+            <div class="text-muted">
+                Iteration {{ obj.current_iteration | dash }} / {{ obj.total_iterations | dash }}
+                {% if obj.failed_iterations %}({{ obj.failed_iterations | dash }} failed){% endif %}
+            </div>
+        {% endif %}
+    {% endwith %}
+    {% if obj.signal and obj.hostname %}
+        <div class="text-muted">Signal: {{ obj.hostname }} ({{ obj.signal | human_time }})</div>
+    {% endif %}
+    {% include "test_station/mes_status.html" %}
+    {% if last_measurement %}
+        {% if last_measurement.device %}
+            <div>
+                {% if last_measurement.run.test_request %}
+                    Test Request: <a href="{{ url_for('frontend.testrequest', testrequest_id=last_measurement.run.test_request.id) }}"> {{ last_measurement.run.test_request.id }}</a> <span class="text-muted">/</span>
+                {% else %}
+                    Test Request: None <span class="text-muted">/</span>
+                {% endif %}
+                {% if last_measurement.run.test_request %}
+                    Validation Lot: {{ last_measurement.run.test_request.meta.get('form_data', {}).get("material_details", {}).get("lot_description") }} <span class="text-muted">/</span>
+                {% endif %}
+                {% if last_measurement.die %}
+                    Lot: {{ links.link(last_measurement.die.wafer.lot) }} <span class="text-muted">/</span>
+                    Wafer: {{ links.link(last_measurement.die.wafer) }} <span class="text-muted">/</span>
+                    Die: {{ links.link(last_measurement.die) }} <span class="text-muted">/</span>
+                {% endif %}
+                Mask: {{ links.link(last_measurement.device.cell.mask) }}
+            </div>
+            <div>
+                Device:
+                <a href="{{ links.link_url(last_measurement.device) }}">
+                    <tt>{{ last_measurement.device.cell.name }}</tt>
+                </a>
+            </div>
+            {% if last_measurement.device.cell.description %}
+                <div class="text-muted">{{ last_measurement.device.cell.description }}</div>
+            {% endif %}
+        {% elif last_measurement.subassembly %}
+            <div>
+                Project: {{ links.link(last_measurement.run.project) }} <span class="text-muted">/</span>
+                SAR: {{ links.link(last_measurement.subassembly.subassembly_request) }} <span class="text-muted">/</span>
+                {% if last_measurement.optical_path %}Optical Path: {{ links.link(last_measurement.optical_path) }}{% endif %}
+            </div>
+            <div>
+                Subassembly:
+                <a href="{{ links.link_url(last_measurement.subassembly) }}">
+                    <tt>{{ last_measurement.subassembly.container_name }}</tt>
+                </a>
+            </div>
+            {% if last_measurement.subassembly.subassembly_request.description %}
+                <div class="text-muted">{{ last_measurement.subassembly.subassembly_request.description }}</div>
+            {% endif %}
+        {% endif %}
+    {% endif %}
+    {% if not (last_heartbeat and last_heartbeat.exception) %}
+        {% if last_measurement and last_measurement.device and last_measurement.die %}
+            <img class="mt-2"
+                 height="70px"
+                 src="{{ url_for('frontend.die_minimap', die_id=last_measurement.die.id) }}">
+            <img height="50px"
+                 src="{{ url_for('frontend.device_minimap', device_id=last_measurement.device.id) }}">
+        {% endif %}
+    {% endif %}
+{% endblock %}
+{% block breadcrumb %}
+    <div class="row d-flex align-items-center">
+        <div class="col col-auto">
+            <div hx-get="{{ url_for('frontend.test_station_health', test_station_id=obj.id) }}"
+                 hx-trigger="load"
+                 style="height: 1em">
+                <div class="small">
+                    {% for i in range(10) %}<i class="fas fa-heart text-secondary me-1"></i>{% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+{% block thumbnail %}
+    {% if last_heartbeat and last_heartbeat.exception %}
+        <div class="measurement-thumbnail measurement-error small">
+            <tt>{{ last_heartbeat.exception }}</tt>
+        </div>
+    {% else %}
+        {% if last_measurement %}
+            {% with obj=last_measurement %}
+                {% include "measurement/thumbnail_with_heuristic_badge.html" %}
+            {% endwith %}
+        {% endif %}
+    {% endif %}
+{% endblock %}

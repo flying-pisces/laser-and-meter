@@ -1,0 +1,5 @@
+{% import "bootstrap/wtf.html" as wtf %}
+
+{% for field in fields %}
+    {{ wtf.form_field(field) }}
+{% endfor %}

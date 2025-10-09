@@ -1,0 +1,32 @@
+{% extends "card.html" %}
+
+{% block body %}
+<div class="row d-flex align-items-center">
+    {{ macros.autocolobj(obj.spec) }}
+    {{ macros.autocol("Analysis Function", obj.analysis_function)}}
+    {{ macros.autocol("Analysis Key", obj.analysis_key)}}
+    {{ macros.autocol("Revision #", obj.revision)}}
+    <div class="col-auto">
+            <div class="small autocol-title">Latest</div>
+            {% if obj.is_latest %}
+            <span class="badge bg-primary">True</span>
+            {% else %}
+            <span class="badge bg-warning">
+            <a class="text-muted" href="{{ links.link_url(latest_revision) }}">Rev. {{ latest_revision.revision }}</a>
+            </span>
+            {% endif %}
+    </div>
+</div>
+<hr>
+<div class="row d-flex align-items-center">
+        {{ macros.autocol("List Strategy", obj.bin_list_strategy)}}
+        <div class="col-auto">
+                <div class="small autocol-title">Hash</div>
+                <span class="badge bg-secondary">{{ obj.hash }}</span>
+        </div>
+</div>
+{% if obj.criteria %}
+<hr>
+{{ macros.autocol("Critieria", macros.inline_json(obj.criteria)) }}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "card.html" %}
+{% block body %}
+    {% if html_data %}
+        {{ html_data.decode("utf-8") | safe }}
+    {% else %}
+        File extension was .html but could not parse data. Are you sure it is valid HTML?
+    {% endif %}
+{% endblock %}

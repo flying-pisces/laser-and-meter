@@ -1,0 +1,105 @@
+{% extends "search/preview.html" %}
+{% set device = obj.device %}
+{% set cell = device.cell %}
+{% block name %}
+    <a href="{{ links.link_url(obj) }}">{{ obj.type }}</a>
+    <span class="text-muted">of</span>
+    <a href="{{ links.link_url(obj.device) }}">
+        <tt>{{ cell.name | truncmid(100) }}</tt>
+    </a>
+    <tt class="text-muted">
+        @ {{ device.x | int }}, {{ device.y | int }}
+    </tt>
+{% endblock %}
+{% block timestamp %}
+    <div class="text-muted">
+        <div>Uploaded At: {{ obj.timestamp | dual_time }}</div>
+        {% if obj.start_time %}<div>Probing Started At: {{ obj.start_time | dual_time }}</div>{% endif %}
+        {% if obj.end_time %}<div>Probing Ended At: {{ obj.end_time | dual_time }}</div>{% endif %}
+        {% if obj.size %}<div>Size: {{ "{:,.2f}".format(obj.size / (1024*1024) ) }} MB</div>{% endif %}
+    </div>
+{% endblock %}
+{% block description %}
+    {% if obj.device.cell.description %}<div class="mkdown-inline">{{ device.cell.description | mkdown }}</div>{% endif %}
+{% endblock %}
+{% block info %}
+    <div class="mt-3">
+        {% for x in [obj.run.project, obj.run, obj.die, obj.die.wafer, obj.die.wafer.lot, obj.run, obj.teststation] %}
+            <div class="mt-1 row">
+                <div class="col-3">{{ x.model_name | desql }}:</div>
+                <div class="col">{{ links.link(x) }}</div>
+            </div>
+        {% endfor %}
+    </div>
+{% endblock %}
+{% block images %}
+    <div class="row mt-2">
+        <div class="col small">
+            <div>
+                <a href="{{ links.link_url(obj.die.wafer) }}" class="me-2">
+                    <img class="ps-2"
+                         height="80px"
+                         src="{{ url_for('frontend.die_minimap', die_id=obj.die.id) }}" />
+                </a>
+            </div>
+            <div>{{ links.link(obj.die.wafer) }}</div>
+        </div>
+        {% if obj.device.cell.mask.has_device_locations %}
+            <div class="col small">
+                <div>
+                    <a href="{{ links.link_url(obj.die) }}">
+                        <img class="pt-2"
+                             height="80px"
+                             src="{{ url_for('frontend.device_minimap', device_id=obj.device.id) }}" />
+                    </a>
+                </div>
+                <div>{{ links.link(obj.die) }}</div>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}
+{% block thumbnail %}
+    {% if formats.is_supported_type(obj.type) %}
+        <div class="measurement-thumbnail measurement-thumbnail-small">
+            <div class="measurement-thumbnail-img">
+                <a id="thumbnail_{{ obj.id }}" href="{{ links.link_url(obj) }}">
+                    <img src="{{ url_for('frontend.measurement_thumbnail', measurement_id=obj.id) }}"
+                         alt="Error rendering plot">
+                    <div class="measurement-thumbnail-badge">
+                        {% with heuristic_summary = obj.heuristic_results %}
+                            {% include "heuristic/badge.html" %}
+                        {% endwith %}
+                    </div>
+                </a>
+            </div>
+        </div>
+    {% else %}
+        <div class="measurement-thumbnail measurement-not-supported">
+            <div>
+                Graphing not supported for type <tt>{{ obj.type }}</tt>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}
+{% block breadcrumb %}{% endblock %}
+{% block children %}{% endblock %}
+{% block badges %}
+    {% if obj.meta.get("tag") %}
+        <span class="badge bg-secondary">
+            <i class="fas fa-tag me-1"></i>
+            {{ obj.meta.get("tag") }}
+        </span>
+    {% endif %}
+    {% if obj.is_bad %}
+        <span class="badge bg-danger text-white">
+            <i class="fas fa-exclamation-triangle text-white me-1"></i>
+            BAD
+        </span>
+    {% endif %}
+    {% if obj.is_por %}
+        <span class="badge bg-warning">
+            <i class="fas fa-star me-1"></i>
+            POR
+        </span>
+    {% endif %}
+{% endblock %}

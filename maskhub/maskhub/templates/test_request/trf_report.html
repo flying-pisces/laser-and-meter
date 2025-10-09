@@ -1,0 +1,19 @@
+{% extends 'card.html' %}
+
+{% block title %}
+    Error
+{% endblock %}
+{% block body %}
+{% if obj.runfiles %}
+    {% set latest_runfile_validator = (obj.runfiles | sort(attribute='timestamp', reverse=True))[0] %}
+    {% if latest_runfile_validator.report != [] %}
+        {% for item in latest_runfile_validator.report | sort(attribute='exception', reverse=True) %}
+        <div class="row">
+            <div class="col">{{ item }}</div>
+        </div>
+        {% endfor %}
+    {% endif %}
+{% else %}
+    No test runfile analysis for this test request.
+{% endif %}
+{% endblock %}

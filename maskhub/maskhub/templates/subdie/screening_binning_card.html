@@ -1,0 +1,15 @@
+{% import "bootstrap/wtf.html" as wtf %}
+{% import 'macros.html' as macros %}
+{% extends 'card.html' %}
+{% block title %}Screening Specs{% endblock %}
+{% block body %}
+    {% if spec_dict %}
+        <div class="row flex-nowrap">
+            <div class="col" style="max-width: 100%; overflow-x: auto;">
+                <div class="m-2" style="overflow: auto; max-height: 60vh;">
+                    <div class="table-responsive small">{{ spec_dict | spec_to_html | safe }}</div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,8 @@
+{% import "macros.html" as macros %}
+{% for crumb in crumbs[:-1] %}
+    {{- links.icon(crumb.model_name) -}}
+    {{- links.link(crumb) -}}
+    {% if not loop.last %}
+        {{ macros.slash() }}
+    {% endif %}
+{% endfor %}

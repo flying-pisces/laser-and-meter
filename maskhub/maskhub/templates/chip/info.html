@@ -1,0 +1,14 @@
+{% extends "card.html" %}
+{% block title %}Chip Details{% endblock %}
+{% block body %}
+    <div class="mt-1 text-muted">
+        <div class="mt-1 text-muted">Wafer: {{ links.link(obj.die.wafer) }}</div>
+        <div class="mt-1 text-muted">Die: {{ links.link(obj.die) }}</div>
+        <div class="mt-1 text-muted">Mask: {{ links.link(obj.subdie.mask) }}</div>
+        <div class="mt-1 text-muted">Subdie: {{ links.link(obj.subdie) }}</div>
+        <div class="mt-1 text-muted">Subassembly: {{ links.link(obj.subassembly) }}</div>
+        <div class="mt-1 text-muted">Status: {{ obj.status }}</div>
+        <hr>
+        {% include "chip/display_mes_carriers.html" %}
+    </div>
+{% endblock %}

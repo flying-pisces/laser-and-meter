@@ -1,0 +1,17 @@
+{% extends "maskhub.html" %}
+{% import "bootstrap/wtf.html" as wtf %}
+{% block body %}
+    <div class="card mt-5">
+        <div class="card-header bg-light text-black">
+            <h7 class="m-0">Associate Test Requests to Test Request Group</h7>
+        </div>
+        <div class="px-4 py-1 mb-2">
+            {{ wtf.quick_form(
+                form,
+                action=url_for('frontend.test_request_group_post_associate_test_requests_form', test_request_group_id=form.test_request_group_id.data),
+                button_map={"cancel": "btn btn-outline-secondary mt-2", "associate": "btn btn-outline-primary mt-2"}
+            )
+            }}
+        </div>
+    </div>
+{% endblock %}

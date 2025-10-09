@@ -1,0 +1,24 @@
+{% extends "search/preview.html" %}
+
+{% block timestamp %}
+    <div class="text-muted">
+        {{ obj.updated_date | dual_time }}
+    </div>
+{% endblock %}
+
+{% block info %}
+    <div class="text-muted">
+        Requestor: {{ links.link(obj.maskhub_user) }}
+    </div>
+    {% if obj.subsystem_contact_id %}
+        <div class="text-muted">
+            Subsystem Contact: {{ links.link(obj.subsystem_contact) }}
+        </div>
+    {% endif %}
+    <div class="text-muted">
+        Total Subassemblies: {{ total_subassemblies_requested[obj.id] }}
+    </div>
+    <div class="text-muted">
+        Status: {{ obj.status }}
+    </div>
+{% endblock %}

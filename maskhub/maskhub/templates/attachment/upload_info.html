@@ -1,0 +1,11 @@
+{% extends "card.html" %}
+
+{% block body %}
+    <div class="row">
+        {{ macros.autocol("Updated", obj.updated_date | human_time, obj.updated_date | local_time) }}
+        {{ macros.autocol("Created", obj.created_date | human_time, obj.created_date | local_time) }}
+        {{ macros.autocol("Update by", obj.maskhub_user.name, obj.maskhub_user.username, url=url_for('frontend.maskhubuser', maskhubuser_id=obj.maskhub_user.id)) }}
+        {{ macros.autocol("Name", obj.name, obj.extension) }}
+        {{ macros.autocol("Size", (obj.size/1024) | round(2), "kB") }}
+    </div>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends card_string %}
+{% block classes %}
+    {% if not rows %}text-muted bg-light d-flex align-items-middle align-items-center py-2{% endif %}
+{% endblock %}
+{% block title %}
+    {% if rows %}{{ active_card.title }}{% endif %}
+{% endblock %}
+{% block buttons %}
+    {% if rows %}
+        {% with url = active_card.search_url(obj) %}
+            {% if active_card.title == "Attachments" %}
+                <a class="text-muted small"
+                   target="_blank"
+                   href="{{ url_for('frontend.attachment_search', target_model_name=obj.model_name, target_model_id=obj.id) }}"
+                   data-bs-toggle="tooltip"
+                   data-bs-placement="top"
+                   title="Refine search">
+                    <i class="fas fa-search"></i>
+                </a>
+            {% else %}
+                <a class="text-muted small"
+                target="_blank"
+                href="{{ url }}"
+                data-bs-toggle="tooltip"
+                data-bs-placement="top"
+                title="Refine search">
+                    <i class="fas fa-search"></i>
+                </a>
+            {% endif %}
+        {% endwith %}
+        {% with url = active_card.search_table_view_url(obj) %}
+            {% if url %}
+                <a class="text-muted small ms-2"
+                   target="_blank"
+                   href="{{ url }}"
+                   data-bs-toggle="tooltip"
+                   data-bs-placement="top"
+                   title="Table View">
+                    <i class="fas fa-receipt"></i>
+                </a>
+            {% endif %}
+        {% endwith %}
+    {% endif %}
+{% endblock %}
+{% block body %}
+    {% if rows %}
+        {% include "crud/infinite/page.html" %}
+        <div class="text-center my-2">
+            <div id="infinite-scroll-loading-indicator" class="htmx-indicator">Loading...</div>
+        </div>
+    {% else %}
+        {% if "attachments" in active_card.name %}
+            No attachments found for this {{ obj.model.model_name }}.
+        {% else %}
+            No {{ active_card.model_name_overwrite or active_card.target_model.model_name | plural }} found for this {{ obj.model.model_name }}.
+        {% endif %}
+    {% endif %}
+{% endblock %}

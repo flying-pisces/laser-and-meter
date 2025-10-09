@@ -1,0 +1,84 @@
+{% extends 'maskhub.html' %}
+{% block title %}{{ crud.name(obj) }}{% endblock %}
+{% block breadcrumb %}
+    {% include "crud/breadcrumb.html" %}
+{% endblock %}
+{% block body %}
+    <div class="row mt-3 d-flex justify-content-between align-items-center">
+        <div class="col-auto">
+            <h5 class="mb-0">
+                {% block header %}
+                    {{ links.icon(obj.__class__.__name__.lower() ) }} {{ crud.name(obj) | longname }}
+                    <tt class="ms-1 text-muted" style="opacity:.5">#{{ obj.id }}</tt>
+                {% endblock %}
+            </h5>
+        </div>
+        <div class="col-auto">
+            {% if crud.extra_buttons %}
+                {% include crud.extra_buttons %}
+            {% endif %}
+            {% include crud.button_template %}
+        </div>
+    </div>
+    <div id="crud-description" class="htmx-fade fade-initialize fade-in pt-2">
+        {% if crud.description(obj) %}
+            {% if "description" in crud.model.__table__.columns %}
+                {% include "crud/description.html" %}
+            {% else %}
+                {{ crud.description(obj) | mkdown }}
+            {% endif %}
+        {% endif %}
+    </div>
+    {% if obj.timestamp %}
+        <div class="text-muted small mt-0 mb-0 mkdown-inline">Uploaded At: {{ obj.timestamp | dual_time }}</div>
+    {% endif %}
+    {% if obj.start_time and obj.model_name == "measurement" %}
+        <div class="text-muted small mt-0 mb-0 mkdown-inline">Probing Started At: {{ obj.start_time | dual_time }}</div>
+    {% endif %}
+    {% if obj.end_time and obj.model_name == "measurement" %}
+        <div class="text-muted small mt-0 mb-0 mkdown-inline">Probing Ended At: {{ obj.end_time | dual_time }}</div>
+    {% endif %}
+    <div class="row mt-3 mb-0 pb-0 d-flex justify-content-between"
+         style="flex-wrap: wrap-reverse">
+        {# Render the tab links #}
+        {% if crud.tabs %}
+            <div class="col-lg-auto mb-0 pb-0 d-flex">
+                <ul class="nav nav-tabs mb-0 pb-0 small pt-0">
+                    {% for tab in crud.tabs.values() %}
+                        {% if tab.is_visible(obj) %}
+                            <li class="nav-item">
+                                {% set tab_url = tab.get_url(obj.id) %}
+                                {% with klass = "active" if tab.name == active_tab.name else "" %}
+                                    <a class="nav-link {{ klass }}" href="{{ tab_url }}">
+                                        {% if tab.icon %}<i class="{{ tab.icon }} me-1 text-muted"></i>{% endif %}
+                                        {{ tab.title }}
+                                        {% with count=tab.count(obj) %}
+                                            {% if count is not none %}
+                                                {% if count is integer %}
+                                                    <span class="text-muted ms-1 px-1 tab-count"
+                                                          style="display: inline-block;
+                                                                 opacity: .8">{{ count }}</span>
+                                                {% else %}
+                                                    {{ count }}
+                                                {% endif %}
+                                            {% endif %}
+                                        {% endwith %}
+                                    </a>
+                                {% endwith %}
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+    </div>
+    <hr class="my-0 py-0" />
+    {# Render the cards in the tab #}
+    <div class="row">
+        <div class="col">
+            {% block main %}
+                {% for active_card in active_tab.cards.values() %}{{ active_card.render(obj, **tab_globals) }}{% endfor %}
+            {% endblock %}
+        </div>
+    </div>
+{% endblock %}

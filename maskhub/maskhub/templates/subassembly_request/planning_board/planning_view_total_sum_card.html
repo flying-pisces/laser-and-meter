@@ -1,0 +1,36 @@
+{% extends 'card.html' %}
+
+{% block body %}
+    <div class="row">
+        <div class="col">
+            {{ macros.autocol("Requests", aggregated_values[0]) }}
+        </div>
+        <div class="col">
+            {{ macros.autocol("Subassemblies Requested", aggregated_values[4]) }}
+        </div>
+        <div class="col">
+          {{ macros.autocol("Subassemblies Approved", aggregated_values[5]) }}
+        </div>
+        <div class="col">
+            {{ macros.autocol("Subassemblies To Build", aggregated_values[6]) }}
+        </div>
+        <div class="col">
+            {{ macros.autocol("Subassemblies In Progress", aggregated_values[7]) }}
+        </div>
+        <div class="col">
+            {{ macros.autocol("Subassemblies Completed", aggregated_values[8]) }}
+        </div>
+    </div>
+    <hr>
+    <div class="row">
+        <div class="col">
+            {{ macros.autocol("Avg. Days To Approval", aggregated_values[1]) }}
+        </div>
+        <div class="col">
+            {{ macros.autocol("Avg. Days Approval to Completion", aggregated_values[2]) }}
+        </div>
+        <div class="col">
+            {{ macros.autocol("Avg. Days Requested to Completion", aggregated_values[3]) }}
+        </div>
+    </div>
+{% endblock %}

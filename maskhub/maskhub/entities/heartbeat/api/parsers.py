@@ -1,0 +1,15 @@
+from flask_restx import reqparse
+
+heartbeat = reqparse.RequestParser()
+heartbeat.add_argument("teststation_id", type=int, required=True)
+heartbeat.add_argument("wafer_id", type=int)
+heartbeat.add_argument("die_id", type=int)
+heartbeat.add_argument("status", required=True)
+heartbeat.add_argument("code", type=int, required=True)
+heartbeat.add_argument("run_name")
+heartbeat.add_argument("version")
+heartbeat.add_argument("meta")
+heartbeat.add_argument("exception")
+heartbeat.add_argument("total_iterations", type=int)
+heartbeat.add_argument("current_iteration", type=int)
+heartbeat.add_argument("failed_iterations", type=int)

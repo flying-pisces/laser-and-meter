@@ -1,0 +1,27 @@
+{% extends 'card.html' %}
+{% include 'modal/delete.html' %}
+{% block title %}
+     Recent measurement runs
+{% endblock %}
+
+{% block buttons %}
+    <a href="{{ url_for('frontend.run_search') }}" class="btn btn-sm btn-outline-primary">
+        <i class="fas fa-search me-1"></i>
+        See all runs
+    </a>
+{% endblock %}
+
+{% block body %}
+    {% if runs %}
+        {% for obj in runs %}
+            {% include "run/preview.html" %}
+            {% if not loop.last %}
+                <hr/>
+            {% endif %}
+        {% endfor %}
+    {% else %}
+        <div class="alert alert-warning" role="alert">
+            <b>There are no runs in the system.</b> We probably re-initialized the database.
+        </div>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends 'card.html' %}
+{% block body %}
+    <div class="row d-flex align-items-center">
+        <div class="col">
+            {{ counting.link(obj, "measurement", icon=False) }} have been completed.
+            {% if obj.expected_measurement_count %}{{ obj.expected_measurement_count }} measurements are expected.{% endif %}
+            {% if obj.has_runfile %}
+                <span hx-get="{{ url_for('frontend.run_runfile_counts', run_id=obj.id) }}"
+                      hx-trigger="load">
+                    <span class="text-muted">Loading...</span>
+                </span>
+            {% else %}
+                No test run file available.
+            {% endif %}
+            <hr />
+            {% if obj.target_merge_run %}
+                This run has been merged into run #{{ obj.target_merge_run }}.
+                <hr />
+            {% endif %}
+            Run spans
+            {{ counting.link(obj, "lot", icon=False) }},
+            {{ counting.link(obj, "wafer", icon=False) }},
+            {{ counting.link(obj, "die", icon=False) }},
+            {{ counting.link(obj, "device", icon=False) }},
+            {{ counting.link(obj, "devicegroup", icon=False) }},
+            {{ counting.link(obj, "subassembly", icon=False) }},
+            and {{ counting.link(obj, "opticalpath", icon=False) }}.
+            <div>
+                <hr />
+                {{ counting.link(obj, "measurement", "measurement.is_por=true", icon=False) }} are marked as POR.
+                {{ counting.link(obj, "measurement", "measurement.is_bad=true", icon=False) }} are marked as bad.
+            </div>
+            <hr />
+            {% if obj.total_active_run_time %}Total Run Hrs: {{ (obj.total_active_run_time) | duration }}{% endif %}
+            <hr />
+            {% if obj.test_request %}
+                <strong>Test Request: <a href="{{ url_for('frontend.testrequest', testrequest_id=obj.test_request.id) }}">{{ obj.test_request.id }}</a></strong>
+                <br>
+                {% if obj.test_request and obj.test_request.description %}
+                    <div class="text-muted small mkdown-inline">{{ obj.test_request.description | mkdown }}</div>
+                {% endif %}
+            {% elif obj.subassembly_test_request %}
+                <strong>Subassembly Test Request: <a href="{{ url_for('frontend.subassemblytestrequest', subassemblytestrequest_id=obj.subassembly_test_request.id) }}">{{ obj.subassembly_test_request.id }}</a></strong>
+                <br>
+            {% else %}
+                <strong>Not part of a Test Request.</strong>
+            {% endif %}
+            {% if obj.test_software_name and obj.test_software_version %}
+                Ran with {{ obj.test_software_name }} version: {{ obj.test_software_version }}.
+                <br>
+            {% endif %}
+            {% if obj.test_software_guid %}
+                Test GUID: {{ obj.test_software_guid }}
+                <br>
+            {% endif %}
+            <hr />
+            {% if obj.has_runfile %}
+                <a class="btn btn-sm btn-success me-1"
+                   href="{{ url_for('frontend.run_runfile', run_id=obj.id) }}">
+                    <i class="fa fa-download me-1"></i> Download Run file
+                </a>
+                {% if obj.has_runfile %}
+                    <a class="btn btn-sm btn-success me-1"
+                       href="{{ url_for('frontend.retest_run_runfile', run_id=obj.id) }}">
+                        <i class="fas fa-cog me-1"></i> Generate Retest Runfile
+                    </a>
+                {% endif %}
+            {% endif %}
+            <span>
+                {{ macros.one_button_form("Create a dataset", "database", url_for('frontend.dataset_create_from_run', run_id=obj.id) ) }}
+            </span>
+            {% if obj.is_spc %}
+                {{ crud_macros.toggle_form(crud, obj, 'is_spc', 'btn-outline-secondary', 'fas fa-align-left', 'Mark as not SPC') }}
+            {% else %}
+                {{ crud_macros.toggle_form(crud, obj, 'is_spc', 'btn-outline-secondary', 'fas fa-align-center', 'Mark as SPC') }}
+            {% endif %}
+            <form class="btn btn-sm px-0"
+                  method="POST"
+                  action="{{ url_for("frontend.run_mark_por", run_id=obj.id) }}">
+                <button class="btn btn-sm btn-outline-secondary" type="submit">
+                    <i class="fa fa-star me-1"></i> Mark as POR
+                </button>
+            </form>
+            <form class="btn btn-sm px-0"
+                  method="POST"
+                  action="{{ url_for("frontend.run_mark_bad", run_id=obj.id) }}">
+                <button class="btn btn-sm btn-outline-danger" type="submit">
+                    <i class="fa fa-thumbs-down me-1"></i> Mark as Bad
+                </button>
+            </form>
+            <form class="btn btn-sm px-0"
+                  method="POST"
+                  action="{{ url_for("frontend.run_unmark_flags", run_id=obj.id) }}">
+                <button class="btn btn-sm btn-outline-secondary" type="submit">
+                    <i class="fa fa-flag me-1"></i> Unmark Flags
+                </button>
+            </form>
+        </div>
+        <div class="col-auto">
+            <img src="{{ url_for('frontend.run_minimap', run_id=obj.id, scale=100) }}">
+        </div>
+    </div>
+{% endblock %}

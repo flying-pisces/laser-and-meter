@@ -1,0 +1,74 @@
+{% if (obj.subassembly_definition.bom_name) and (obj.subassembly_definition.workflow_name) and (current_user().name | is_subassembly_request_admin) and (not obj.is_approved) %}
+    <button class="btn btn-sm btn-outline-success me-0"
+            type="button"
+            data-bs-toggle="modal"
+            data-bs-target="#confirm_subassembly_request_approve">
+        <i class="fas fa-thumbs-up me-1"></i> Approve
+    </button>
+    <div class="modal fade"
+         id="confirm_subassembly_request_approve"
+         tabindex="-1"
+         role="dialog"
+         aria-labelledby="confirm_subassembly_request_approve"
+         aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="confirm_subassembly_request_approve">Approve Subassembly Request</h5>
+                    <button class="btn btn-sm btn-secondary close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close"
+                            form>
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="col small">
+                        <p>
+                            Have you verified the contents of the request and its subassembly definition: {{ links.link(obj.subassembly_definition) }}?
+                        </p>
+                        <p class="alert alert-warning">
+                            <i class="fas fa-exclamation me-2"></i> This action will create the request on MES and Maskhub for operational tracking.
+                        </p>
+                    </div>
+                    <div class="modal-footer">
+                        <form class="btn btn-sm pe-0 ps-0"
+                              method="POST"
+                              action="{{ url_for('frontend.subassembly_request_approve', subassembly_request_id=obj.id) }}">
+                            <button type="submit" class="btn btn-primary" id="confirm">Approve</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endif %}
+{% if ((current_user().name | is_subassembly_request_admin) or (current_user().name == obj.maskhub_user.name)) and obj.is_archived is false %}
+    <form class="btn btn-sm me-0"
+          method="POST"
+          action="{{ url_for('frontend.subassembly_request_mark_archive', subassembly_request_id=obj.id) }}">
+        <button class="btn btn-sm btn-outline-secondary" type="submit">
+            <i class="fas fa-folder me-1"></i> Archive
+        </button>
+    </form>
+{% elif ((current_user().name | is_subassembly_request_admin) or (current_user().name == obj.maskhub_user.name)) and obj.is_archived is true %}
+    <form class="btn btn-sm me-0"
+          method="POST"
+          action="{{ url_for('frontend.subassembly_request_mark_active', subassembly_request_id=obj.id) }}">
+        <button class="btn btn-sm btn-outline-success" type="submit">
+            <i class="fas fa-play me-1"></i> Mark Active
+        </button>
+    </form>
+{% endif %}
+<a class="btn btn-sm btn-secondary me-1"
+   href="{{ url_for('frontend.subassembly_request_copy', subassembly_request_id=obj.id) }}">
+    <i class="fas fa-copy me-1"></i>
+    Copy
+</a>
+<form class="btn btn-sm pe-0 ps-0"
+      method="POST"
+      action="{{ url_for('frontend.subassembly_request_create_subassembly_test_request', subassembly_request_id=obj.id) }}">
+    <button type="submit" class="btn btn-sm btn-outline-primary" id="confirm">
+        <i class="bi bi-clipboard-data-fill me-1"></i>Create Subassembly Test Request
+    </button>
+</form>

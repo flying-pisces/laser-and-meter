@@ -1,0 +1,12 @@
+{% if request.headers["HX-Request"] and measurement_count < 30 %}
+     {% include "measurement/fetcher.html" %}
+{% endif %}
+
+{% for obj in measurements %}
+    <div class="feed">
+        {% include "measurement/preview_simple.html" %}
+        {% if not loop.last or request.headers["HX-Request"] %}
+            <hr/>
+        {% endif %}
+    </div>
+{% endfor %}

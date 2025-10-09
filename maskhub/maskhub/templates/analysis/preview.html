@@ -1,0 +1,75 @@
+{% extends "search/preview.html" %}
+{% block info %}
+    <div class="row flex-nowrap">
+        {# DataFrame or key-value table first #}
+        {% if obj.output | is_dataframe %}
+            <div class="col me-2" style="max-width: 100%; overflow-x: auto;">
+                <div class="m-2" style="overflow: auto; max-height: 60vh;">
+                    <div class="table-responsive small">{{ obj.output | to_dataframe_html | safe }}</div>
+                </div>
+            </div>
+        {% elif obj.output.get("df") and obj.output.get("df") | is_dataframe %}
+            <div class="col me-2" style="max-width: 100%; overflow-x: auto;">
+                <div class="m-2" style="overflow: auto; max-height: 60vh;">
+                    <div class="table-responsive small">{{ obj.output.get("df") | to_dataframe_html | safe }}</div>
+                </div>
+                <table class="table mt-2 bt-1 table-sm table-hover small">
+                    <thead>
+                        <tr>
+                            <th>Key</th>
+                            <th>Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for key, value in obj.output | dictsort %}
+                            {% if key != 'df' %}
+                                <tr>
+                                    <td width="40%">
+                                        <tt>{{ key }}</tt>
+                                    </td>
+                                    <td>{{ value | wafermap_format | details }}</td>
+                                </tr>
+                            {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="col me-2">
+                <table class="table mt-2 bt-1 table-sm table-hover small">
+                    <thead>
+                        <tr>
+                            <th>Key</th>
+                            <th>Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for key, value in obj.output | dictsort %}
+                            <tr>
+                                <td width="40%">
+                                    <tt>{{ key }}</tt>
+                                </td>
+                                <td>{{ value | wafermap_format | details }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+        {# Thumbnail second, on the right #}
+        <div class="col-auto me-4">
+            <div class="analysis-thumbnail ms-3">
+                <a href="{{ url_for('frontend.analysis_thumbnail', analysis_id=obj.id) }}">
+                    <img src="{{ url_for('frontend.analysis_thumbnail', analysis_id=obj.id) }}"
+                         alt="Graphical representation of the analysis results"
+                         class="img-thumbnail"
+                         style="max-width: 500px;
+                                height: auto" />
+                </a>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+{% block badges %}
+    {% include "analysis/badges.html" %}
+{% endblock %}

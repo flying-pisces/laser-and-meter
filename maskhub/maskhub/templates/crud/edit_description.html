@@ -1,0 +1,18 @@
+<form action="{{ crud.url('edit_description', obj_id=obj.id) }}" method="post">
+    <div class="row d-flex align-items-center mt-2">
+        <div class="col me-0 pe-0">
+            <input autofocus value="{{- obj.description or '' -}}" id="description" name="description"  class="form-control form-control-sm" placeholder="Provide a helpful description for this {{ obj.model.model_name|desql|lower }}"></input>
+        </div>
+        <div class="col-auto ms-0 ps-2">
+            <a href="#" class="btn btn-sm btn-outline-secondary" hx-get="{{ crud.url('edit_description', obj_id=obj.id, cancel=1) }}" hx-target="#crud-description">
+                <i class="fas fa-times me-1"></i> Cancel
+            </a>
+            <button class="btn btn-sm btn-outline-primary" type="submit">
+                <i class="fas fa-check me-1"></i> Done
+            </button>
+        </div>
+    </div>
+</form>
+<div class="small text-muted mt-1 mb-2">
+    Markdown is supported. To create a link, use the syntax <tt>[link text](url)</tt>
+</div>

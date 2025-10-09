@@ -1,0 +1,34 @@
+{% extends "card.html" %}
+
+{% block title %}
+Heuristic
+{% endblock %}
+
+{% block body %}
+<table class="table table-sm">
+    <tr>
+        <td>Error message</td>
+        <td>{{ obj.message }}</td>
+    </tr>
+    <tr>
+        <td>Parameters
+        <td>
+            {% if obj.parameters %}
+                {{ macros.inline_json(obj.parameters) }}
+            {% else %}
+                No parameters set
+            {% endif %}
+        </td>
+    </tr>
+    <tr>
+        <td>Matching criteria</td>
+        <td>
+            {% if obj.criteria %}
+                {{ macros.inline_json(obj.criteria) }}
+            {% else %}
+                <i class="fas fa-exclamation-triangle text-muted"></i> No criteria set, will run for every measurement
+            {% endif %}
+        </td>
+    </tr>
+</table>
+{% endblock %}

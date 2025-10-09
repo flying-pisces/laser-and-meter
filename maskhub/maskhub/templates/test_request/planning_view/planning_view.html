@@ -1,0 +1,17 @@
+{% extends 'maskhub.html' %}
+
+{% block title %}
+    Planning View
+{% endblock %}
+
+{% block body %}
+<div class="row mt-4">
+    <div class="col">
+        <h5>{{ links.icon('testrequest') }} Planning View
+        </h5> 
+    </div>
+</div>
+    {% include "test_request/planning_view/planning_view_filter_card.html" %}
+    {% include "test_request/planning_view/planning_view_total_sum_card.html" %}
+    {% include "test_request/planning_view/planning_view_table.html" %}
+{% endblock %}

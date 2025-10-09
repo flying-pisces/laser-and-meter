@@ -1,0 +1,12 @@
+{% include "heuristicresult/overview.html" %}
+
+{% include "crud/meta.html" %}
+
+{% with measurement=obj.measurement, obj=obj.measurement%}
+    {% include "measurement/overview.html" %}
+{% endwith %}
+
+{% with obj=obj.heuristic %}
+    {% include "heuristic/overview.html" %}
+    {% include "heuristic/code.html" %}
+{% endwith %}

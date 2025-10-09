@@ -1,0 +1,8 @@
+{% if obj.step and obj.status == 'Running' %}
+    <div class="text-muted" >
+        Step: {{ obj.step }}
+    </div>
+    <div>
+        <progress value={{obj.percent_complete}} max="100"></progress>
+    </div>
+{% endif %}

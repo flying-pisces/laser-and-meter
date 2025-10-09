@@ -1,0 +1,20 @@
+{% extends 'card.html' %}
+
+
+{% block body %}
+<div class="container">
+    <div class="col-auto">
+        <div class="small autocol-title">
+            Test Duration
+        </div>
+        <div class="small mkdown-inline">
+            {% if obj.test_duration %}
+                {{ obj.test_duration | string + " second" | plural(obj.test_duration) }}
+            {% endif %}
+        </div>
+    </div>
+    <div class="row">
+        
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+<form method="POST"
+      action="{{ url_for('frontend.run_trigger_specs', run_id=obj.id) }}"
+      style="display:inline">
+    <button class="btn btn-sm btn-outline-primary ms-1" type="submit">
+        <i class="fa fa-spell-check me-2"></i>Trigger Specs
+    </button>
+</form>
+<button class="btn btn-sm btn-outline-secondary me-0"
+        type="button"
+        data-bs-toggle="modal"
+        data-bs-target="#change_run_cryo_status">
+    <i class="fas fa-thermometer-empty me-1"></i> Change Cryo Status
+</button>
+<div class="modal fade"
+     id="change_run_cryo_status"
+     tabindex="-1"
+     role="dialog"
+     aria-labelledby="change_run_cryo_status_label"
+     aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="change_run_cryo_status_label">Change Cryo Status</h5>
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+            </div>
+            <form method="POST"
+                  action="{{ url_for('frontend.run_change_cryo_status', run_id=obj.id) }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <select id="cryo_status" name="cryo_status" class="form-select" required>
+                            <option value="Before Cryo">Before Cryo</option>
+                            <option value="After Cryo">After Cryo</option>
+                            <option value="no_cryo">no_cryo</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Submit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% include "crud/buttons.html" %}

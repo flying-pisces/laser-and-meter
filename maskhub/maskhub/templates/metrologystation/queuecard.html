@@ -1,0 +1,100 @@
+{% extends "card.html" %}
+
+{% block title %}
+    List of all tests waiting to be run on this station. Click on row to go to request at that step
+{% endblock %}
+
+{% block body %}
+    <script type="text/javascript">
+        jQuery(document).ready(function () {
+            jQuery(document).on("click", "tr[data-href]", function() {
+                window.location.href = jQuery(this).attr('data-href');
+             });
+        });
+    </script>
+    <table class="table table-sm mt-2">
+        <tr>
+            <th style="width:5%">
+                Queue number
+            </th>
+            <th style="width:5%">
+                Metrology Request ID
+            </th>
+            <th style="width:5%">
+                Step ID
+            </th>
+            <th style="width:12%">
+                Wafer ID
+            </th>
+            <th style="width: 5%">
+                Priority
+            </th>
+            <th style="width:5%">
+                Chip
+            </th>
+            <th style="width:27%">
+                Recipe
+            </th>
+            <th style="width:40%">
+                Instructions
+            </th>
+        </tr>
+        {% set counter = [0] %}
+        {% for name, steps in status_steps.items() %}
+            {% for step in steps %}
+                {% if counter.append(counter.pop() + 1) %}{% endif %}
+                {% if loop.index0 == 0 %}
+                    <tr><td colspan=6>{{ name }}</td></tr>
+                {% endif %}
+
+                {% if "completed" in step.status_code.lower() %}
+                    {% set bg_color = '#aaaaaa' %}
+                {% elif "waiting" in step.status_code.lower() %}
+                    {% set bg_color = '#ffd580' %}
+                {% else %}
+                    {% set bg_color = '#98fb98' %}
+                {% endif %}
+                    <tr style="cursor:hand;cursor:pointer" id={{step.id}} data-href="{{ url_for('frontend.metrologyrequest_steps', metrologyrequest_id=step.metrology_request.id , _anchor=step.id | string) }}">
+                    <td style="background-color:{{bg_color}};">
+                        {{ counter[0] }}
+                    </td>
+                    <td style="background-color:{{bg_color}};">
+                        {{step.metrology_request.id}}
+                    </td>
+                    <td style="background-color:{{bg_color}};">
+                        {{ step.id }}
+                    </td>
+                    <td style="background-color:{{bg_color}};">
+                        {{ step.metrology_request.wafer_name }}
+                    </td>
+                    <td style="background-color:{{bg_color}};">
+                        {% if step.metrology_request.priority == 2 %}
+                            {% set priority = "Low" %}
+                        {% elif step.metrology_request.priority == 1 %}
+                            {% set priority = "Medium" %}
+                        {% elif step.metrology_request.priority == 0 %}
+                            {% set priority = "High" %}
+                        {% else %}
+                            {% set priority = "-" %}
+                        {% endif %}
+                        {{ priority }}
+                    </td>
+                    <td style="background-color:{{bg_color}};">
+                        {% if step.metrology_request.chip is none %}
+                            {{ "—" }}
+                        {% else %}
+                            {{ "%03d" % step.metrology_request.chip }}
+                        {% endif %}
+                    </td>
+                    <td class="wrappable" style="background-color:{{bg_color}};">
+                        {{ step.recipe }}
+                    </td>
+                    <td class="wrappable" style="background-color:{{bg_color}};">
+                        {{ step.instruction }}
+                    </td>
+                </tr>
+            {% endfor %}
+        {% endfor %}
+    </table>
+    <hr/>
+{% endblock %}

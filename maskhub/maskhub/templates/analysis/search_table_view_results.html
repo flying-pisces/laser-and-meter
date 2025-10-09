@@ -1,0 +1,79 @@
+<table
+        class="table"
+        data-toggle="table"
+        data-sort-class="table-active"
+        data-sortable="true"
+        data-show-columns="true"
+        data-buttons-toolbar=".search-hint-additional-actions"
+        data-show-button-text="true"
+        data-buttons-class="sm btn-outline-dark"
+>
+    <thead>
+    <tr>
+        <th scope="col" data-sortable="true">Timestamp</th>
+        <th scope="col" data-sortable="true">Analysis</th>
+
+        <th scope="col" data-sortable="true" data-visible="false">Measurement</th>
+        <th scope="col" data-sortable="true" data-visible="false">Run</th>
+        <th scope="col" data-sortable="true" data-visible="false">Test Station</th>
+
+        <th scope="col" data-sortable="true" data-visible="false">Wafer</th>
+        <th scope="col" data-sortable="true" data-visible="false">Die</th>
+        <th scope="col" data-sortable="true" data-visible="false">Device</th>
+
+        {% for key in all_summary_keys %}
+            <th scope="col" data-sortable="true">{{ key }}</th>
+        {% endfor %}
+    </tr>
+    </thead>
+    <tbody>
+    {% for analysis in results.items %}
+        <tr>
+            <td>{{ analysis.timestamp | local_time }}</td>
+            <td>{{ links.link(analysis) }}</td>
+
+            {% if analysis.measurement_id %}
+                {% set measurement = analysis.measurements[0] %}
+                <td><a href="{{ links.link_url(measurement) }}">{{ measurement.type }}</a></td>
+                <td>{{ links.link(measurement.run) }}</td>
+                <td>{{ links.link(measurement.teststation) }}</td>
+                {% if measurement.die %}
+                <td>{{ links.link(measurement.die.wafer) }}</td>
+                {% else %}
+                <td> -- </td>
+                {% endif %}
+                <td>{{ links.link(measurement.die) }}</td>
+                <td>{{ links.link(measurement.device) }}</td>
+            {% elif analysis.run %}
+                {% set run = analysis.run %}
+                <td> -- </td>
+                <td>{{ links.link(run) }}</td>
+                <td>{{ links.link(run.teststation) }}</td>
+                <td> -- </td>
+                <td> -- </td>
+                <td> -- </td>
+            {% elif analysis.die %}
+                {% set die = analysis.die %}
+                <td> -- </td>
+                <td> -- </td>
+                <td> -- </td>
+                <td>{{ links.link(die.wafer) }}</td>
+                <td>{{ links.link(die) }}</td>
+                <td> -- </td>
+            {% else %}
+                <td> -- </td>
+                <td> -- </td>
+                <td> -- </td>
+                <td>{{ links.link(analysis.wafer) }}</td>
+                <td> -- </td>
+                <td> -- </td>
+            {% endif %}
+
+            {% set summary = summaries[analysis.id] %}
+            {% for key in all_summary_keys %}
+                <td>{{ summary.get(key) }}</td>
+            {% endfor %}
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>

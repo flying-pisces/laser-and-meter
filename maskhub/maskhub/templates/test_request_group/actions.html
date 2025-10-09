@@ -1,0 +1,19 @@
+{% extends "card.html" %}
+
+
+{% block body %}
+    <div>
+        Test request group with {{ counting.link(obj, "testrequest", icon=False) }}. 
+        {% if group_completion_flag[obj.id] %}
+             Group Completed.
+        {% else %}
+            Group Incomplete.
+        {% endif %}
+        <hr/>
+    </div>
+    <div>
+        <a class="btn btn-sm btn-outline-primary me-1" href="{{ url_for("frontend.test_request_groups_get_test_requests_form", test_request_group_id=obj.id) }}">
+            <i class="fas fa-link me-1"></i> Link Test Requests
+        </a>
+    </div>
+{% endblock %}

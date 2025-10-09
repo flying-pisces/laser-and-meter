@@ -1,0 +1,17 @@
+<div class="small text-muted undo search-row">
+    <div class="row d-flex align-items-center">
+        <div class="col">
+            Measurement #{{ measurement_id }} was removed from this dataset.
+        </div>
+        <div class="col d-flex justify-content-end">
+            <button 
+             hx-post="{{ url_for('frontend.dataset_add_measurement', dataset_id=obj.id, measurement_id=measurement_id) }}"
+             hx-target="closest .search-row"
+             hx-indicator="closest .search-row"
+             hx-swap="outerHTML swap:200ms"
+             class="btn btn-sm btn-outline-secondary">
+                Undo
+            </button>
+        </div>
+    </div>
+</div>

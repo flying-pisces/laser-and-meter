@@ -1,0 +1,15 @@
+{% extends "card.html" %}
+
+{% block body %}
+<div class="row d-flex align-items-center">
+    <div class="col">
+        This teststation is marked as running but hasn't been updated in a long time.
+        <div class="text-muted small">
+            You might want to manually mark it as stopped.
+        </div>
+    </div>
+    <div class="col-auto">
+        {{ macros.one_button_form("Stop", "fas fa-stop", active_card.get_url(obj.id), "btn-outline-danger") }}
+    </div>
+</div>
+{% endblock %}

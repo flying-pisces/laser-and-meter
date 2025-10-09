@@ -1,0 +1,17 @@
+{% extends 'maskhub.html' %}
+
+{% block title %}
+    Planning Board
+{% endblock %}
+
+{% block body %}
+<div class="row mt-4">
+    <div class="col">
+        <h5>{{ links.icon('subassemblyrequest') }} Planning View
+        </h5> 
+    </div>
+</div>
+    {% include "subassembly_request/planning_board/planning_view_filter_card.html" %}
+    {% include "subassembly_request/planning_board/planning_view_total_sum_card.html" %}
+    {% include "subassembly_request/planning_board/planning_view_table.html" %}
+{% endblock %}

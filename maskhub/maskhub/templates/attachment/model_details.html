@@ -1,0 +1,12 @@
+{% extends "card.html" %}
+
+{% block title %}
+    {{ target_object.model_name | desql }}
+{% endblock %}
+
+
+{% block body %}
+    {% with obj=target_object %}
+        {% include preview_template %}
+    {% endwith %}
+{% endblock %}

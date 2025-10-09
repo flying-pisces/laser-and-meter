@@ -1,0 +1,22 @@
+{% extends 'card.html' %}
+
+{% block body %}
+<div class="row d-flex align-items-middle">
+    <div class="col">
+        <div class="row">
+            {{ macros.autocolobj(obj.wafer.lot) }}
+            {{ macros.autocolobj(obj.wafer) }}
+            {% if masks %}
+                {% for mask in masks %}
+                    {{ macros.autocolobj(mask) }}
+                {% endfor %}
+            {% endif %}
+        </div>
+        <hr/>
+        Location: <tt>{{ obj.x }}, {{ obj.y }}</tt>
+    </div>
+    <div class="col-auto align-self-center">
+        <img src="{{ url_for('frontend.die_minimap', die_id=obj.id, width=100) }}">
+    </div>
+</div>
+{% endblock %}

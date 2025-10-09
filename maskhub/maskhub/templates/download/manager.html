@@ -1,0 +1,40 @@
+{% extends 'maskhub.html' %}
+
+{% block title %}
+    Download {{ model.model_name }} #{{ obj_id }}
+{% endblock %}
+
+{% block body %}
+
+<script>
+    window.onload=function(){
+        setTimeout(function(){
+            window.location.href = "{{ download_url | safe }}";
+        }, 500);
+    }
+</script>
+
+
+<div class="alert alert-secondary mt-4">
+    <div class="row d-flex align-items-center">
+        <div class="col">
+            <h5>Downloading {{ model.model_name }} #{{ obj_id }}</h5>
+            Your download should start automatically. If it doesn't, <a href="{{ download_url }}">click here</a>. 
+            <br/>
+            <div class="small mt-1">
+                It is currently possible to attempt absolutely heroic downloads with tens of thousands of measurements.
+                Once we get a feeling for performance in production we will set a download cap or timeout, but for now, please go gentle!
+            </div>
+        </div>
+        <div class="col-auto">
+            <img src="{{ get_static_file('img/rila_thumbs.png') }}" height=80px>
+        </div>
+    </div>
+</div>
+
+<pre class="download-status mt-2" 
+    hx-get="{{ url_for('frontend.download_status', uid=uid) }}" 
+    hx-trigger="every 500ms" 
+    hx-swap=afterbegin>Preparing download...</pre>
+
+{% endblock %}

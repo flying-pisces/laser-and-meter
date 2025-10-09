@@ -1,0 +1,101 @@
+{% extends 'maskhub.html' %}
+{% block title %}Carrier Details{% endblock %}
+{% block body %}
+    <div class = "mt-4">
+        <form method="POST"
+              action="{{ url_for("frontend.mes_post_carrier_details_form") }}">
+            <div>
+                <h5 class="mt-5">{{ wtf.form_field(form.carrier_names, placeholder ="") }}</h5>
+                <div class="text-muted small">
+                    Can provide a single value or a comma-separated list (e.g. Carrier-00004, Carrier-00250)
+                </div>
+            </div>
+            <div class="mt-2">
+                {{ wtf.form_field(form.find, button_map={"find": "primary"}) }}
+                {{ wtf.form_field(form.back, button_map={"back": "outline-secondary"}) }}
+            </div>
+        </form>
+    </div>
+    {% if message %}
+        <div class="alert alert-warning mt-4 text-center align-middle"
+             role="alert">
+            <span>{{ message }}</span>
+        </div>
+    {% endif %}
+    {% if carrier_details_data and carrier_details_data is not string %}
+        {% if location_form %}
+            <div class="card mt-5">
+                <div class="card-header bg-light text-black">
+                    <h7 class="m-0">
+                    Set Carrier(s) Location
+                    </h7>
+                </div>
+                <div class = "card-body">
+                    <form method="POST"
+                          action="{{ url_for("frontend.mes_set_location_carriers") }}">
+                        <div class="row">
+                            {{ location_form.hidden_tag() }}
+                            <div class="col-auto">{{ wtf.form_field(location_form.location) }}</div>
+                            <div class="col-auto mt-4 py-3">{{ wtf.form_field(location_form.set, button_map={"set": "primary"}) }}</div>
+                            <div class="text-muted small">
+                                Click 'Find' button after setting location to see updated data. The changes take a couple of seconds before being reflected in the database.
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        {% endif %}
+        <div class="card mt-5">
+            <div class="card-header bg-light text-black">
+                <h7 class="m-0">
+                Print Labels
+                </h7>
+            </div>
+            <div class = "card-body">
+                <form method="POST" action="{{ url_for("frontend.mes_print_label") }}">
+                    <div class="row">
+                        {{ print_label_form.hidden_tag() }}
+                        <div class="col-auto">{{ wtf.form_field(print_label_form.hpa_carrier, button_map={"hpa_carrier": "primary"}) }}</div>
+                        <div class="col-auto">
+                            {{ wtf.form_field(print_label_form.hpa_carrier_detail, button_map={"hpa_carrier_detail": "primary"}) }}
+                        </div>
+                        <div class="col-auto">{{ wtf.form_field(print_label_form.hpa_library, button_map={"hpa_library": "primary"}) }}</div>
+                        <div class="col-auto">{{ wtf.form_field(print_label_form.pqf_carrier, button_map={"pqf_carrier": "primary"}) }}</div>
+                        <div class="col-auto">
+                            {{ wtf.form_field(print_label_form.pqf_carrier_detail, button_map={"pqf_carrier_detail": "primary"}) }}
+                        </div>
+                        <div class="col-auto">{{ wtf.form_field(print_label_form.pqf_library, button_map={"pqf_library": "primary"}) }}</div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div>
+            <div>
+                <table class="table mt-5"
+                       data-toggle="table"
+                       data-sort-class="table-active"
+                       data-sortable="true">
+                    <thead>
+                        <tr>
+                            <th scope="col" data-sortable="true">Carrier Name</th>
+                            <th scope="col" data-sortable="true">Container Name</th>
+                            <th scope="col" data-sortable="true">Carrier Location</th>
+                            <th scope="col" data-sortable="true">Slot</th>
+                            <th scope="col" data-sortable="true">Fab</th>
+                            <th scope="col" data-sortable="true">Product</th>
+                            <th scope="col" data-sortable="true">VendorLotID</th>
+                            <th scope="col" data-sortable="true">VendorSN</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for details in carrier_details_data %}
+                            <tr>
+                                {% for key in details.keys() %}<td>{{ details[key] }}</td>{% endfor %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

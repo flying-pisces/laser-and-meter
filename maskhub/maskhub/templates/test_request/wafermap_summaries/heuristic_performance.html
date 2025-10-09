@@ -1,0 +1,48 @@
+{% extends 'card.html' %}
+
+{% block title %}
+    Device Heuristic Success Count (Pre-Engineering Check)
+{% endblock %}
+
+{% block body %}
+    {% if message %}
+        There was an error displaying the plots: {{ message }}
+    {% elif plot_data %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th colspan="4"><strong>Total Wafers Tested: {{ wafer_aggregated_summary | length }}</strong></th>
+                </tr>
+                <tr>
+                    <th>Wafer</th>
+                    <th>Percent Succeeded</th>
+                    <th>Succeeded Device Count</th>
+                    <th>Total Device Count</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for wafer in wafer_aggregated_summary %}
+                <tr>
+                    <td>{{ wafer.wafer }}</td>
+                    <td>{{ wafer.percent_succeeded }}%</td>
+                    <td>{{ wafer.succeded_device_count }}</td>
+                    <td>{{ wafer.total_device_count }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    <hr>
+        <div id="plots-heuristic-container" style="font-size: 15pt;">
+            {% for plot in plot_data %}
+                <div class="plot-heuristic-wrapper" style="margin-bottom: 20px;">
+                    <div id="plot-heuristic-{{ loop.index }}" class="d-flex align-items-center justify-content-center text-muted"></div>
+                    <script>
+                        var plotDataJSON{{ loop.index }} = {{ plot | safe }};
+                        var plot{{ loop.index }} = document.getElementById('plot-heuristic-{{ loop.index }}');
+                        Plotly.newPlot(plot{{ loop.index }}, plotDataJSON{{ loop.index }}.data, plotDataJSON{{ loop.index }}.layout);
+                    </script>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endblock %}

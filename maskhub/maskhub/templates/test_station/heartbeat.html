@@ -1,0 +1,18 @@
+<div class="col d-flex align-items-middle">
+    {% with obj=object %}
+        {% include "heartbeat/badge.html" %}
+    {% endwith %}
+</div>
+{% if object.code|abs != object.code %}
+<div class="col-4 small">
+    <tt>{{ object.exception }}</tt>
+</div>
+{% endif %}
+<div class="col">
+    {% if object.current_iteration %}
+      {{ object.current_iteration | dash }} / {{ object.total_iterations | dash }} 
+      {% if object.failed_iterations %}
+        ({{object.failed_iterations | dash }} failed) 
+      {% endif %}
+    {% endif %}
+</div>

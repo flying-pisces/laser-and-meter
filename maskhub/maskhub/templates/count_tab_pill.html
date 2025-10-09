@@ -1,0 +1,10 @@
+<span class="text-muted ms-1 px-1 {{ css_class }}" style="display: inline-block; opacity: .8;">
+{% if not ready %}
+    <span hx-get="{{ htmx_url }}" hx-trigger="load" hx-replace="outerHTML" class="count">
+    {% set count = "?" %}
+{% endif -%}
+{{ count | commas }}
+{%- if not ready %}
+    </span>
+{% endif %}
+</span>

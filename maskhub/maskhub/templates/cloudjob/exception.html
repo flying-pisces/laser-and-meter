@@ -1,0 +1,15 @@
+{% extends "card.html" %}
+
+{% block classes %}
+    {% if not obj.exception %}
+        alert-success
+    {% endif %}
+{% endblock %}
+
+{% block body %}
+    {% if obj.exception %}
+        <pre>{{ obj.exception.strip() }}</pre>
+    {% else %}
+        <i class="fas fa-check lead me-2"></i>  No exception was found for this job.
+    {% endif %}
+{% endblock %}

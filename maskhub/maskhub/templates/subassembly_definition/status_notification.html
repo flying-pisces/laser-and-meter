@@ -1,0 +1,41 @@
+{% if obj.approval_status is not none %}
+{% extends "card.html" %}
+
+{% block classes %}
+    {% if obj.approval_status == False %}
+        alert-danger
+    {% elif obj.approval_status == True and (obj.bom_name is none or obj.workflow_name is none) %}
+        alert-secondary
+    {% elif obj.approval_status == True and obj.bom_name and obj.workflow_name %}
+        alert-success
+    {% endif %}
+{% endblock %}
+
+{% block body %}
+    <div class="row d-flex align-items-center">
+        {% if obj.approval_status == False %}
+            <div class="col-auto lead">
+                <i class="fas fa-exclamation ms-2"></i>
+            </div>
+            <div class="col">
+                The subassembly definition was rejected by <b>{{ obj.reviewer.name }}</b> on {{ obj.review_timestamp | local_time }}.
+            </div>
+        {% elif obj.approval_status == True and (obj.bom_name is none or obj.workflow_name is none) %}
+            <div class="col-auto lead">
+               <i class="fas fa-cog ms-2"></i> 
+            </div>
+            <div class="col">
+                The subassembly definition was approved by {{ obj.reviewer.name }} on {{ obj.review_timestamp | local_time }}. It is in-design.
+            </div>
+        {% elif obj.approval_status == True and obj.bom_name and obj.workflow_name %}
+            <div class="col-auto lead">
+               <i class="fas fa-check ms-2"></i> 
+            </div>
+            <div class="col">
+                The subassembly definition was approved by {{ obj.reviewer.name }} on {{ obj.review_timestamp | local_time }}. It is complete. It was assigned BOM {{obj.bom_name}} and workflow {{obj.workflow_name}}.
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}
+{% else %}
+{% endif %}

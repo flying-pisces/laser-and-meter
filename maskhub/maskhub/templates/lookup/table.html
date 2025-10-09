@@ -1,0 +1,26 @@
+{% if items %}
+    {% for obj in items %}
+        <div>
+            {% include "lookup/preview.html" %}
+        </div>
+        <hr/>
+    {% endfor %}
+
+    <!-- loader for infinite scroll -->
+    <div hx-get="{{ url_for('frontend.lookup_scroll', model_name=model_name, page=page+1, target_field=target_field, base_filter=base_filter) }}"
+        hx-trigger="revealed, click"
+        hx-swap="outerHTML"
+        hx-include="#{{ target_field }}_search"
+        hx-indicator="#{{ target_field }}-infinite-scroll-loading-indicator">
+        <div class="text-center btn btn-outline-primary btn-block">
+            Load more
+        </div>
+    </div>
+
+{% else %}
+    {% if page>1 %}
+        <div class="text-muted text-center">
+            &bull;
+        </div>
+    {% endif %}
+{% endif %}

@@ -1,0 +1,42 @@
+{% extends "crud/form.html" %}
+
+{% block title %}
+Add measurements
+{% endblock %}
+
+{% block body %}
+<div>
+    <p>
+        Enter a <a href="/docs/searching.html" target="_blank">Maskhub search string</a> to add matching measurements to the dataset.
+    </p>
+    <form autocomplete=off class="mt-2 form form-horizontal" role="form" enctype="multipart/form-data" action="{{ active_card.get_url(obj.id) }}">
+      {% set button_map = {"submit": "primary btn-block"} %}
+      <div class="row">
+          <div class="col">
+              <input 
+                  class="form-control" 
+                  id="{{ form.search.id }}"
+                  name="{{form.search.name}}"
+                  placeholder="e.g. wafer:7B200355SOE6 cell:ring type:spectrum run:1234"
+                  style="font-family: monospace">
+              </input>
+          </div>
+          <div class="col-auto ms-0 ps-0">
+              <button class="btn btn-outline-primary" 
+                  hx-post="{{ url_for('frontend.dataset_search_preview', dataset_id=obj.id) }}"
+                  hx-swap="innerHTML"
+                  hx-indicator="#indicator"
+                  hx-target="#searchpreview">
+                  Preview
+              </button>
+          </div>
+      </div>
+    </form>
+    <div id="indicator" class="htmx-indicator mt-4 small">
+          Loading preview...
+    </div>
+    <div id="searchpreview" class="mt-4">
+    </div>
+</div>
+
+{% endblock %}

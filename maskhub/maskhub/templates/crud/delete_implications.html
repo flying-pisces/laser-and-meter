@@ -1,0 +1,23 @@
+{% extends 'card.html' %}
+
+{% block classes %}
+{% if not plan %}bg-light{% endif %}
+{% endblock %}
+
+{% block body %}
+{% if plan %}
+    Deleting this {{ obj.model_name|desql|lower }} will have the following knock-on consequences:
+    <p>
+        <ul>
+            {% for model in plan %}
+                <li>
+                    {{ counting.link(obj, model.model_name, icon=False, text=True) }}
+                    <span class="text-muted">will also be permanently deleted</span>
+                </li>
+            {% endfor %}
+        </ul>
+    </p>
+{% else %}
+    Deleting this object will not delete any other objects.
+{% endif %}
+{% endblock %}

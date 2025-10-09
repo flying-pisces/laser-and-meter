@@ -1,0 +1,28 @@
+{% import 'macros.html' as macros with context %}
+<div id="search_results" class="htmx-query">
+    <div id="search_string" class="my-2" hidden>{{ search_string }}</div>
+
+    {% if error %}
+        {% include "search/error.html" %}
+    {% else %}
+        {% if not inline %}
+            {% include "search/hint/hint.html" %}
+        {% endif %}
+        {% if search_context.table_template %}
+            {% include search_context.table_template %}
+        {% else %}
+            {% if results.items %}
+                {{ macros.card_list(results.items, search_context.preview_template) }}
+            {% else %}
+                <div class="alert mt-4 alert-light lead text-center my-3" role="alert">
+                    <h5>No results</h5>
+                </div>
+            {% endif %}
+        {% endif %}
+
+        {% if results.pages > 1 and not inline %}
+            {% do kwargs.update({"search": search_string}) %}
+            {{ macros.render_pagination(results, "frontend." + search_context.endpoint, kwargs=kwargs) }}
+        {% endif %}
+    {% endif %}
+</div>

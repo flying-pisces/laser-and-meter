@@ -1,0 +1,24 @@
+<div class="row">
+    <div class="col">
+        <div class="mt-1">
+            {% if value %}
+                <div class="mkdown">
+                    {{ value | mkdown }}
+                </div>
+            {% else %}
+                <div class="text-muted mb-1">&mdash;</div>
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-auto">
+        <button 
+            class="btn btn-sm btn-outline-secondary"
+            hx-get="{{ active_card.get_url(obj_id=obj.id, edit=1) }}"
+            hx-trigger="click"
+            hx-target="#mkdown-{{ active_card.name }}"
+            hx-swap="outerHTML swap:200ms">
+            <i class="fas fa-edit me-1 text-muted"></i>
+            Edit
+        </button>
+    </div>
+</div>

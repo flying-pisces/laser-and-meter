@@ -1,0 +1,22 @@
+<script src="{{get_static_file('js/upload.js')}}"></script>
+{{ macros.upload_modal(url_for("frontend.upload_wafer_map", testsite_id=obj.id), "wafermap", "Upload wafer map", ".png") }}
+
+{% if obj.has_wafer_map %}
+    <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#wafermapUploadModal">
+        <i class="fa fa-redo-alt me-1"></i>
+        Update Wafer and Chip Map Image
+    </button>
+    <a class="btn btn-sm btn-success" href="{{ url_for('frontend.download_wafer_map', testsite_id=obj.id) }}">
+        <i class="fas fa-download me-1"></i>
+        Download Wafer and Chip Map Image
+    </a>
+{% else %}
+    <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#wafermapUploadModal">
+        <i class="fa fa-upload me-1"></i>
+        Upload Wafer and Chip Map Image
+    </button>
+{% endif %}
+<a class="btn btn-sm btn-secondary me-1" href="{{ url_for('frontend.testsite_copy', testsite_id=obj.id) }}">
+    <i class="fas fa-copy"></i>
+    Copy
+</a>

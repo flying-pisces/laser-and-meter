@@ -1,0 +1,180 @@
+.wafermap {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.wafermap-row {
+    display: flex;
+    flex-direction: row;
+    gap: 3px;
+}
+
+.wafermap-die {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    flex-basis: 0;
+    justify-content: center;
+    align-items: center;
+    background-color: white;
+    border: 1px solid #eee;
+    border-radius: 3px;
+    padding: 5px;
+    min-height: 110px;
+    cursor: pointer;
+    position: relative;
+}
+
+.wafermap-die.no-objects {
+    border: 1px dashed #eee;
+    cursor: default;
+}
+
+.wafermap-die.background {
+    background-color: rgba(0, 0, 0, 0);
+    border: none;
+    cursor: default;
+}
+
+.wafermap-die.origin {
+    box-shadow: 0px 0px 10px rgb(0, 0, 255, 0.3);
+}
+
+
+.wafermap-info {
+    display: none;
+}
+
+.wafermap-die img,
+.wafermap-die svg{
+    width: 100%;
+    max-height: 90px;
+}
+
+.wafermap-die:hover .wafermap-magnify {
+    position: absolute;
+    width: 400px;
+    pointer-events: none;
+    z-index: 1000;
+    text-align: center;
+    background-color: white;
+    padding: 1em;
+    box-shadow: 0px 0px 30px rgb(0, 0, 0, 0.8);
+    border-radius: 5px;
+    animation-duration: 200ms;
+    animation-name: wafermap-fadein;
+    animation-timing-function: ease-in-out;
+    max-height: 500px;
+    overflow-y: hidden;
+}
+
+.wafermap-die:hover .wafermap-magnify img,
+.wafermap-die:hover .wafermap-magnify svg 
+{
+    max-height: none;
+}
+
+.wafermap-die:hover .wafermap-info {
+    display: block;
+}
+
+@keyframes wafermap-fadein {
+  from {opacity: 0%; transform: scale(0.3);}
+  to {opacity: 100%; transform: scale(1);}
+}
+
+.extra-object-count {
+    display: block;
+    position: absolute;
+    bottom: -4px;
+    right: -5px;
+    color: white;
+    font-weight: bold;
+    box-shadow: 0px 0px 10px rgb(0, 0, 0, 0.3);
+}
+
+.wafermap-die:hover div.extra-object-count {
+    display: none;
+}
+
+.wafermap-heuristic-result {
+    display: block;
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    font-weight: bold;
+    z-index: 100;
+    filter: drop-shadow(0px 0px 5px rgba(0, 0, 0, 0.2));
+    font-size: 6pt;
+    color: white;
+    height: 10pt;
+    width: 10pt;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+}
+
+.wafermap-die:hover div.wafermap-heuristic-result {
+    display: none;
+}
+
+
+.wafermap-additional-image {
+    display: none;
+}
+
+.wafermap-die:hover .wafermap-additional-image {
+    display: block;
+}
+
+.wafermap-die:hover .wafermap-multiple-objects {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-evenly;
+    padding: 1em;
+}
+
+.wafermap-die:hover .wafermap-multiple-objects img,
+.wafermap-die:hover .wafermap-multiple-objects svg {
+    background-color: white;
+    width: 150px;
+    min-height: 100px;
+    transform: scale(1.1) rotate(-2deg);
+    box-shadow: 0px 0px 5px rgb(0, 0, 0, 0.2);
+    border-radius: 2px;
+    padding: 0.5em;
+}
+
+.wafermap-analysis-value {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 10pt;
+    font-weight: bold;
+    text-align: center;
+}
+
+.wafermap-analysis-value.multiple-values {
+    font-size: 8pt;
+}
+
+.wafermap-analysis-value-block {
+    display: inline-block;
+    background-color: rgba(255, 255, 255, 0.3);
+    border-radius: 3pt;
+    padding: 3px;
+    margin: 0.2em;
+}
+
+.wafermap-analysis-value-index {
+    opacity: 0.5;
+    font-size: 5pt;
+    padding: 0em 1em;
+}
+
+#colorbar {
+}
+
+#colorbar svg {
+    width: 100%;
+}

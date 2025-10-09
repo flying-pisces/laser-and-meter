@@ -1,0 +1,54 @@
+{% extends 'card.html' %}
+{% import "bootstrap/wtf.html" as wtf %}
+
+{% block body %}
+    <p>
+        Mask with {{ counting.link(obj, "subdie", icon=False) }}.
+    </p>
+    <hr>
+    {% if obj and not obj.chip_map_submitted_to_mes %}
+        {% include "mask/mes_submission_modal.html" %}
+        <a class="btn btn-sm btn-outline-primary me-2" data-bs-toggle="modal" data-bs-target="#add_subdie_modal">
+            <i class="fa fa-plus me-2"></i>New Subdie
+        </a>
+        <a class="btn btn-sm btn-outline-primary me-2" data-bs-toggle="modal" data-bs-target="#SubmitMapsToMES">
+            <i class="fa fa-paper-plane me-2"></i>Submit Chip and Die Maps to MES
+        </a>
+    {% elif obj and obj.chip_map_submitted_to_mes %}
+        This mask and its <a href={{links.link_url(obj.testsite)}}>testsite</a> have been submitted to MES. Editing its chip map is prevented. Contact the Data Ops Software team (data@psiquantum.com) if you need assistance.
+    {% endif %}
+    <hr>
+    {% for subdie in obj.subdies %}
+    {% if loop.index != 1 %}
+    {% endif %}
+    {% with mask=obj %}
+    {% with obj=subdie %}
+    {% include "subdie/overview.html" %}
+    {% endwith %}
+    {% endwith %}
+    {% endfor %}
+    <div class="modal fade" id="add_subdie_modal" tabindex="-1" role="dialog" aria-labelledby="addSubdieModal"
+        aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addSubdieModal">New Subdie</h5>
+                    <button class="btn btn-sm btn-secondary close" data-bs-dismiss="modal" aria-label="Close" form>
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <form id="add_subdie_form" name="add_subdie_form" method="post" action="/masks/{{ obj.id }}/add_subdie">
+                    <div class="modal-body">
+                        <div class="col small">                      
+                            {% for field in subdie_form() %}
+                            {% if not bootstrap_is_hidden_field(field) and field.name != "mask_id" -%}
+                                {{ wtf.form_field(field, button_map={"submit": "primary btn-block"}, parent=obj) }}
+                            {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock %}

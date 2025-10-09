@@ -1,0 +1,67 @@
+{% extends "search/preview.html" %}
+{% block name %}
+    <a href="{{ links.link_url(obj) }}">
+        {{ obj.cell.name | truncmid(100) }}
+    </a> 
+    <tt class="text-muted">
+    @ {{ obj.x | int }}, {{ obj.y | int }}
+    </tt>
+{% endblock %}
+
+{% block description %}
+    {% if obj.cell.description %}
+        {{ obj.cell.description }}
+    {% endif %}
+{% endblock %}
+
+{% block info %}
+    <div>
+        Bounding box: 
+        {% if obj.bbox %}
+            <tt>
+                [{%- for i in obj.bbox -%}
+                    {%- for j in i -%}
+                        {{- "{:g}".format(j) -}}
+                        {%- if not loop.last %}, {% endif %}
+                    {% endfor %}
+                    {%- if not loop.last %}, {% endif %}
+                {% endfor %}]
+            </tt>
+        {% else %}
+            &mdash;
+        {% endif %}
+    </div>
+    <div>
+        Device groups: 
+        {% if obj.device_groups %}
+            {% for group in obj.device_groups %}
+                <tt>{{ links.link(group) }} </tt>
+                {% if group.description %}
+                    (<span class="text-muted">{{ group.description }}</span>)
+                {% endif %}
+                {% if not loop.last %},{% endif %}
+            {% endfor %}
+        {% else %}
+            &mdash;
+        {% endif %}
+    </div>
+{% endblock %}
+
+{% block thumbnail %}
+    <div class="col text-right">
+        {#
+            {% set cell=obj.cell %}
+            <script async>
+                {% if cell.mask.layermap %}
+                    gds.load_layermap("{{ cell.mask.layermap_id }}");
+                {% endif %}
+            </script>
+
+            <a href="{{ url_for('frontend.cell', cell_id=cell.id) }}" id="cell_render_{{cell.id}}"></a>
+            <script async>
+                gds.draw_cell({{cell.id}}, cell_render_{{cell.id}}, 50);
+            </script>
+        #}
+        <img height=50px src="{{ url_for('frontend.device_minimap', device_id=obj.id) }}">
+    </div>
+{% endblock %}

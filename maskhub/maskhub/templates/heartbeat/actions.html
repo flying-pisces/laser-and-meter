@@ -1,0 +1,21 @@
+{% extends "card.html" %}
+
+{% block body %}
+<div class="row d-flex align-items-center">
+    {{ macros.autocolobj(obj.teststation) }}
+    {% if obj.run %}{{ macros.autocolobj(obj.run) }}{% endif %}
+    {% if obj.wafer %}{{ macros.autocolobj(obj.wafer) }}{% endif %}
+    {% if obj.die %}{{ macros.autocolobj(obj.die) }}{% endif %}
+    <div class="col-auto" style="margin-left:auto;">
+        {% include "heartbeat/badge.html" %}
+    </div>
+    {% if obj.exception %}
+    <hr class="mt-2 mb-2"/>
+        <div style="max-width: 50em">
+            <code>
+                {{ obj.exception | dash }}
+            </code>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% if obj.status == 'Submitted' %}
+    <span class="badge bg-secondary text-white">
+        <i class="fa fa-pause-circle me-1"></i>
+        {{obj.status}}
+    </span>
+{% elif obj.status == 'Running' %}
+    <span class="badge bg-primary text-white">
+        <i class="fa fa-clock me-1"></i>
+        {{obj.status}}
+    </span>
+{% elif obj.status == 'Completed' %}
+    <span class="badge bg-success text-white">
+        <i class="fa fa-check-circle me-1"></i>
+        {{obj.status}}
+    </span>
+{% else %}
+    <span class="badge bg-danger text-white">
+        <i class="fa fa-times-circle me-1"></i>
+        {{obj.status}}
+    </span>
+{% endif %}

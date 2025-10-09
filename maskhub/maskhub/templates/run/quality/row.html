@@ -1,0 +1,84 @@
+<div class="row d-flex align-items-center">
+    <div class="col-auto">
+        <div class="measurement-thumbnail">
+            <a href="{{ url_for('frontend.measurement', measurement_id=obj.id) }}">
+                <img src="{{ url_for('frontend.measurement_thumbnail', measurement_id=obj.id) }}"
+                     alt="Error rendering plot">
+            </a>
+        </div>
+    </div>
+    {% if obj.device %}
+        <div class="col-4">
+            <div>{{ obj.type }} on {{ links.link(obj.teststation) }}</div>
+            <div class="small text-muted">Uploaded At: {{ obj.timestamp | dual_time }}</div>
+            {% if obj.start_time %}
+                <div class="small text-muted">Probing Started At: {{ obj.start_time | dual_time }}</div>
+            {% endif %}
+            {% if obj.end_time %}<div class="small text-muted">Probing Ended At: {{ obj.end_time | dual_time }}</div>{% endif %}
+            <a href="{{ url_for('frontend.measurement', measurement_id=obj.id) }}">
+                <tt>{{ obj.device.cell.name | longname }}</tt>
+            </a>
+            <div>Mask: {{ links.link(obj.device.cell.mask) }}</div>
+            <div>Die: {{ links.link(obj.die) }}</div>
+            <div>Wafer: {{ links.link(obj.die.wafer) }}</div>
+            <div>Lot: {{ links.link(obj.die.wafer.lot) }}</div>
+            <div>
+                <a href="{{ links.link_url(obj.die.wafer) }}" class="me-2">
+                    <img class="ps-2"
+                         height="80px"
+                         src="{{ url_for('frontend.die_minimap', die_id=obj.die.id) }}" />
+                </a>
+                {% if obj.device.cell.mask.has_device_locations %}
+                    <a href="{{ links.link_url(obj.die) }}">
+                        <img class="pt-2"
+                             height="40px"
+                             src="{{ url_for('frontend.device_minimap', device_id=obj.device.id) }}" />
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    {% elif obj.subassembly %}
+        <div class="col-4">
+            <div>{{ obj.type }} on {{ links.link(obj.teststation) }}</div>
+            <div class="small text-muted">Uploaded At: {{ obj.timestamp | dual_time }}</div>
+            {% if obj.start_time %}
+                <div class="small text-muted">Probing Started At: {{ obj.start_time | dual_time }}</div>
+            {% endif %}
+            {% if obj.end_time %}<div class="small text-muted">Probing Ended At: {{ obj.end_time | dual_time }}</div>{% endif %}
+            <a href="{{ url_for('frontend.measurement', measurement_id=obj.id) }}">
+                <tt>{{ obj.subassembly.container_name | longname }}</tt>
+            </a>
+            <div>Subassembly Request: {{ links.link(obj.subassembly.subassembly_request) }}</div>
+            {% if obj.optical_path %}<div>Optical Path: {{ links.link(obj.optical_path) }}</div>{% endif %}
+        </div>
+    {% endif %}
+    <div class="col">
+        {% if obj.heuristic_results %}
+            {% for heuristic_result in obj.heuristic_results %}
+                <div class="row d-flex align-items-center ps-3">
+                    <div class="col-auto text-center">
+                        {% if heuristic_result.success %}
+                            <i class="fas fa-check-circle me-1 text-success lead"></i>
+                        {% else %}
+                            {% if heuristic_result.exception %}
+                                <i class="fas fa-question-circle me-1 text-secondary lead"></i>
+                            {% else %}
+                                <i class="fas fa-times-circle me-1 text-danger lead"></i>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                    <div class="col small">
+                        <a href="{{ links.link_url(heuristic_result) }}">{{ heuristic_result.heuristic.name }}</a>
+                        {% if heuristic_result.heuristic.description %}<div>{{ heuristic_result.heuristic.description }}</div>{% endif %}
+                        {% if not heuristic_result.success and not heuristic_result.exception %}
+                            <div class="text-danger">{{ heuristic_result.heuristic.message }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% if not loop.last %}<hr />{% endif %}
+            {% endfor %}
+        {% else %}
+            <div class="text-center text-muted small">No heuristic results found for this measurement</div>
+        {% endif %}
+    </div>
+</div>

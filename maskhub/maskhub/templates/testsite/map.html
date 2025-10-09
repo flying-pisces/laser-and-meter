@@ -1,0 +1,27 @@
+<div class="wafermap" style="overflow-x: auto;">
+    {% set xs = [] %}
+    {% set ys = [] %}
+    {% if obj.wafer_dies %}
+        {% for d in obj.wafer_dies %}
+            {% set _ = xs.append(d['x']) %}
+            {% set _ = ys.append(d['y']) %}
+        {% endfor %}
+
+        {% for y in range(ys|max, ys|min - 1, -1) %}
+            <div class="wafermap-row">
+                {% for x in range(xs|min, xs|max + 1) %}
+                    {% set die = obj.wafer_dies | selectattr("x", "equalto", x) | selectattr("y", "equalto", y) | list %}
+                    {% if die %}
+                        <div class="wafermap-die bg-light">
+                            <a href="/die/search?x={{x}}&y={{y}}&project.id={{obj.project.id}}">
+                                {{ x }},{{ y }}
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="wafermap-die background"></div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        {% endfor %}
+    {% endif %}
+</div>

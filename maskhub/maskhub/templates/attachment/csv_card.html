@@ -1,0 +1,12 @@
+{% extends "card.html" %}
+{% block body %}
+    {% if csv_data is not none %}
+        <div class="col" style="max-width: 100%; overflow-x: auto;">
+            <div class="m-2" style="overflow: auto; max-height: 60vh;">
+                <div class="table-responsive small">{{ csv_data | to_dataframe_html | safe }}</div>
+            </div>
+        </div>
+    {% else %}
+        File extension was .csv, but could not parse data. Are you sure it is in a dataframe format?
+    {% endif %}
+{% endblock %}

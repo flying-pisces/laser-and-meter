@@ -1,0 +1,26 @@
+from enum import Enum
+
+
+class CircuitTypes(str, Enum):
+    mzi = "mzi"
+    bto_switch = "bto_switch"
+    hadamard_in = "hadamard_in"
+    mux = "mux"
+    hadamard_out = "hadamard_out"
+    polarization_control = "polarization_control"
+    tunable_delay = "tunable_delay"
+    hsps = "hsps"
+    ghz_in = "ghz_in"
+    ghz_out = "ghz_out"
+    ghz = "ghz"
+    fmc_in = "fmc_in"
+    fmc_out = "fmc_out"
+    fmc = "fmc"
+    stc_switch = "stc_switch"
+    stc_qe_fusion = "stc_qe_fusion"
+    stc_qe_sqm = "stc_qe_sqm"
+    bsg_in = "bsg_in"
+    bsg_out = "bsg_out"
+    bsg = "bsg"
+    waveguide = "waveguide"
+    det = "det"

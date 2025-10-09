@@ -1,0 +1,9 @@
+<div class="mt-5">
+{% if teststations %}
+    {% include "test_station/dashboard_body.html" %}
+{% else %}
+    <div class="alert alert-warning" role="alert">
+        <b>There are no test stations in the system.</b> We probably re-initialized the database.
+    </div>
+{% endif %}
+</div>

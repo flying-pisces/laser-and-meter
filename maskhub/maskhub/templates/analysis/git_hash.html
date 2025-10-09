@@ -1,0 +1,13 @@
+{% extends "card.html"%}
+
+{% block title %}
+    Git Hash
+{% endblock %}
+
+{% block body %}
+    {% if env %}
+        Code for which the function was run can be found at commit <a href="{{gitlab_url}}{{git_hash}}" target="_blank">{{git_hash}}</a>.
+    {% else %}
+        Could not load the git hash from file storage.
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,5 @@
+{% include "analysis/version.html" %}
+{% if obj.version == "maskhub" %}
+    {% include "analysis/git_hash.html" %}
+    {% include "analysis/env.html" %}
+{% endif %}

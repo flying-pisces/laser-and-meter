@@ -1,0 +1,43 @@
+{% if obj.is_bad %}
+    <span class="badge bg-danger text-white">
+        <i class="fas fa-exclamation-triangle text-white me-1"></i>
+        BAD
+    </span>
+{% endif %}
+{% if obj.is_por %}
+    <span class="badge bg-warning">
+        <i class="fas fa-star me-1"></i>
+        POR
+    </span>
+{% endif %}
+{% if obj.is_latest %}
+    <span class="badge bg-secondary">
+        <i class="fas fa-calendar me-1"></i>
+        LATEST
+    </span>
+{% endif %}
+{% if obj.is_flagged %}
+    <span class="badge bg-warning text-dark"
+          data-bs-toggle="tooltip"
+          data-bs-placement="top"
+          data-bs-html="true"
+          title="{{ obj.meta.get("execution_flags") | join('<br>') }}">
+        <i class="fas fa-flag me-2"></i>FLAGGED
+    </span>
+{% endif %}
+{% if obj.has_report %}
+    <span class="me-1">
+        <a href="{{ url_for('frontend.analysis_report', analysis_id=obj.id) }}">
+            <span class="badge bg-success text-white">
+                <i class="fas fa-check text-white me-1"></i>
+                REPORT
+            </span>
+        </a>
+    </span>
+{% endif %}
+{% if obj.is_api_submission %}
+    <span class="badge bg-primary">
+        <i class="fas fa-project-diagram me-1"></i>
+        API
+    </span>
+{% endif %}

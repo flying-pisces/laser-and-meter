@@ -1,0 +1,9 @@
+{% extends "search/preview.html" %}
+
+{% block info %}
+    {% for sa in obj.subassembly_definitions %}
+        Subassembly Definition: {{links.link(sa)}}
+        <br>
+    {% endfor %}
+    {% include 'crud/metadata_table_view.html' %}
+{% endblock %}

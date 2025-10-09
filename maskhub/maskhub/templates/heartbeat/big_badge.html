@@ -1,0 +1,20 @@
+{% if obj and obj.status != 'No status set' %}
+    {% set color = "secondary" if obj.code|abs == obj.code else "danger" %}
+    {% if obj.code|abs == obj.code and obj.status in ["RUNNING", "STARTED"] %}
+        {% set color = "success" %}
+    {% endif %}
+    <div class="btn btn-sm small btn-{{ color }} text-center my-2" style="width:8em">
+        {% if obj.status.strip() == "RUNNING" %}
+            <i class="fas fa-play me-1"></i>
+        {% elif obj.status == "FINISHED" %}
+            <i class="fas fa-stop me-1"></i>
+        {% elif obj.status == "STARTED" %}
+            <i class="fas fa-plane-departure me-1"></i>
+        {% else %}
+            <i class="fas fa-exclamation-triangle me-1"></i>
+        {% endif %}
+        <b>
+        {{obj.status}}
+        </b>
+    </div>
+{% endif %}

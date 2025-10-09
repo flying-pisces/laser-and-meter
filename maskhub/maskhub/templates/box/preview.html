@@ -1,0 +1,28 @@
+{% extends 'search/preview.html' %}
+
+{% block info %}
+<div class="row mt-2">
+    <div class="small">Arena Part Number: {{ obj.arena_part_number }}</div>
+</div>
+{% endblock %}
+
+{% block buttons %}
+{% if obj.assembled %}
+<div>
+    <span class="badge bg-success"><i class="fas fa-handshake me-1"></i>Assembled</span>
+</div>
+{% else %}
+<div>
+    <span class="badge bg-danger"><i class="fas fa-handshake-slash me-1"></i>Disassembled</span>
+</div>
+{% endif %}
+{% if obj.experimental %}
+<div>
+    <span class="badge bg-info"><i class="fas fa-vial me-1"></i>Experimental</span>
+</div>
+{% else %}
+<div>
+    <span class="badge bg-success"><i class="fas fa-hard-hat me-1"></i>Production</span>
+</div>
+{% endif %}
+{% endblock %}

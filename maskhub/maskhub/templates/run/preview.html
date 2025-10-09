@@ -1,0 +1,116 @@
+{% extends "search/preview.html" %}
+{% block description %}
+    <span class="text-muted mkdown-inline">
+        {% if obj.description %}{{ obj.description }}{% endif %}
+        {% if obj.test_request and obj.test_request.description %}
+            {% if obj.description %}/{% endif %}
+            {{ obj.test_request.description | mkdown }}
+        {% endif %}
+    </span>
+{% endblock %}
+{% block children %}
+    {% if obj.has_runfile %}
+        <span class="me-2"
+              hx-get="{{ url_for('frontend.run_runfile_hash', run_id=obj.id) }}"
+              hx-trigger="load"></span>
+    {% endif %}
+{% endblock %}
+{% block thumbnail %}
+    <div class="d-flex align-items-center">
+        <div class="text-right">
+            {% if obj.id in runs_with_measurements %}
+                <span class="lead">
+                    {{ links.icon("measurement") }}
+                    {{ counting.link(obj, "measurement", icon=False, text=False, css_class="run-measurement-count") }}
+                </span>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}
+{% block badges %}
+    {% if obj.id not in runs_with_measurements %}
+        <span class="badge bg-warning">
+            <i class="fas fa-exclamation-triangle me-1"></i>
+            EMPTY RUN
+        </span>
+    {% endif %}
+    {% if obj.is_spc %}
+        <span class="badge bg-primary text-white">
+            <i class="fas fa-align-left text-white me-1"></i>
+            SPC RUN
+        </span>
+    {% endif %}
+    {% if obj.is_bad %}
+        <span class="badge bg-danger text-white">
+            <i class="fas fa-exclamation-triangle text-white me-1"></i>
+            BAD
+        </span>
+    {% endif %}
+    {% if obj.is_por %}
+        <span class="badge bg-warning">
+            <i class="fas fa-star me-1"></i>
+            POR
+        </span>
+    {% endif %}
+{% endblock %}
+{% block info %}
+    {% if obj.id in run_measurement_info %}
+        <div class="row pt-2 d-flex align-items-center">
+            <div class="col-2 text-center" style="border-right: 1px solid lightgray">
+                <img height="80px"
+                     src="{{ url_for('frontend.run_minimap', run_id=obj.id) }}">
+            </div>
+            <div class="col">
+                <div class="mt-2"
+                     hx-get="{{ url_for('frontend.run_maps', run_id=obj.id) }}"
+                     hx-trigger="load">Loading...</div>
+            </div>
+        </div>
+    {% endif %}
+    {% if flag and "is_por_true_count" in flag and "is_bad_true_count" in flag %}
+        <div class="mt-1 text-muted">
+            <a href="{{ url_for('frontend.measurement_search', search="run.id="~obj.id ~" measurement.is_por=true") }}"
+               target="_blank">{{ flag["is_por_true_count"] }}</a> measurements are marked as POR.
+            <a href="{{ url_for('frontend.measurement_search', search="run.id="~obj.id ~" measurement.is_bad=true") }}"
+               target="_blank">{{ flag["is_bad_true_count"] }}</a> measurements are marked as Bad.
+        </div>
+    {% endif %}
+    {% if obj.test_software_name and obj.test_software_version %}
+        <div class="mt-1 text-muted">{{ obj.test_software_name }} version: {{ obj.test_software_version }}</div>
+    {% endif %}
+    {% if obj.expected_measurement_count %}
+        {% set measurement_count = run_measurement_counts.get(obj.id, 0) %}
+        <div class="mt-3 text-muted">
+            <span class="fs-6">{{ measurement_count }} out of {{ obj.expected_measurement_count }} measurements completed</span>
+            <br>
+            {% if obj.total_active_run_time %}
+                <span class="fs-6">Total Run Hrs: {{ (obj.total_active_run_time) | duration }}</span>
+                <br>
+            {% endif %}
+            {% if measurement_count %}
+                {% if obj.id in run_measurement_info and run_measurement_info[obj.id] is not none %}
+                    {% set average_measurement_time = run_measurement_info[obj.id] or 1 %}
+                    <span class="fs-6">Avg: {{ average_measurement_time | duration }} per measure</span>
+                {% endif %}
+                {% set run_percent_completed = (100 * (measurement_count) / obj.expected_measurement_count) %}
+                <div class="mt-1">
+                    <div class="progress mt-2" style="height: 8px;">
+                        {% if run_percent_completed >= 100 %}
+                            <div class="progress-bar bg-success"
+                                 style="width: {{ run_percent_completed }}%"
+                                 data-toggle="tooltip"
+                                 data-placement="top"
+                                 title="Expected Measurement Count"></div>
+                        {% else %}
+                            <div class="progress-bar bg-primary"
+                                 style="width:  {{ run_percent_completed }}%"
+                                 data-toggle="tooltip"
+                                 data-placement="top"
+                                 title="Expected Measurement Count"></div>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+{% endblock %}

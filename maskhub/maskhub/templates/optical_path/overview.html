@@ -1,0 +1,43 @@
+{% extends "card.html" %}
+{% import "bootstrap/wtf.html" as wtf %}
+
+{% block body %}
+<div class="row d-flex align-items-center">
+    <div class="col">
+        Optical Path with {{ counting.link(obj, "Port", icon=False) }} and {{ counting.link(obj, "Fiber", icon=False)}}.
+        <hr />
+        <a data-bs-toggle="modal" data-bs-target="#add_segment_modal" class="btn btn-sm btn-outline-secondary">
+            <i class="fa fa-plus me-1"></i>
+            Add path segment
+        </a>
+        {% if roles.ADMIN in current_user_roles() %}
+            {{ macros.one_button_form("Remove all path segments", "fas fa-broom",
+            action=url_for("frontend.optical_path_clear_segments", optical_path_id=obj.id), class="btn-outline-secondary") }}
+        {% endif %}
+    </div>
+</div>
+<div class="modal fade" id="add_segment_modal" tabindex="-1" role="dialog" aria-labelledby="addSegmentModalLabel"
+    aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addSegmentModalLabel">Select Segment</h5>
+                <button type="button" class="btn btn-sm btn-outline-secondary close" data-bs-dismiss="modal"
+                    aria-label="Close" form>
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form method="post" action="{{url_for('frontend.optical_path_add_segment', optical_path_id=obj.id)}}">
+                <div class="modal-body">
+                    <div class="col">
+                        <p>Please select the segment for this optical path</p>
+                    </div>
+                    <div class="col small">
+                        {{ wtf.quick_form(add_form()) }}
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

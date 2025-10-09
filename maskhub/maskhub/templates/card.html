@@ -1,0 +1,41 @@
+{% import 'macros.html' as macros %}
+{% import 'crud/macros.html' as crud_macros %}
+{% import 'form_macros.html' as form_macros %}
+
+{% set has_title = True if self.title() else False %}
+{% set has_footer = True if self.footer() else False %}
+
+<div id="{%- block div_id -%} {{uuid()}} {%- endblock -%}"
+    class="card mt-3 {% block classes %}{% endblock %}">
+    {% if has_title %}
+        <span class="card-header">
+            <div class="row d-flex align-items-center">
+                <div class="col">
+                    <span>
+                        {% block title %}{% endblock %}
+                    </span>
+                </div>
+
+                <div class="col-auto">
+                    {% block buttons %}{% endblock %}
+                </div>
+
+                {% if config.DEBUG and active_card %}
+                    {% include "card_debug.html" %}
+                {% endif %}
+
+            </div>
+        </span>
+    {% endif %}
+
+    <div class="card-body">
+      {% block body %}
+      {% endblock %}
+    </div>
+
+    {% if has_footer %}
+        <div class="card-footer bg-light small">
+            {% block footer %}{% endblock %}
+        </div>
+    {% endif %}
+</div>

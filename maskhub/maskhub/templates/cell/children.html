@@ -1,0 +1,20 @@
+{% extends 'card.html' %}
+
+{% block classes %}
+{% endblock %}
+
+{% block body %}
+<h5>Children</h5>
+<ul>
+{% for child in obj.children %}
+<li><tt>{{ links.link(child.cell) }}</tt></li>
+{% endfor %}
+</ul>
+
+<h5>Parents</h5>
+<ul>
+{% for child in obj.references %}
+<li><tt>{{ links.link(child.cell) }}</tt></li>
+{% endfor %}
+</ul>
+{% endblock %}

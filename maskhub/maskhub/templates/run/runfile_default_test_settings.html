@@ -1,0 +1,41 @@
+{% extends "card_collapse.html" %}
+
+{% block icon %}
+<i class="text-muted fas fa-microscope me-1"></i>
+{% endblock %}
+
+{% block title %}
+Default test settings
+{% endblock %}
+
+{% block body %}
+
+<div style="display: flex; flex-wrap: wrap;">
+{% for test_name, settings in default_test_settings.items() %}
+        <div class="runfile-default-test-settings-block">
+            <div>
+                <div>
+                    <tt>{{ test_name }}</tt>
+                </div>
+                <div>
+                {{ macros.inline_json(settings) }}
+                </div>
+            </div>
+            {#
+            <table class="table table-sm small">
+                {% for key, value in settings.items() %}
+                <tr>
+                    <td width=30%><tt>{{ key }}</tt></td>
+                    <td>{{ value }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+            #}
+        </div>
+    {% if not loop.last %}
+        <hr/>
+    {% endif %}
+{% endfor %}
+</div>
+
+{% endblock %}

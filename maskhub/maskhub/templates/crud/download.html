@@ -1,0 +1,25 @@
+<div class="btn-group">
+    <button type="button" class="btn btn-sm btn-success dropdown-toggle" data-bs-toggle="dropdown">
+        <i class="fa fa-download me-2"></i> 
+        Download
+    </button>
+    <div class="dropdown-menu dropdown-menu-right">
+        <div class="mx-3" style="max-width: 20em">
+            <div class="my-2">
+                <b>Use the <a href="#">MaskHub CLI</a> to download all files from this {{klass}}.</b>
+                Run this command in a terminal to grab the data:
+            </div>
+            <input class="form-control command" value="maskhub {{klass}} {{id}} download" style="width: 20em"></input>
+
+            <div class="my-2">
+                <b>Or use the <a href="#">REST API</a>:</b>
+            </div>
+            <input class="form-control command mb-2" value="http://maskhub.psiquantum.com/api/v2/{{klass}}s/{{id}}" style="width: 20em"></input>
+
+            <div class="my-2">
+                <b>Or via <a href="#">SQL</a>:</b>
+            </div>
+            <input class="form-control command mb-2" value="SELECT * FROM {{klass}} WHERE id = {{id}};" style="width: 20em"></input>
+        </div>
+    </div>
+</div>

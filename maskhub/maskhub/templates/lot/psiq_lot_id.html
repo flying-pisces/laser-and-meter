@@ -1,0 +1,12 @@
+<span class="lot_id">
+    <div data-toggle="tooltip" data-placement="top" title="Year">{{- year -}}</div>
+    <div data-toggle="tooltip" data-placement="top" title="Week">{{- week -}}</div>
+    <div data-toggle="tooltip" data-placement="top" title="Department">{{- department -}}</div>
+    <div data-toggle="tooltip" data-placement="top" title="Fab">{{- fab -}}</div>
+    <div data-toggle="tooltip" data-placement="top" title="Tech">{{- tech -}}</div>
+    <div data-toggle="tooltip" data-placement="top" title="Lot number">{{- lot_number -}}</div>
+    {%- if child_number -%}
+        <div>.</div>
+        <div data-toggle="tooltip" data-placement="top" title="Child lot number">{{- child_number -}}</div>
+    {%- endif -%}
+</span>

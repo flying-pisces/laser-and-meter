@@ -1,0 +1,28 @@
+{% extends 'card.html' %}
+{% block body %}
+    <form method="GET"
+          action="{{ url_for("frontend.subassembly_request_get_planning_view") }}">
+        <div class="row">
+            <div class="col">{{ wtf.form_field(form.subassembly_definition_name, class="w-18") }}</div>
+            <div class="col">{{ wtf.form_field(form.validation_lot_name, class="w-18") }}</div>
+            <div class="col">{{ wtf.form_field(form.subassembly_process, class="w-18") }}</div>
+            <div class="col">{{ wtf.form_field(form.is_approved, class="w-18") }}</div>
+        </div>
+        <div class="row">
+            <div class="col">{{ wtf.form_field(form.system, class="w-18") }}</div>
+            <div class="col">{{ wtf.form_field(form.status, class="w-18") }}</div>
+            <div class="col">{{ wtf.form_field(form.is_archived, class="w-18") }}</div>
+            <div class="col">{{ wtf.form_field(form.on_hold, class="w-18") }}</div>
+        </div>
+        <hr>
+        <div class="row">
+            <div class="col">{{ wtf.form_field(form.completed_on_or_after_date) }}</div>
+            <div class="col">{{ wtf.form_field(form.completed_on_or_before_date) }}</div>
+        </div>
+        <div class="row">
+            <div class="col-14 mt-4">
+                {{ wtf.form_field(form.update, button_map={"update": "primary"}, class="w-100 btn btn-sm btn-primary") }}
+            </div>
+        </div>
+    </form>
+{% endblock %}

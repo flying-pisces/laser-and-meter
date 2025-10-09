@@ -1,0 +1,9 @@
+{% extends "card.html" %}
+
+{% block title %}
+Setting Type - <strong>{{ links.link(obj.test_method) }}</strong>
+{% endblock %}
+
+{% block body %}
+    {{ macros.inline_json(obj.test_setting) }}
+{% endblock %}

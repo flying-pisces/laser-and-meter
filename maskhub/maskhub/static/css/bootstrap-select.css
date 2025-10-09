@@ -1,0 +1,32 @@
+div.dropdown.bootstrap-select.show-tick.form-control{
+    white-space:nowrap;
+}
+
+.form-control>.selectpicker{
+    width:80%;
+    max-width:500px;
+}
+
+.bootstrap-select>.btn>.filter-option{
+    width:90%;
+}
+
+.dropdown.bootstrap-select{
+    width:100%!important;
+    background-color:#fff!important;
+}
+
+.bootstrap-select>.dropdown-toggle{
+    background-color:#fff!important;
+    color:#000;
+    border:1px solid #ced4da;
+}
+
+.card-body .dropdown-toggle::after,.card-body .dropup .dropdown-toggle::after{
+    content:none
+}
+
+.bootstrap-select>.dropdown-toggle.bs-placeholder,.bootstrap-select>.dropdown-toggle.bs-placeholder:focus{
+    color:#000
+}
+

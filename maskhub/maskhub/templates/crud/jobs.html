@@ -1,0 +1,31 @@
+{% extends 'card.html' %}
+
+{% block classes %}
+    {% if not jobs %}
+        alert-success
+    {% endif %}
+{% endblock %}
+
+{% block div_id %}job-table{% endblock %}
+
+{% block body %}
+<div id="live-table" 
+     hx-get="{{ active_card.get_url(obj.id) }}"
+     hx-trigger="every 2s, deleted from:body"
+     hx-target="#job-table"
+     hx-swap="outerHTML">
+
+    {% if jobs %}
+        {% for obj in jobs %}
+            {% include "job/preview.html" %}
+            {% if not loop.last %}
+                <hr/>
+            {% endif %}
+        {% endfor %}
+    {% else %}
+        <i class="fas fa-check-circle me-2"></i>
+        <b>Background tasks completed.</b>
+        No jobs are running or in a failed state.
+    {% endif %}
+</div>
+{% endblock %}

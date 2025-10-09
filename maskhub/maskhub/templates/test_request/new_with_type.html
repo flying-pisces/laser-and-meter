@@ -1,0 +1,26 @@
+{% extends 'maskhub.html' %}
+
+{% block title %}
+Test Request
+{% endblock %}
+
+{% block breadcrumb %}
+<div class="row mt-4">
+    <div class="col align-self-center small">
+        <a href="/testrequests/new">Test Request</a>
+        <span class="text-muted mx-1">/</span>
+        {{ form.test_type.data }} Test Request
+    </div>
+</div>
+<hr/>
+{% endblock %}
+
+{% block body %}
+<div class="row mt-3">
+    <div class="col">
+        <h5>{{ form.test_type.data }} Test Request</h5>
+    </div>
+</div>
+
+{% include "test_request/full_form.html" %}
+{% endblock %}

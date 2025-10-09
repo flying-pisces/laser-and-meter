@@ -1,0 +1,19 @@
+{% extends "card.html" %}
+
+{% block title %}
+Recent measurements
+{% endblock %}
+
+{% block buttons %}
+    <a class = "btn btn-sm btn-outline-secondary" href="{{ crud.url('measurements', obj.id) }}">See all</a>
+{% endblock %}
+
+{% block body %}
+    {% for obj in measurements %}
+        {% include "measurement/preview.html" %}
+        <hr/>
+    {% endfor %}
+    <div class="my-3 text-center">
+        <a class = "btn btn-outline-primary" href="{{ crud.url('measurements', obj.id) }}">See all measurements</a>
+    </div>
+{% endblock %}

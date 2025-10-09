@@ -1,0 +1,33 @@
+{% extends 'card.html' %}
+{% block body %}
+    <form method="GET"
+          action="{{ url_for("frontend.test_request_get_planning_view") }}">
+        <div class="row">
+            <div class="col">{{ wtf.form_field(form.test_type, class="w-18") }}</div>
+            <div class="col">{{ wtf.form_field(form.test_subtype, class="w-18") }}</div>
+            <div class="col">{{ wtf.form_field(form.test_request_type, class="w-18") }}</div>
+            <div class="col">{{ wtf.form_field(form.mask_name, class="w-18") }}</div>
+            <div class="col">{{ wtf.form_field(form.department, class="w-18") }}</div>
+            <div class="col">{{ wtf.form_field(form.maskhub_status, class="w-18") }}</div>
+            <div class="col">{{ wtf.form_field(form.mes_current_step, class="w-18") }}</div>
+        </div>
+        <div class="row">
+            <div class="col">{{ wtf.form_field(form.hours_here, class="w-18") }}</div>
+            <div class="col">{{ wtf.form_field(form.compatible_stations, class="w-18") }}</div>
+            <div class="col">{{ wtf.form_field(form.engineering_hold, class="w-18") }}</div>
+            <div class="col">{{ wtf.form_field(form.is_npi, class="w-18") }}</div>
+            <div class="col">{{ wtf.form_field(form.is_planned, class="w-18") }}</div>
+            <div class="col">{{ wtf.form_field(form.is_moved, class="w-18") }}</div>
+        </div>
+        <hr>
+        <div class="row">
+            <div class="col">{{ wtf.form_field(form.completion_start_date) }}</div>
+            <div class="col">{{ wtf.form_field(form.completion_end_date) }}</div>
+        </div>
+        <div class="row">
+            <div class="col-14 mt-4">
+                {{ wtf.form_field(form.update, button_map={"update": "primary"}, class="w-100 btn btn-sm btn-primary") }}
+            </div>
+        </div>
+    </form>
+{% endblock %}

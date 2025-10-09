@@ -1,0 +1,28 @@
+<html>
+<body>
+<p>
+    {{ test_request.requestor.name }},
+</p>
+
+<p>
+    <a href="{{ url_for('frontend.testrequest', _external=True, testrequest_id=test_request.id) }}">
+        {{ test_request.name }}
+    </a>
+    has been submitted in MaskHub.
+    You can manage the request from there.
+</p>
+<p>
+    Refer to the
+    <a href="https://maskhub.psiquantum.com/docs/user_intro.html#test-request-lifecycle">
+        Test Request Lifecycle Documentation
+    </a>
+    for help.
+</p>
+<p>
+    {{ main_mes_import_contact.display_name }} will import your request into MES.
+</p>
+<p>
+    {{ main_test_contact.display_name }} will make sure it is routed appropriately in T&M.
+</p>
+</body>
+</html>

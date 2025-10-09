@@ -1,0 +1,18 @@
+{% extends 'card.html' %}
+
+{% block body %}
+        Subassembly Definition:
+        {% for subassembly_definition in obj.subassembly_definitions %}
+            &nbsp;{{ links.link(subassembly_definition) }}
+        {% endfor %}
+        <br>
+        {% if obj.compatible_stations %}
+            Compatible Test Station:
+            {% for compatible_station in obj.compatible_stations %}
+                {{ links.link(compatible_station) }}
+                {% if loop.index != obj.compatible_stations | length %}
+                    &mdash;
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "search/preview.html" %}
+{% block info %}
+    <div class="mt-3 text-muted">
+        <div class="mt-1 text-muted">Wafer: {{ links.link(obj.die.wafer) }}</div>
+        <div class="mt-1 text-muted">Die: {{ links.link(obj.die) }}</div>
+        <div class="mt-1 text-muted">Mask: {{ links.link(obj.subdie.mask) }}</div>
+        <div class="mt-1 text-muted">Subdie: {{ links.link(obj.subdie) }}</div>
+        <div class="mt-1 text-muted">Subassembly: {{ links.link(obj.subassembly) }}</div>
+        <div class="mt-1 text-muted">Status: {{ obj.status }}</div>
+        {% if screening_analysis_mapping and screening_analysis_mapping.get(obj.id) != (None, None) %}
+            {% set bin = screening_analysis_mapping[obj.id][1] or '"-"' %}
+            <div class="mt-1 text-muted">Bin: {{ bin.replace('"', '') }}</div>
+            <div class="mt-1 text-muted">
+                Ranking Analysis: <a href="{{ url_for('frontend.analysis', analysis_id=screening_analysis_mapping[obj.id][0]) }}">{{ screening_analysis_mapping[obj.id][0] }}</a>
+            </div>
+        {% else %}
+            <div class="mt-1 text-muted">Bin: -</div>
+            <div class="mt-1 text-muted">Ranking Analysis: -</div>
+        {% endif %}
+    </div>
+    {% include 'crud/metadata_table_view.html' %}
+{% endblock %}

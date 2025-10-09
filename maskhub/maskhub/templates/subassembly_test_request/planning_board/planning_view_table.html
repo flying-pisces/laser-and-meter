@@ -1,0 +1,102 @@
+{% extends 'card.html' %}
+
+{% block title %}
+    Planning Report
+{% endblock %}
+
+{% block buttons %}
+    <a class="btn btn-sm btn-outline-success me-1"
+    href="{{ url_for('frontend.subassembly_test_request_download_aggregated_view_report' , **request.args.to_dict(flat=False)) }}">
+        <i class="fa fa-download me-2"></i>Download CSV
+    </a>
+{% endblock %}
+
+{% block body %}
+{% include "subassembly_test_request/planning_board/planning_view_legends.html" %}
+<div>
+    <div>
+        <div class="overflow-x-scroll">
+            <table class="table"
+                    data-toggle="table"
+                    data-sort-class="table-active"
+                    data-show-columns="true"
+                    data-sortable="true"
+                    data-search="true"
+                    data-show-button-text="true"
+                    data-buttons-class="sm btn-outline-dark">
+                <thead>
+                    <tr>
+                        <th scope="col" data-sortable="true">Subassembly Test Request</th>
+                        <th scope="col" data-sortable="true">Creator</th>
+                        <th scope="col" data-sortable="true">Need By Date</th>
+                        <th scope="col" data-sortable="true">Priority</th>
+                        <th scope="col" data-sortable="true">Rejected Reason</th>
+                        <th scope="col" data-sortable="true">Status</th>
+                        <th scope="col" data-sortable="true">Test Objective</th>
+                        <th scope="col" data-sortable="true">Requested Date</th>
+                        <th scope="col" data-sortable="true">Subsystem Contact</th>
+                        <th scope="col" data-sortable="true">Subassembly Num</th>
+                        <th scope="col" data-sortable="true">Subassembly Definition</th>
+                        <th scope="col" data-sortable="true" data-visible="false">Subassembly Definition ID</th>
+                        <th scope="col" data-sortable="true">Time For Review</th>
+                        <th scope="col" data-sortable="true">Time to Completion</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for info in table_data %}
+                    <tr>
+                        {% if (info['status'] == "Completed" ) %}
+                            <tr class="table-success">
+                        {% elif (info['status'] == "Rejected" ) %}
+                            <tr class="table-danger">
+                        {% elif (info['status'] == "In-Progress") %}
+                            <tr class="table-warning">
+                        {% elif (info['status'] == "To-Review" ) %}
+                            <tr>
+                        {% else %}
+                            <tr>
+                        {% endif %}
+                        {% for key in info.keys() %}
+                            {% if key == 'id' %}
+                                <td>
+                                    <a href="{{ url_for('frontend.subassemblytestrequest', subassemblytestrequest_id=info['id'])}}" target="_blank">
+                                        {{ info[key] }}
+                                    </a>
+                                </td>
+                            {% elif key == 'subassembly_definition' and info[key] %}
+                            <td>
+                                <a href="{{ url_for('frontend.subassemblydefinition', subassemblydefinition_id=info['subassembly_definition_id'])}}" target="_blank">
+                                    {{ info[key] }}
+                                </a>
+                            </td>
+                            {% elif key == 'subassembly_request' %}
+                            <td>
+                                <a href="{{ url_for('frontend.subassemblyrequest', subassemblyrequest_id=info['subassembly_request_id'])}}" target="_blank">
+                                    SAR-{{ info['subassembly_request_id'] }}
+                                </a>
+                            </td>
+                            {% elif key == 'subassembly_test_request' and info[key] %}
+                            <td>
+                                {% for st_request in info[key] %}
+                                    {% if st_request %}
+                                        <a href="{{ url_for('frontend.subassemblytestrequest', subassemblytestrequest_id=st_request) }}" target="_blank">
+                                            {{ st_request }}
+                                            <br>
+                                        </a>
+                                    {% else %}
+                                        {{ st_request }}
+                                    {% endif %}
+                                {% endfor %}
+                            </td>
+                            {% else %}
+                                <td>  {{ info[key] }} </td>
+                            {% endif %}
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

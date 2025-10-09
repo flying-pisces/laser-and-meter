@@ -1,0 +1,287 @@
+{% extends "card.html" %}
+{% import "bootstrap/wtf.html" as wtf %}
+
+
+{% block body %}
+    <div class="container">
+        <div class="col-sm-auto small text-muted">
+            <a class="row justify-content-end text-muted" href="{{ url_for('frontend.metrologystep', metrologystep_id=obj.id) }}">
+                #{{ obj.id }}
+            </a>
+        </div>
+        <div class="row justify-content-between">
+            <div class="col-auto">
+                <div>
+                    <span class="text-muted me-1">Station: </span>
+                    <a href="{{ url_for('frontend.metrologystation', metrologystation_id=obj.station.id) }}">
+                        {{ obj.station_name }}
+                    </a>
+                    {% if obj.move_in is not none and obj.move_out is none %}
+                        &nbsp
+                        (<a href="{{ url_for('frontend.metrologystation_singlestep', metrologystation_id=obj.station.id, _anchor=obj.id | string) }}">
+                            run
+                        </a>)
+                    {% endif %}
+                    {% if obj.move_in is none %}
+                        &nbsp
+                        (<a href="{{ url_for('frontend.metrologystation_queue', metrologystation_id=obj.station.id, _anchor=obj.id | string) }}">
+                        queue
+                        </a>)
+                    {% endif %}
+                </div>
+                <div>
+                    <span class="text-muted me-1">Recipe: </span>
+                    {{ obj.recipe }}
+                </div>
+                <div>
+                    <span class="text-muted me-1">Instructions: </span>
+                    {{ obj.instructions }}
+                </div>
+                <div>
+                    <span class="text-muted">Notes: </span>
+                    <div class="col">
+                        {{ obj.notes }}
+                    </div>
+                </div>
+            </div>
+            <div class="col-auto">
+                <div class="text-sm-end">
+                    <span class="text-muted me-1">Move in: </span>
+                    {{ obj.move_in | dual_time }}
+                </div>
+                <div class="text-sm-end">
+                    <span class="text-muted me-1">Start: </span>
+                    {{ obj.start | dual_time }}
+                </div>
+                <div class="text-sm-end">
+                    <span class="text-muted me-1">Finish: </span>
+                    {{ obj.stop | dual_time }}
+                </div>
+                <div class="text-sm-end">
+                    <span class="text-muted me-1">Move out: </span>
+                    {{ obj.move_out | dual_time }}
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col">
+                <span class="text-muted mb-2">Linked files:</span>
+                {% for file, metrology_data in step_linked_metrology_data[obj.id].items() %}
+                    <div class="row mb-2 ms-2">
+                        <button
+                            type="button"
+                            class="col-auto btn btn-sm btn-outline-primary"
+                            data-bs-toggle="collapse"
+                            {% if metrology_data.data is not none %}
+                                data-bs-target="#dataDisplayJson_{{obj.id}}_{{loop.index0}}"
+                            {% elif metrology_data.id in step_images %}
+                                data-bs-target="#dataDisplayImage_{{obj.id}}_{{loop.index0}}"
+                                hx-get="{{ url_for('frontend.metrologyrequest_display_image', metrology_data_id=metrology_data.id) }}"
+                                hx-trigger="click changed"
+                                hx-target="#dataDisplayImage_{{obj.id}}_{{loop.index0}}"
+                            {% else %}
+                                data-bs-target="#dataDisplayOther_{{obj.id}}_{{loop.index0}}"
+                                hx-get="{{ url_for('frontend.metrologyrequest_display_other', metrology_data_id=metrology_data.id) }}"
+                                hx-trigger="click changed"
+                                hx-target="#displayOther_{{obj.id}}_{{loop.index0}}"
+                            {% endif %}
+                        >
+                           {{ file[file.find('/') + 1:] }}
+                        </button>
+                        <form class="col-auto" method="post" action="{{ url_for('frontend.metrologyrequest_relink_file', metrology_data_id=metrology_data.id) }}">
+                            <button class="btn btn-sm btn-outline-info" type="submit">
+                                <i class="fas fa-upload"></i> Relink
+                            </button>
+                        </form>
+                        <form class="col-auto" method="get" action="{{ url_for('frontend.metrologyrequest_download_other', metrology_data_id=metrology_data.id) }}">
+                            <button class="btn btn-sm btn-outline-info" type="submit">
+                                <i class="fas fa-download"></i> Download raw
+                            </button>
+                        </form>
+                        {% if metrology_data.data is not none %}
+                            <form class="col-auto" method="get" action="{{ url_for('frontend.metrologyrequest_download_json', metrology_data_id=metrology_data.id) }}">
+                                <button class="btn btn-sm btn-outline-info" type="submit">
+                                    <i class="fas fa-download"></i> Download JSON
+                                </button>
+                            </form>
+                        {% endif %}
+                        <button
+                            class="col-auto btn btn-sm btn-outline-danger me-2"
+                            type="button"
+                            data-bs-toggle="modal"
+                            data-bs-target="#confirm_unlink_{{obj.id}}_{{loop.index0}}"
+                        >
+                            <i class="fas fa-trash"></i> Unlink
+                        </button>
+                    </div>
+                    <div class="row collapse ms-2 mt-2 mb-2" id="dataDisplayJson_{{obj.id}}_{{loop.index0}}">
+                        <div class="card card-body">
+                            {{ macros.inline_json(metrology_data.data) }}
+                        </div>
+                    </div>
+                    <div class="row collapse ms-2 mt-2 mb-2" id="dataDisplayImage_{{obj.id}}_{{loop.index0}}">
+                        <!-- Images are loaded here on demand -->
+                    </div>
+                    <div class="row collapse ms-2 mt-2 mb-2" id="dataDisplayOther_{{obj.id}}_{{loop.index0}}">
+                        <div class="card card-body">
+                            <!-- Data is loaded here on demand -->
+                            <pre id="displayOther_{{obj.id}}_{{loop.index0}}"></pre>
+                        </div>
+                    </div>
+                    <div class="modal fade" id="confirm_unlink_{{obj.id}}_{{loop.index0}}" tabindex="-1" role="dialog">
+                        <div class="modal-dialog modal-lg" role="document">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">
+                                        Detected changes in linked files for MetrologyStep #{{ obj.id }}
+                                    </h5>
+                                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <ul style="list-style:none;">
+                                        <li class="text-danger">--- {{ metrology_data.filename }}</li>
+                                    </ul>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                        Cancel
+                                    </button>
+                                    <form method="post" action="{{ url_for('frontend.metrologyrequest_unlink_file', metrology_data_id=metrology_data.id) }}">
+                                        <button type="submit" class="btn btn-primary">
+                                            Confirm and Submit
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="row">
+            <div class="col">
+                <span class="mb-2 text-muted">
+                    Update linked files:
+                </span>
+                <div class="row" style="width:100%;">
+                    <select class="select" id="selectFiles_{{obj.id}}" multiple hidden>
+                        {% for file in station_files[obj.station_name] %}
+                            <option
+                                id="{{ file }}"
+                                value="{{ loop.index0 + 1 }}"
+                                {% if file in step_linked_metrology_data[obj.id] %} selected="true" {% endif %}
+                            >
+                                {{ file[file.find('/') + 1:] }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <button
+                        type="button"
+                        class="col-auto btn btn-primary"
+                        data-bs-toggle="modal"
+                        data-bs-target="#update_links_{{obj.id}}"
+                        onclick="updateLinkedFilesDifferencesModal({{ obj.id }})"
+                    >
+                        Review changes
+                    </button>
+                </div>
+                <div class="modal fade" id="update_links_{{obj.id}}" tabindex="-1" role="dialog">
+                    <div class="modal-dialog modal-lg" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">
+                                    Detected changes in linked files for MetrologyStep #{{ obj.id }}
+                                </h5>
+                                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body" id="update_links_modal_{{obj.id}}">
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                    Cancel
+                                </button>
+                                <form onsubmit="formSubmit({{ obj.id }})">
+                                    <button type="submit" class="btn btn-primary" id="update_links_modal_confirm_{{obj.id}}">
+                                        Confirm and Submit
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="{{get_static_file('js/bootstrap-multiselect-0.9.13.js')}}"></script>
+    <script type="text/javascript">
+        $(document).ready(function() {
+            $('#selectFiles_{{ obj.id }}').multiselect({
+                enableFiltering:true,  // Add search bar
+                numberDisplayed:0,  // Whenever more than $n values are selected, display "$n selected"
+                buttonContainer:'<div class="col" style="width:1000px; max-width:80%"/>',
+                maxHeight:300,  // When list exceeds this height, the list becomes scrollable independent of the page
+            });
+        });
+
+        function getSelectedFilesForm(allFiles) {
+            let data = {}
+
+            // Note: allFiles looks like an array but isn't. Thus, we can't use array functions like .filter or .map
+            for (let i = 0; i < allFiles.length; i++) {
+                const elem = allFiles[i]
+                if (elem.selected) {
+                    data[elem.value] = elem.id;
+                }
+            }
+            return data
+        }
+
+        function formSubmit(id) {
+            allFiles = document.getElementById("selectFiles_" + id)
+            selectedFiles = getSelectedFilesForm(allFiles)
+
+            const endpoint = "{{ url_for('frontend.metrologyrequest_update_linked_files') }}?step_id=" + id
+            fetch(endpoint, {
+                "method": "POST",
+                "headers": {"Content-Type": "application/json"},
+                "body": JSON.stringify(selectedFiles),
+            })
+            return true;
+        }
+
+        function updateLinkedFilesDifferencesModal(id) {
+            allFiles = document.getElementById("selectFiles_" + id)
+            const previousFiles = JSON.parse('{{ step_linked_files | tojson }}')[id]
+
+            let changedFiles = {
+                'removed': [],
+                'added': []
+            }
+
+            for (let i = 0; i < allFiles.length; i++) {
+                const elem = allFiles[i]
+                if (elem.selected && !previousFiles.includes(elem.id)) {
+                    changedFiles['added'].push('<li class="text-success">+++ ' + elem.text + '</li>');
+                    continue;
+                }
+                if (!elem.selected && previousFiles.includes(elem.id)) {
+                    changedFiles['removed'].push('<li class="text-danger">--- ' + elem.text + '</li>');
+                    continue;
+                }
+            }
+
+            updatedLinksModal = document.getElementById("update_links_modal_" + id)
+            confirmBtn = document.getElementById("update_links_modal_confirm_" + id)
+            if (changedFiles['removed'].length + changedFiles['added'].length > 0) {
+                updatedLinksModal.innerHTML = '<ul style="list-style:none;">'
+                    + changedFiles['added'].join('')
+                    + changedFiles['removed'].join('')
+                    + '</ul>'
+                confirmBtn.disabled = false
+            } else {
+                updatedLinksModal.innerHTML = "No changes detected!"
+                confirmBtn.disabled = true
+            }
+        }
+    </script>
+{% endblock %}

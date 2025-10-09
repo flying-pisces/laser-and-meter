@@ -1,0 +1,3 @@
+{% extends "card.html" %}
+{% block title %}Configuration{% endblock %}
+{% block body %}{{ macros.inline_json(obj.config) }}{% endblock %}

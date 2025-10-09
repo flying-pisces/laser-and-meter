@@ -1,0 +1,25 @@
+{% include 'crud/analyze_data.html'%}
+
+{% if crud.attachments %}
+    <a class="btn btn-sm btn-outline-primary me-1" href="{{ url_for('frontend.attachment_new', target_model_name=obj.model_name, target_model_id=obj.id) }}">
+        <i class="fas fa-paperclip me-2"></i>Attach a File
+    </a>
+{% endif %}
+
+{% if "description" in crud.model.__table__.columns and not obj.description %}
+    <a class="btn btn-sm btn-outline-secondary me-1" 
+        href="#" 
+        hx-get="{{ crud.url('edit_description', obj_id=obj.id) }}" 
+        hx-target="#crud-description"
+        hx-swap="innerHTML swap:200ms">
+        <i class="fa fa-edit me-1"></i>
+        Add a description
+    </a>
+{% endif %}
+
+{% if crud.downloadable %}
+<a class="btn btn-sm btn-success" href="{{ url_for('frontend.download', model=obj.model_name, obj_id=obj.id) }}" target=_blank>
+    <i class="fa fa-download me-2"></i>
+    Download
+</a>
+{% endif %}

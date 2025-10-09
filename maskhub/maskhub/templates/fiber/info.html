@@ -1,0 +1,58 @@
+{% extends "card.html" %}
+
+{% block body %}
+<div class="container">
+    <div class="row">
+        <div class="col col=sm-auto">
+            A fiber in {{ links.link(obj.fau) }}
+        </div>
+    </div>
+    <hr>
+    {% if obj.fiber_in_ribbon_index %}
+        <div class="row">
+            <div class="col-2 border-end">
+                Fiber in Ribbon Index
+            </div>
+            <div class="col text-muted">
+                {{ obj.fiber_in_ribbon_index }}
+            </div>
+        </div>
+    {% endif %}
+    {% if obj.ribbon_index %}
+        <div class="row">
+            <div class="col-2 border-end">
+                Ribbon Index
+            </div>
+            <div class="col text-muted">
+                {{ obj.ribbon_index }}
+            </div>
+        </div>
+    {% endif %}
+    <div class="row">
+        <div class="col-2 border-end">
+            Fiber in Connector Index
+        </div>
+        <div class="col text-muted">
+            {{ obj.fiber_in_connector_index }}
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-2 border-end">
+            Connector Index
+        </div>
+        <div class="col text-muted">
+            {{ obj.connector_index }}
+        </div>
+    </div>
+    {% if obj.connector_type %}
+    <div class="row">
+        <div class="col-2 border-end">
+            Connector Type
+        </div>
+        <div class="col text-muted">
+            {{ obj.connector_type }}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'maskhub.html' %}
+{% block title %}500 Internal server error{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+  <div class="text-center">
+    <p>
+        <code>
+            {{ exception }}
+        </code>
+    </p>
+    <p>
+        This is an automatically generated page. If you get a <code>User is not assigned to the client application.</code> error, please open a ticket with IT to gain access to Maskhub.
+        For other errors and further information please contact <a href="mailto:ebasora@psiquantum.com">Enrique Alameda-Basora</a>.
+    </p>
+  </div>
+    <p>
+    <table class="table table-sm">
+      {% for i,v in oidc_stats.items() %}
+        <tr>
+          <td><code>
+	    {{i}}
+          </code></td>
+          <td><code>
+	    {{v}}
+          </code></td>
+	</tr>
+      {% endfor %}
+   </table>
+   </p>
+   <div class="text-center">
+    <figure class="figure rounded">
+        <img src="{{get_static_file('img/503.png')}}"/>
+    </figure>
+  </div
+</div>
+{% endblock %}

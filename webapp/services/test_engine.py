@@ -97,19 +97,30 @@ class TestEngine:
 
     def _run_test_sweep(self, pump_pairs: List[Tuple[float, float]], signal_powers: List[float]):
         """Execute test sweep (background thread)"""
-        from webapp.app import socketio
-
         try:
+            # Import socketio at runtime to avoid circular imports
+            from webapp.app import socketio
+
+            print(f"[TEST] Starting test sweep: {len(pump_pairs)} pump pairs × {len(signal_powers)} signal powers = {len(pump_pairs) * len(signal_powers)} points")
+
             # Enable laser outputs
-            socketio.emit('test_status', {'message': 'Enabling laser outputs...'})
+            print("[TEST] Enabling laser outputs...")
+            try:
+                socketio.emit('test_status', {'message': 'Enabling laser outputs...'})
+            except Exception as e:
+                print(f"[TEST] Warning: Could not emit socketio event: {e}")
 
             if instrument_manager.pump1 and instrument_manager.connection_status['pump1']['connected']:
+                print("[TEST] Enabling pump laser 1 output")
                 instrument_manager.pump1.set_output(True)
             if instrument_manager.pump2 and instrument_manager.connection_status['pump2']['connected']:
+                print("[TEST] Enabling pump laser 2 output")
                 instrument_manager.pump2.set_output(True)
             if instrument_manager.signal and instrument_manager.connection_status['signal']['connected']:
+                print("[TEST] Enabling signal laser output")
                 instrument_manager.signal.set_output(True)
 
+            print("[TEST] Waiting for stabilization...")
             time.sleep(1.0)
 
             # Run test sweep
@@ -169,40 +180,61 @@ class TestEngine:
                         self.test_data.append(data_point)
 
                     # Emit progress update
-                    socketio.emit('test_progress', {
-                        'current': self.current_point,
-                        'total': self.total_points,
-                        'progress': self.progress,
-                        'data_point': data_point
-                    })
+                    try:
+                        socketio.emit('test_progress', {
+                            'current': self.current_point,
+                            'total': self.total_points,
+                            'progress': self.progress,
+                            'data_point': data_point
+                        })
+                    except Exception as e:
+                        print(f"[TEST] Warning: Could not emit progress: {e}")
 
             # Test complete
             status_msg = f"Test stopped. {len(self.test_data)} points collected." if self.stop_requested else \
                         f"Test complete! {len(self.test_data)} points collected."
 
-            socketio.emit('test_complete', {
-                'message': status_msg,
-                'data_points': len(self.test_data),
-                'stopped': self.stop_requested
-            })
+            print(f"[TEST] {status_msg}")
+            try:
+                socketio.emit('test_complete', {
+                    'message': status_msg,
+                    'data_points': len(self.test_data),
+                    'stopped': self.stop_requested
+                })
+            except Exception as e:
+                print(f"[TEST] Warning: Could not emit completion: {e}")
 
         except Exception as e:
-            socketio.emit('test_error', {'error': str(e)})
+            import traceback
+            from webapp.app import socketio
+
+            error_details = traceback.format_exc()
+            print(f"[TEST ERROR] Test sweep failed: {e}")
+            print(error_details)
+            try:
+                socketio.emit('test_error', {'error': str(e), 'traceback': error_details})
+            except Exception as emit_error:
+                print(f"[TEST] Could not emit error: {emit_error}")
 
         finally:
             # Disable laser outputs
+            print("[TEST] Disabling laser outputs...")
             try:
                 if instrument_manager.pump1 and instrument_manager.connection_status['pump1']['connected']:
+                    print("[TEST] Disabling pump laser 1")
                     instrument_manager.pump1.set_output(False)
                 if instrument_manager.pump2 and instrument_manager.connection_status['pump2']['connected']:
+                    print("[TEST] Disabling pump laser 2")
                     instrument_manager.pump2.set_output(False)
                 if instrument_manager.signal and instrument_manager.connection_status['signal']['connected']:
+                    print("[TEST] Disabling signal laser")
                     instrument_manager.signal.set_output(False)
             except Exception as e:
-                print(f"Error disabling outputs: {e}")
+                print(f"[TEST] Error disabling outputs: {e}")
 
             with self._test_lock:
                 self.test_running = False
+            print("[TEST] Test thread completed")
 
 
 # Global instance

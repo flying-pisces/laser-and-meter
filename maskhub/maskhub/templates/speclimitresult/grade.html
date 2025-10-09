@@ -1,0 +1,18 @@
+{% if obj.grade == 'A' %}
+    <span class="badge bg-success text-white">
+        <i class="fas fa-star text-white me-1" style="font-size: 85%;"></i>
+        {{ obj.grade }}
+    </span>
+{% elif obj.grade == 'B' %}
+    <span class="badge bg-primary text-white">
+        {{ obj.grade }}
+    </span>
+{% elif obj.grade != 'F' %}
+    <span class="badge bg-warning text-white">
+        {{ obj.grade }}
+    </span>
+{% else %}
+    <span class="badge bg-danger text-white">
+        {{ obj.grade }}
+    </span>
+{% endif %}

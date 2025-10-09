@@ -1,0 +1,29 @@
+{% extends "card.html" %}
+
+{% block classes %}
+{% if obj.is_protected %}
+    alert-secondary
+{% else %}
+    alert-success
+{% endif %}
+{% endblock %}
+
+{% block body %}
+    <div class="row d-flex align-items-center">
+        {% if not obj.is_protected %}
+            <div class="col-auto lead">
+                <i class="fas fa-eye ms-2"></i>
+            </div>
+            <div class="col">
+                This project was approved by PsiQ Legal and allows design data to be stored and/or uploaded.
+            </div>
+        {% else %}
+            <div class="col-auto lead">
+               <i class="fas fa-lock ms-2"></i> 
+            </div>
+            <div class="col">
+                This project has not been approved by PsiQ Legal. Design data cannot be stored and/or uploaded.
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

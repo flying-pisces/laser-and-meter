@@ -1,0 +1,54 @@
+{% extends 'card.html' %}
+
+{% set analysis=measurements[obj] %}
+
+{% block body %}
+    {% set maafs = analysis["maaf"] %}
+    {% if maafs %}
+        {% for obj in maafs %}
+            {% if obj %}
+                {% include "analysis/preview.html" %}
+                {% include "analysis/supplementary_plots_tab.html"%}
+                {% if not loop.last %}
+                    <hr style="border-top: 1px solid #ccc; margin-top: 20px;">
+                {% endif %}
+            {% endif %}
+        {% endfor %}
+    {% else %}
+        No data analysis found for this measurement. 
+    {% endif %}
+
+    {% block info %}
+    {% if measurement.device.cell.meta["metadata_to_display"] %}
+        <hr>
+            <div class="mt-1">
+                Device Metadata
+                <pre class="metadata-json">
+                    {% for m in measurement.device.cell.meta["metadata_to_display"].replace('[', '').replace(']', '').replace("'", '').replace(" ", "").split(',') %}
+                        {{ m.strip() }}: {{ measurement.device.cell.meta[m.strip()] }}
+                    {% endfor %}
+                </pre>
+            </div>
+    {% endif %}
+    {% endblock %}
+
+    {% block buttons %}
+    <div class="py-2">
+        {{ macros.one_button_form_block("Remove #{:}".format(measurement.id), "fas fa-times", url_for('frontend.dataset_remove_measurement', dataset_id=parent.id, measurement_id=measurement.id), "btn-outline-danger") }}
+    </div>
+    <div class="py-2">
+    {% if not measurement.is_bad %}
+        {{ macros.one_button_form_block("Mark bad".format(measurement.id), "fas fa-thumbs-down", url_for('frontend.dataset_mark_measurement_as_bad', dataset_id=parent.id, measurement_id=measurement.id), "btn-outline-secondary") }}
+    {% else %}
+        {{ macros.one_button_form_block("Mark good".format(measurement.id), "fas fa-thumbs-up", url_for('frontend.dataset_mark_measurement_as_good', dataset_id=parent.id, measurement_id=measurement.id), "btn-outline-success") }}
+    {% endif %}
+    </div>
+    <div class="py-2 w-100">
+    {% if not measurement.has_bad_da1 %}
+        {{ macros.one_button_form_block("DA1 bad".format(measurement.id), "fas fa-thumbs-down", url_for('frontend.dataset_mark_measurement_da1_as_bad', dataset_id=parent.id, measurement_id=measurement.id), "btn-outline-secondary") }}
+    {% else %}
+        {{ macros.one_button_form_block("DA1 good".format(measurement.id), "fas fa-thumbs-up", url_for('frontend.dataset_mark_measurement_da1_as_good', dataset_id=parent.id, measurement_id=measurement.id), "btn-outline-success") }}
+    {% endif %}
+    </div>
+    {% endblock %}
+{% endblock %}

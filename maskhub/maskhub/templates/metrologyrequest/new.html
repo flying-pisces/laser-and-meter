@@ -1,0 +1,37 @@
+{% extends "maskhub.html" %}
+
+{% set formId = "submitEdit" %}
+
+{% block body %}
+<div class="card mt-4">
+    <div class="card-body">
+        {{
+            wtf.quick_form(
+                form,
+                id=formId,
+                button_map={"submit": "primary"},
+                method="post",
+                action=url_for("frontend.metrologyrequest_new")
+            )
+        }}
+        <button type="submit" form="{{ formId }}" class="w-100 btn btn-primary">
+            Submit
+        </button>
+    </div>
+</div>
+
+<datalist
+    id="metrology_workflows"
+    hx-get="{{ url_for('frontend.metrologyrequest_workflows') }}"
+    hx-trigger="load"
+    hx-replace="innerHtml"
+>
+</datalist>
+<datalist
+    id="metrology_programs"
+    hx-get="{{ url_for('frontend.metrologyrequest_programs') }}"
+    hx-trigger="load"
+    hx-replace="innerHtml"
+>
+</datalist>
+{% endblock %}

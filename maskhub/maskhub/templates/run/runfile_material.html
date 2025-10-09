@@ -1,0 +1,73 @@
+{% extends "card.html" %}
+
+{% block title %}
+Material
+{% endblock %}
+
+{% block body %}
+
+<table class="table table-sm">
+    <tr>
+        <td class="small text-muted">Cassette</td>
+        <td class="small text-muted">Slot</td>
+        <td class="small text-muted">Lot</td>
+        <td class="small text-muted">Wafer</td>
+        <td class="small text-muted">Notch angle</td>
+        <td class="small text-muted">DFT angle</td>
+        <td class="small text-muted">Notes</td>
+    </tr>
+    {% for wafer in material.wafers %}
+        <tr>
+            <td>
+                {% if wafer.cassette %}
+                    {{ wafer.cassette }}
+                {% else %}
+                    <span class="text-muted small">Not specified</span>
+                {% endif %}
+            </td>
+            <td>
+                {% if wafer.slot %}
+                    {{ wafer.slot }}
+                {% else %}
+                    <span class="text-muted small">Not specified</span>
+                {% endif %}
+            </td>
+            <td>
+                {% if wafer.lot_id in objects.lots %}
+                    <a href="{{ objects.lots[wafer.lot_id].link }}">
+                        {{ wafer.lot_id }}
+                    </a>
+                {% else %}
+                    {% if wafer.lot_id %}
+                        {{ wafer.lot_id }}
+                    {% else %}
+                        <span class="text-muted small">Not specified</span>
+                    {% endif %}
+                {% endif %}
+            </td>
+            <td>
+                {% if wafer.wafer_id in objects.wafers %}
+                    <a href="{{ objects.wafers[wafer.wafer_id].link }}">
+                        {{ wafer.wafer_id }}
+                    </a>
+                {% else %}
+                    {% if wafer.wafer_id %}
+                        {{ wafer.wafer_id }}
+                    {% else %}
+                        <span class="text-muted small">Not specified</span>
+                    {% endif %}
+                {% endif %}
+                {% if wafer.notify %}
+                    <div class="small">
+                        <span class="text-muted">Notify:</span> {{ wafer.notify }}
+                    </div>
+                {% endif %}
+            </td>
+            <td>{{ wafer.notch_angle or "?" }}&deg;</td>
+            <td>{{ wafer.mask_to_dft_delta_angle or "?" }}&deg;</td>
+            <td class="small">{{ wafer.wafer_notes | dash }}</td>
+        </tr>
+    {% endfor %}
+</table>
+
+{% endblock %}

@@ -1,0 +1,68 @@
+{% import "bootstrap/wtf.html" as wtf %}
+
+{% set formId = "submitEdit" %}
+{% set editDiffId = "editDiffId" %}
+
+{% block body %}
+<div class="card mt-4">
+    <div class="card-body">
+        {{
+            wtf.quick_form(form, id=formId, action=url_for('frontend.metrologyrequest_new'))
+        }}
+    </div>
+    <button
+        type="button"
+        class="col-auto btn btn-primary"
+        data-bs-toggle="modal"
+        data-bs-target="#confirmation"
+        hx-trigger="click"
+        hx-post="{{ url_for('frontend.metrologyrequest_edit_confirmation') }}"
+        hx-vals='{"wafer": "{{ obj.wafer_name }}", "chip": "{{ obj.chip if obj.chip else null }}" }'
+        hx-include="[name='wafer_ids'], [name='chip_ids']"
+        hx-target="#{{ editDiffId }}"
+        hx-swap="innerHTML"
+    >
+        Submit
+    </button>
+</div>
+
+<datalist
+    id="metrology_workflows"
+    hx-get="{{ url_for('frontend.metrologyrequest_workflows') }}"
+    hx-trigger="load"
+    hx-replace="innerHtml"
+>
+</datalist>
+<datalist
+    id="metrology_programs"
+    hx-get="{{ url_for('frontend.metrologyrequest_programs') }}"
+    hx-trigger="load"
+    hx-replace="innerHtml"
+>
+</datalist>
+
+<div class="modal fade" id="confirmation" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    Review changes to <b>MetrologyRequest</b>
+                </h5>
+            </div>
+            <div
+                class="modal-body"
+                id="{{ editDiffId }}"
+            >
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    Cancel
+                </button>
+                <button type="submit" form="{{ formId }}" class="btn btn-primary">
+                    Confirm and Submit
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

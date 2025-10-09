@@ -1,0 +1,17 @@
+{% block icon %}
+    {% if icon %}
+        {{ links.icon(obj.model) }}
+    {% endif %}
+{% endblock %}
+
+{%- block link -%}
+    <a class="link" href="{{ url }}">
+        {%- block name -%}
+            {% if truncate == False %}
+                {{- obj.name or "Untitled" -}}
+            {% else %}
+                {{- (obj.name or "Untitled") -}}
+            {% endif %}
+        {%- endblock -%}
+    </a>
+{%- endblock -%}

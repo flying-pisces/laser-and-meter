@@ -1,0 +1,23 @@
+.lot_id {
+    display: inline-flex;
+}
+
+.lot_id > div {
+    display: inline-block;
+    cursor: pointer;
+    margin-right: 0px;
+    transition: 100ms linear;
+}
+
+.lot_id:hover > div {
+    margin-right: 10px;
+    transition: 100ms linear;
+    opacity: .5;
+}
+
+.lot_id > div:hover {
+    opacity: 1;
+    transition: 100ms linear;
+    text-decoration: underline;
+}
+

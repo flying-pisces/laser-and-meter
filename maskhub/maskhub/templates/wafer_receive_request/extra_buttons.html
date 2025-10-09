@@ -1,0 +1,14 @@
+<a class="btn btn-sm btn-secondary m-2"
+   href="{{ url_for('frontend.wafer_receive_request_copy', wafer_receive_request_id=obj.id) }}">
+    <i class="fas fa-copy me-1"></i>
+    Copy
+</a>
+{% if not obj.received_date %}
+    <a class="btn btn-sm btn-outline-success me-1"
+       data-bs-toggle="modal"
+       data-bs-target="#ReceiveWRR">
+        <i class="fa fa-share me-1"></i>
+        Receive
+    </a>
+    {% include "wafer_receive_request/confirm_receive.html" %}
+{% endif %}

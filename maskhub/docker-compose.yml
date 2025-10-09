@@ -1,0 +1,36 @@
+version: '3'
+
+services:
+  redis:
+    image: "redis:alpine"
+    ports:
+      - '6379:6379'
+
+  maskhub:
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+    stop_signal: SIGINT
+    ports:
+      - '5000:5000'
+    volumes:
+      - ~/.aws/credentials:/root/.aws/credentials
+      - ~/maskhub.db:/root/maskhub.db
+      - ~/maskhub:/root/maskhub
+      - ./maskhub:/app/maskhub
+      - ./migrations:/app/migrations
+      - ./scripts:/app/scripts
+      - .env:/app/.env
+    environment:
+      MASKHUB_CONFIG: "maskhub/core/configs/local.toml"
+      FLASK_APP: "maskhub/core/startup.py"
+      FLASK_DEBUG: 1
+      MASKHUB_DISABLE_AUTH: "true"
+      MASKHUB_WORKERS: 4
+      MASKHUB_THREADS_PER_WORKER: 2
+      MASKHUB_APP_RELOAD: "true"
+      MASKHUB_CACHE_REDIS_HOST: redis
+    env_file:
+      - .env
+    depends_on:
+      - redis

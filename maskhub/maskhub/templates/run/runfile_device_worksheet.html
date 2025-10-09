@@ -1,0 +1,133 @@
+{% extends "card_collapse.html" %}
+
+{% block title %}
+    <i class="fas fa-play me-2 text-muted"></i>
+    <tt>{{ worksheet_name }}</tt>
+    <span id="run-{{ worksheet_name }}"></span>
+{% endblock %}
+
+{% block buttons %}
+    {{ rows | length }} measurements per die
+    {% if not show %}
+    <span class="text-muted ms-2">
+        (Not included in test)
+    </span>
+    {% endif %}
+{% endblock %}
+
+{% block body %}
+    {% for row in rows %}
+        <div class="row d-flex align-items-center">
+            <div class="col-3">
+                {% if row.device %}
+                    <div class="small full-name">
+                        <tt>
+                            <a href="{{ links.link_url(row.device) }}">
+                                <div class="long-name">
+                                    <span class="full-name">
+                                        {{ row.device_id }}
+                                    </span>
+                                    <span class="truncated-name">
+                                        {{ row.device_id | truncmid(30) }}
+                                    </span>
+                                </div>
+                            </a>
+                        </tt>
+                    </div>
+                    <div class="small">
+                        <tt>{{ row.test_method }}</tt>
+                    </div>
+                    {% if row.device.cell.description %}
+                        <div class="small mkdown-inline">
+                            {{ row.device.cell.description | mkdown }}
+                        </div>
+                    {% endif %}
+
+                    <div class="small mt-2">
+                        {% if row.device_mask_x_um is defined and row.device_mask_x_um %}
+                            <div class="text-muted mt-1">
+                                Mask location
+                            </div>
+                            <tt>{{ "{:.0f}".format(row.device_mask_x_um) }}</tt> &mu;m,
+                            <tt>{{ "{:.0f}".format(row.device_mask_y_um) }}</tt> &mu;m
+                        {% endif %}
+
+                        {% if row.align_optical_mask_x_um is defined and row.align_optical_mask_x_um %}
+                            <div class="text-muted mt-1">
+                                Optical mask location
+                            </div>
+                            <tt>{{ "{:.0f}".format(row.align_optical_mask_x_um) }}</tt> &mu;m,
+                            <tt>{{ "{:.0f}".format(row.align_optical_mask_y_um) }}</tt> &mu;m
+                        {% endif %}
+
+                        {% if row.align_electrical_mask_x_um is defined and row.align_electrical_mask_x_um %}
+                            <div class="text-muted mt-1">
+                                Electrical mask location
+                            </div>
+                            <tt>{{ "{:.0f}".format(row.align_electrical_mask_x_um) }}</tt> &mu;m,
+                            <tt>{{ "{:.0f}".format(row.align_electrical_mask_y_um) }}</tt> &mu;m
+                        {% endif %}
+                    </div>
+
+                    <div class="small">
+                        <a class="btn btn-sm btn-outline-secondary mt-3" href="{{ url_for('frontend.measurement_search', device_id=row.device.id, run_id=obj.id) }}">
+                            {{ links.icon("measurement") }} Measurements
+                        </a>
+                    </div>
+
+                {% else %}
+                    <div>
+                        <i class="fas fa-exclamation-triangle text-warning me-1"></i>
+                        <span class="text-muted">{{ row.device_id }}</span>
+                        <div class="text-muted small">
+                            Device not found in manifest
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+            <div class="col mesotable me-3">
+                    <table class="table table-sm small mb-0 pb-0">
+                        <tr>
+                            <td width="20%">System API</td>  
+                            <td><tt>{{ row.system_api }}</tt></td>
+                        </tr>
+                        <tr>
+                            <td>Device metadata</td>  
+                            <td><tt>{{ row.device_metadata }}</tt></td>
+                        </tr>
+                        <tr>
+                            <td>Analysis</td>  
+                            <td>
+                                <tt>{{ row.analysis_method }}</tt>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Analysis keys</td>  
+                            <td>
+                                <tt>{{ row.analysis_keys }}</tt>
+                            </td>
+                        </tr>
+
+                        {% for k in row.keys() %}
+                            {% if k.startswith("test_conditions") %}
+                                <tr>
+                                    <td>
+                                        {{ k[16:] }}
+                                    </td>
+                                    <td>
+                                        <tt>{{ row[k] | dash }}</tt>
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        {% endfor %}
+                    </table>
+            </div>
+            
+
+
+        </div>
+        {% if not loop.last %}
+            <hr/>
+        {% endif %}
+    {% endfor %}
+{% endblock %}

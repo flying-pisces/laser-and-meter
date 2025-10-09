@@ -1,0 +1,49 @@
+{% extends 'card.html' %}
+{% block title %}Wafers{% endblock %}
+{% block buttons %}
+    <div class="d-flex justify-content-end mt-2">
+        <div class="d-flex gap-2">
+            <form action="{{ url_for('frontend.wafer_receive_request_update_wafer_slots', wafer_receive_request_id=obj.id) }}"
+                  method="post">
+                <button class="btn btn-outline-primary btn-sm" type="submit">
+                    <i class="fas fa-save me-1"></i>Save
+                </button>
+            </div>
+        </div>
+    {% endblock %}
+    {% block body %}
+        <div>
+            <div id="wafer_list" class="col">
+                <div class="row m-2 pt-2 pb-2 border-bottom">
+                    <div class="col-sm-auto border-end">FOUP Slot</div>
+                    <div class="col-lg">
+                        <div class="row justify-content-between mb-1">
+                            <div class="col-lg">Wafer</div>
+                        </div>
+                    </div>
+                </div>
+                {% for wafer, slot in wafer_slot_mapping %}
+                    <div class="row m-2 pt-2 pb-2 border-bottom">
+                        <div class="col-sm-auto d-flex align-items-center me-2 border-end">
+                            <input type="number"
+                                   name="slot"
+                                   value="{{ slot }}"
+                                   min="1"
+                                   class="form-control form-control-sm me-2"
+                                   style="width: 60px"
+                                   required>
+                            <input type="hidden" name="wafer_id" value="{{ wafer.id }}">
+                        </div>
+                        <div class="col w-100">
+                            {% set obj = wafer %}
+                            {% include "wafer_receive_request/wafer_preview_without_metadata.html" %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </form>
+{% endblock %}
+{% block footer %}
+    Enter numbers in the slot fields (e.g., 1, 2, 3) and click "Save" to apply the new slot order.
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends 'card.html' %}
+
+{% block title %}
+Wafers
+{% endblock %}
+
+
+{% block body %}
+<table class="table">
+    <thead>
+    <tr>
+        {% if 'wafers' in form_data %}
+            <th>Wafer ID</th>
+            <th>Split Description</th>
+            <th>Slot Number</th>
+            <th>Incoming Disposition</th>
+            <th>Outgoing Disposition</th>
+        {% else %}
+            <th>Wafer ID</th>
+        {% endif %}
+    </tr>
+    </thead>
+    <tbody>
+    {% if 'wafers' in form_data %}
+        {% for wafer in form_data['wafers']['wafers'] %}
+            <tr>
+                <td>{{ wafer['wafer_id'] }}</td>
+                <td>{{ wafer['split'] }}</td>
+                <td>{{ wafer['slot_number'] }}</td>
+                <td>{{ wafer['incoming_disposition'] }}</td>
+                <td>{{ wafer['outgoing_disposition'] }}</td>
+            </tr>
+        {% endfor %}
+    {% else %}
+        {% for wafer in form_data['material_details']['wafer_id'].split(',') %}
+            <tr>
+                <td>{{ wafer }}</td>
+            </tr>
+        {% endfor %}
+    {% endif %}
+    </tbody>
+</table>
+{% endblock %}

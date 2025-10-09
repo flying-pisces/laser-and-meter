@@ -1,0 +1,70 @@
+{% if field.target.model_name | string == "NotImplemented" %}
+  {% set parsed_model_name = field.target.entity.class_.model_name %}
+{% else %}
+  {% set parsed_model_name = field.target.model_name %}
+{% endif %}
+
+<div class="row d-flex align-items-middle">
+    <div class="col">
+        <input
+            value="{{ '' if field.data is none else field.data }}"
+            placeholder=""
+            type=number
+            id="{{ field.id }}"
+            name="{{ field.name }}"
+            class="form-control"
+            hx-get="{{ url_for('frontend.lookup_preview', model_name=parsed_model_name) }}"
+            hx-trigger="keyup changed throttle:0.1s, click, lookup_set from:body"
+            hx-target="#{{ field.name }}-preview"
+            hx-include="#{{ field.id }}">
+
+        <span
+            name="{{ field.name }}-load"
+            hx-get="{{ url_for('frontend.lookup_preview', model_name=parsed_model_name) }}"
+            hx-trigger="load"
+            hx-target="#{{ field.name }}-preview"
+            hx-include="#{{ field.id }}">
+        <span>
+
+        <div class="row mt-1 mb-0 pb-0">
+        </div>
+    </div>
+
+    <div class="col-auto ps-0 ms-0">
+        <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#{{ field.name }}-modal">
+            <i class="fas fa-search me-1"></i>
+            Lookup
+        </button>
+    </div>
+
+    <div class="col me-3 fakeinput d-flex align-items-center">
+        <div id="{{ field.name }}-preview">
+            <span class="text-muted">Loading...</span>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="{{ field.name }}-modal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+          <h5 class="modal-title" id="exampleModalLabel">
+              {% if parent %}
+                Set {{ field.label.text.lower().replace("id", "ID") }} for {{ parent.model_name | desql | lower }} {{ links.link(parent) }} (<tt class="text-muted">#{{ parent.id }}</tt>)
+              {% else %}
+                Set {{ field.label.text.lower().replace("id", "ID") }} for new object
+                {# TODO: we should know the type of parent object #}
+              {% endif %}
+          </h5>
+        <button type="button" class="btn btn-light btn-sm lead" data-bs-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body" hx-get="{{ url_for('frontend.lookup', model_name=parsed_model_name, target_field=field.name, base_filter=base_filter) }}" hx-trigger="intersect">
+          <div class="text-center">
+            Loading...
+          </div>
+      </div>
+    </div>
+  </div>
+</div>

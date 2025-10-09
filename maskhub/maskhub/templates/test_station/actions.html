@@ -1,0 +1,131 @@
+{% extends 'card.html' %}
+{% block body %}
+    {% with last_heartbeat=obj.heartbeats[0], last_measurement=obj.measurements[0] %}
+        <div class="row d-flex align-items-center">
+            <div class="col">
+                <div class="row d-flex align-items-center">
+                    <div class="col">
+                        Last updated:
+                        {{ obj.last_updated | local_time }} ({{ obj.last_updated | human_time }})
+                    </td>
+                    {% if obj.version %}
+                        <div class="small text-muted">
+                            Software version:
+                            <tt>{{ obj.version }}</tt>
+                        </div>
+                    {% endif %}
+                </div>
+                {% if obj.signal and obj.hostname %}
+                    <div class="col-auto">
+                        <div class="small text-muted">Signal:</div>
+                        {{ obj.hostname }} ({{ obj.signal | human_time }})
+                    </div>
+                {% endif %}
+                <div class="col-auto">
+                    {% if last_heartbeat %}
+                        {% with obj = last_heartbeat %}
+                            {% if obj.current_iteration and obj.total_iterations>0 %}
+                                {% set percent = 100*obj.current_iteration/obj.total_iterations %}
+                                <div class="progress mt-2 mb-2" style="width:30em; height:5px;">
+                                    <div class="progress-bar" role="progressbar" style="width: {{ percent }}%"></div>
+                                </div>
+                                <div class="small">
+                                    Step {{ obj.current_iteration | dash }} / {{ obj.total_iterations | dash }}
+                                    {% if obj.failed_iterations %}({{ obj.failed_iterations | dash }} failed){% endif %}
+                                </div>
+                            {% endif %}
+                        {% endwith %}
+                    {% else %}
+                        <span class="text-muted small">No heartbeats yet.</span>
+                    {% endif %}
+                </div>
+                <div class="col-auto">{% include "heartbeat/big_badge.html" %}</div>
+            </div>
+            {% if last_measurement %}
+                <hr />
+                <div class="row">
+                    <div class="col-auto">
+                        <div class="small text-muted">Type</div>
+                        {{ last_measurement.type }}
+                    </div>
+                    {% if last_measurement.device %}
+                        <div class="col-auto">
+                            <div class="small text-muted">Device</div>
+                            {{ links.link(last_measurement.device) }}
+                            {% if last_measurement.device.cell.description %}
+                                <div class="small">{{ last_measurement.device.cell.description }}</div>
+                            {% endif %}
+                        </div>
+                        {% if last_measurement.run.test_request %}
+                            <div class="col-auto">
+                                <div class="small text-muted">Validation Lot</div>
+                                <div class="small">
+                                    {{ last_measurement.run.test_request.meta.get('form_data', {}).get("material_details", {}).get("lot_description") }}
+                                </div>
+                            </div>
+                        {% endif %}
+                        <div class="col-auto">
+                            <div class="small text-muted">Lot</div>
+                            {% if last_measurement.die and last_measurement.die.wafer.lot.description %}
+                                {{ links.link(last_measurement.die.wafer.lot) }}
+                                <div class="small">{{ last_measurement.die.wafer.lot.description }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-auto">
+                            <div class="small text-muted">Wafer</div>
+                            {% if last_measurement.die and last_measurement.die.wafer.description %}
+                                {{ links.link(last_measurement.die.wafer) }}
+                                <div class="small">{{ last_measurement.die.wafer.description }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-auto">
+                            <div class="small text-muted">Die</div>
+                            {{ links.link(last_measurement.die) }}
+                            <div class="small">
+                                {{ last_measurement.die.x }},
+                                {{ last_measurement.die.y }}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <div class="small text-muted">Mask</div>
+                            {{ links.link(last_measurement.device.cell.mask) }}
+                        </div>
+                    {% elif last_measurement.subassembly %}
+                        <div class="col-auto">
+                            <div class="small text-muted">Subassembly</div>
+                            {{ links.link(last_measurement.subassembly) }}
+                        </div>
+                        <div class="col-auto">
+                            <div class="small text-muted">Subassembly Request</div>
+                            {{ links.link(last_measurement.subassembly.subassembly_request) }}
+                            {% if last_measurement.subassembly.subassembly_request.description %}
+                                <div class="small">{{ last_measurement.subassembly.subassembly_request.description }}</div>
+                            {% endif %}
+                        </div>
+                        {% if last_measurement.optical_path %}
+                            <div class="col-auto">
+                                <div class="small text-muted">Optical Path</div>
+                                {{ links.link(last_measurement.optical_path) }}
+                                {% if last_measurement.optical_path.description %}
+                                    <div class="small">{{ last_measurement.optical_path.description }}</div>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    {% endif %}
+                    <div class="col-auto">
+                        <div class="small text-muted">Run</div>
+                        {{ links.link(last_measurement.run) }}
+                        {% if last_measurement.run.description %}
+                            <div class="small mkdown-inline">{{ last_measurement.run.description | mkdown }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endif %}
+            {% if last_heartbeat and last_heartbeat.exception %}
+                <hr />
+                Error message: <code>{{ last_heartbeat.exception }}</code>
+            {% endif %}
+        </div>
+    </div>
+{% endwith %}
+{% endblock %}

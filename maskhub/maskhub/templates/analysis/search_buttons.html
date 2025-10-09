@@ -1,0 +1,9 @@
+<a class="btn btn-sm btn-success me-1"
+   href="{{ url_for("frontend.analysis_maaf_downloader") }}">
+    <i class="fa fa-download me-2"></i>Download MAAF
+</a>
+<a class="btn btn-sm btn-success me-2"
+   href="{{ url_for('frontend.analysis_search_table_view', **request.args) }}">
+    <i class="fas fa-receipt" style="color: white;"></i>
+    Table View
+</a>

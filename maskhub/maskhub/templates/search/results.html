@@ -1,0 +1,21 @@
+{% extends 'maskhub.html' %}
+
+{% block title %}
+    {{ search_context.model_name | desql | plural }}
+{% endblock %}
+
+
+{% block body %}
+
+{% include "search/title.html" %}
+{% include "search/form.html" %}
+
+{% if live_update %}
+    <div hx-get="{{ request.full_path }}" hx-trigger="every 30s" class="htmx-query">
+        {% include "search/body.html" %}
+    </div>
+{% else %}
+    {% include "search/body.html" %}
+{% endif %}
+
+{% endblock %}

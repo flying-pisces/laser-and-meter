@@ -1,0 +1,25 @@
+<div class="col-auto">
+    <div class="popover-wrapper">
+        <a href="#">
+            <span class="popover-title pill badge bg-light text-muted"><tt>DEBUG</tt></span>
+        </a>
+        <div class="popover-content">
+            <table class="table table-sm">
+                <tr>
+                    <td>Tab name</td>
+                    <td><tt>{{ active_tab.name }}</tt></td>
+                </tr>
+                <tr>
+                    <td>Card name</td>
+                    <td><tt>{{ active_card.name }}</tt></td>
+                </tr>
+                {% if active_card.endpoint %}
+                    <tr>
+                        <td>Card endpoint</td>
+                        <td><tt>{{ active_card.get_url(obj.id) }}</tt></td>
+                    </tr>
+                {% endif %}
+            </table>
+        </div>
+    </div>
+</div>

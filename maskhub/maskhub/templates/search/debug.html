@@ -1,0 +1,35 @@
+{% extends "maskhub.html" %}
+
+{% block title %}
+Debugging search
+{% endblock %}
+
+{% block body %}
+<div class="mt-5">
+    <form action="" method="POST" class="form">
+        <div class="input-group">
+            <input 
+                type="text" 
+                class="form-control" 
+                placeholder="Search terms e.g. 'mmi', 'key:value'" 
+                style="font-family: monospace" 
+                autofocus 
+                id="search" 
+                name="search" 
+                value=""
+                autocomplete="off"
+                hx-get="/search_hint" 
+                hx-trigger="keyup changed delay:500ms, search" 
+                hx-target="#search-hint" 
+                hx-indicator="#spinner">
+            <button type="submit" class="form-control btn btn-success justify-content-center" style="max-width: 4em">
+                <i class="fas fa-search"></i>
+            </button>
+        </div>
+    </form>
+
+    <div class="mt-2" id="search-hint">
+    </div>
+
+</div>
+{% endblock %}

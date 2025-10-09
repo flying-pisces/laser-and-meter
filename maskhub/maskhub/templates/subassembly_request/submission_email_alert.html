@@ -1,0 +1,31 @@
+<html>
+<body>
+    <p>
+        Dear Subassembly Request Ops Team,
+    </p>
+
+    <p>
+        A new subassembly request has been approved and submitted to MES:  
+        <a href="{{url_for('frontend.subassemblyrequest', subassemblyrequest_id=subassembly_request.id, _external=True)}}">
+            Subassembly Request #{{subassembly_request.id}}
+        </a>.
+    </p>
+
+    <p>
+        <strong>Request Details:</strong>
+        <ul>
+            <li><strong>Requestor:</strong> {{subassembly_request.maskhub_user.name}}</li>
+            <li><strong>Total Quantity:</strong> {{subassembly_request.quantity}}</li>
+            <li><strong>Subassembly Definition:</strong> <a href={{links.link_url(subassembly_request.subassembly_definition, _external=True)}}>{{subassembly_request.subassembly_definition.name}}</a></li>
+            <li><strong>Subassembly Process:</strong> {{subassembly_request.subassembly_process}}</li>
+            <li><strong>System:</strong> {{subassembly_request.system}}</li>
+            <li><strong>Validation Lot:</strong> {{subassembly_request.validation_lot_name}}</li>
+        </ul>
+    </p>
+
+    <p>
+        Please review this request at your earliest convenience and assign a priority if needed on the  
+        <a href="{{url_for('frontend.subassembly_request_get_planning_view', _external=True)}}">queue board</a>.
+    </p>
+</body>
+</html>

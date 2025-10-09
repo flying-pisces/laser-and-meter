@@ -1,0 +1,58 @@
+{% extends "search/preview.html" %}
+
+{% block info %}
+    <div>
+        {{ counting.link(obj, "device") }}
+    </div>
+
+    {% if obj.devices %}
+        <div class="py-3">
+            {% if obj.has_descriptions %}
+                <table class="table table-sm table-sm">
+                    {% for device in (obj.devices | sort(attribute="cell.name"))[:20] %}
+                        <tr>
+                            <td width=30%>
+                                <tt>
+                                    <a href="{{ links.link_url(device) }}">
+                                        {{ device.cell.name | longname }}
+                                    </a>
+                                </tt>
+                            </td>
+                            <td class="mkdown-inline">
+                                {% if device.cell.description %}
+                                    {{ device.cell.description | mkdown }}
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %} 
+
+                    {% if obj.devices | count > 20 %}
+                        <tr>
+                            <td width=30%>...</td>
+                            <td>...</td>
+                        </tr>
+                    {% endif %}
+                </table>
+            {% else %}
+                <div class="d-flex gap-1 flex-wrap">
+                    {% for device in obj.devices | sort(attribute="cell.name") %}
+                        <div class="d-flex">
+                            <tt><a href="{{ links.link_url(device) }}">{{ device.cell.name | longname }}</a></tt>
+                            {%- if not loop.last %}, {% endif -%}
+                        </div>
+                    {% endfor %} 
+                </div>
+            {% endif %}
+        </div>
+    {% else %}
+        <div class="text-muted pt-3">No devices.</div>
+    {% endif %}
+{% endblock %}
+
+{% block thumbnail %}
+    {% if obj.mask.has_device_locations %}
+        <div class="col text-right">
+            <img height=80px src="{{ url_for('frontend.device_group_minimap', device_group_id=obj.id) }}">
+        </div>
+    {% endif %}
+{% endblock %}

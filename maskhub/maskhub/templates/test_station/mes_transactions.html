@@ -1,0 +1,7 @@
+{% import "bootstrap/wtf.html" as wtf %}
+{% extends 'card.html' %}
+{% block title %}MES Transactions{% endblock %}
+{% block body %}
+    <div>{{ mes_status }}</div>
+    {{ wtf.quick_form(form, button_map={"submit": "primary btn-block"}, action=url_for('frontend.test_station_submit_mes_station_status', test_station_id=obj.id) ) }}
+{% endblock %}

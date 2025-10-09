@@ -1,0 +1,24 @@
+{% if obj.meta and obj.meta | is_dict %}
+    <table class="table mt-2 table-sm table-hover small">
+        <thead>
+            <tr>
+                <th>Key</th>
+                <th>Value</th>
+            </tr>
+        </thead>
+        {% for key, value in obj.meta | dictsort %}
+            <tr>
+                <td width=40%>
+                    <tt>{{ key }}</tt>
+                </td>
+                <td>
+                    {{ value | wafermap_format | details }}
+                </td>
+            </tr>
+        {% endfor %}
+    </table>
+{% else %}
+    <div class="text-muted mt-2">
+        No metadata.
+    </div>
+{% endif %}

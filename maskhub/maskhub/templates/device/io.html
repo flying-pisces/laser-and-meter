@@ -1,0 +1,23 @@
+{% extends 'card.html' %}
+
+{% set device_io = metadata.flat_io(obj, 10) | list %}
+
+{% block classes %}
+    {% if not device_io %}
+        alert-warning
+    {% endif %}
+{% endblock %}
+
+{% block body %}
+    {% if device_io %}
+        <div id="io-table" style="max-height:200px; overflow:auto;">
+            {% include "device/io_table.html" %}
+        </div>
+    {% else %}
+        This device doesn't have any I/O.
+        I/O is designated by a GDS label with text starting "<tt>opt_</tt>" or "<tt>elec_</tt>".
+        <div class="small">
+            We are working on a first-class port model to replace labels. Hang tight.
+        </div>
+    {% endif %}
+{% endblock %}

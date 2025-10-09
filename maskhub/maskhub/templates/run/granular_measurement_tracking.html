@@ -1,0 +1,102 @@
+{% extends 'card_collapse.html' %}
+{% block title %}Measurement Tracking{% endblock %}
+{% block body %}
+    {% include "run/expected_measurement_tracking.html" %}
+    <hr>
+    <div class="container mt-4">
+        {% for wafer, wafer_stats in material_count_mapping.items() %}
+            <div class="card border-light mb-3 shadow-sm">
+                <div class="card-body p-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="mb-0">{{ wafer }}</h6>
+                        <small class="text-muted">{{ wafer_stats.actual }}/{{ wafer_stats.expected }} expected measurements</small>
+                        <button class="btn btn-sm btn-outline-primary"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#dies-{{ loop.index }}">
+                            <i class="fas fa-eye me-1"></i> Inspect Dies
+                        </button>
+                    </div>
+                    <!-- Wafer-Level Progress Bar -->
+                    {% set expected = wafer_stats.expected | int %}
+                    {% set actual = wafer_stats.actual | int %}
+                    {% if expected > 0 %}
+                        {% if actual == 0 %}
+                            <div class="progress" style="height: 12px;">
+                                <div class="progress-bar bg-secondary"
+                                     style="width: 100%"
+                                     title="0 of {{ expected }} received"></div>
+                            </div>
+                        {% elif actual < expected %}
+                            <div class="progress" style="height: 12px;">
+                                <div class="progress-bar bg-primary text-dark"
+                                     style="width: {{ 100 * actual / expected }}%"
+                                     title="{{ actual }} of {{ expected }} received"></div>
+                            </div>
+                        {% elif actual > expected %}
+                            <div class="progress" style="height: 12px;">
+                                <div class="progress-bar bg-danger"
+                                     style="width: {{ 100 * actual / expected }}%"
+                                     title="{{ actual }} of {{ expected }} received"></div>
+                            </div>
+                        {% else %}
+                            <div class="progress" style="height: 12px;">
+                                <div class="progress-bar bg-success"
+                                     style="width: 100%"
+                                     title="All {{ expected }} received"></div>
+                            </div>
+                        {% endif %}
+                    {% elif expected == 0 and actual > 0 %}
+                        <div class="progress" style="height: 12px;">
+                            <div class="progress-bar bg-danger"
+                                 style="width: 100%"
+                                 title="No expected measurements"></div>
+                        </div>
+                    {% else %}
+                        <div class="progress" style="height: 12px;">
+                            <div class="progress-bar bg-secondary"
+                                 style="width: 100%"
+                                 title="No expected measurements"></div>
+                        </div>
+                    {% endif %}
+                    <!-- Die-Level Details -->
+                    <div class="collapse mt-3" id="dies-{{ loop.index }}">
+                        <ul class="list-group list-group-flush">
+                            {% for die_id, die_stats in wafer_stats.dies.items() %}
+                                {% set e = die_stats.expected | int %}
+                                {% set a = die_stats.actual | int %}
+                                {% if e > 0 and a >=0 %}
+                                    {% set p = (100 * a / e) %}
+                                {% else %}
+                                    {% set p = 100 %}
+                                {% endif %}
+                                {% if a == 0 %}
+                                    {% set bar_class = "bg-secondary" %}
+                                {% elif a < e %}
+                                    {% set bar_class = "bg-primary text-dark" %}
+                                {% elif a > e %}
+                                    {% set bar_class = "bg-danger" %}
+                                {% else %}
+                                    {% set bar_class = "bg-success" %}
+                                {% endif %}
+                                <li class="list-group-item">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <span>{{ die_id }}</span>
+                                        <span class="text-muted small">{{ a }}/{{ e }}</span>
+                                    </div>
+                                    <div class="progress" style="height: 8px;">
+                                        <div class="progress-bar {{ bar_class }}"
+                                             role="progressbar"
+                                             style="width: {{ p }}%"
+                                             aria-valuenow="{{ a }}"
+                                             aria-valuemin="0"
+                                             aria-valuemax="{{ e }}"></div>
+                                    </div>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% endblock %}

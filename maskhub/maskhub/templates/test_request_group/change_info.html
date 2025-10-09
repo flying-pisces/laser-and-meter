@@ -1,0 +1,21 @@
+{% extends "card.html" %}
+
+{% block title %}
+    Change Info
+{% endblock %}
+
+{% block body %}
+    <div class="row">
+        <div class="col">
+            Last Updated: {{ obj.updated | dual_time | dash }}
+        </div>
+        <div class="col">
+            By:
+            {% if obj.updated_user %}
+                {{links.link(obj.updated_user)}}
+            {% else %}
+                {{links.link(obj.user)}}
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,9 @@
+<form class="btn btn-sm me-0" method="POST" action="{{ url_for('frontend.dataset_trigger_refresh_measurements', dataset_id=obj.id) }}">
+    <button class="btn btn-sm btn-outline-success" type="submit">
+        <i class="fa fa-redo-alt me-1"></i> Refresh
+    </button>
+</form>
+<a class="btn btn-sm btn-outline-primary me-1" href="{{ url_for('frontend.get_batch_analysis_drilldown_prompt', dataset_id=obj.id) }}">
+    <i class="fas fa-chart-line me-1"></i>
+    Trigger Die Analyses
+</a>

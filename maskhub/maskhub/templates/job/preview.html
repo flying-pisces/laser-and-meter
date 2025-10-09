@@ -1,0 +1,82 @@
+{% extends "search/preview.html" %}
+
+{% block icon %}
+<i class="fas fa-cog text-muted me-1"></i>
+{% endblock %}
+
+{% block name %}
+{{ obj.description | longname }}
+{% endblock %}
+
+{% block description %}
+{% endblock %}
+
+{% block id %}
+<tt>{{ obj.id }}</tt>
+{% endblock %}
+
+{% block children %}
+<b class="me-2">
+    <tt>{{ obj.status.upper() }}</tt>
+</b>
+{% if obj.status == "Finished" %}<i class="fa fa-check-circle  text-success"></i>{% endif %}
+{% if obj.status == "Queued" %}<i class="fa fa-clock  text-secondary"></i>{% endif %}
+{% if obj.status == "Deferred" %}<i class="fa fa-pause-circle  text-secondary"></i>{% endif %}
+{% if obj.status == "Started" %}<i class="fa fa-play-circle  text-primary"></i>{% endif %}
+{% if obj.status == "Failed" %}<i class="fa fa-times-circle  text-danger"></i>{% endif %}
+{% endblock %}
+
+{% block breadcrumb %}
+    {% for key, value in obj.meta.items() %}
+        {% if not key in ["progress", "message"] %}
+            &nbsp; | &nbsp; <tt>{{key}}: {{value}}</tt>
+        {% endif %}
+    {% endfor %}
+{% endblock %}
+
+{% block thumbnail %}
+<div class="d-flex align-items-center">
+    {% if roles.ADMIN in current_user_roles() %}
+        <div class="btn-group" role="group">
+            {% with url=url_for('api.job', id=obj.id, command='delete') %}
+                {# TODO: would be better to issue HTMX event, not working tho #}
+                <button type="button" 
+                        class="btn btn-sm btn-light" 
+                        onclick="fetch('{{url}}', 
+                        {method:'POST', headers: {'X-API-KEY': api_key}}).then(location.reload())">
+                  <i class="fa fa-trash"></i>
+                </button>
+            {% endwith %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block info %}
+    <div>
+        {{ obj.meta.message }}
+    </div>
+
+    {% if obj.status == 'Failed' %}
+        <div class="my-2">
+            <b>Args:</b> <tt>{{ obj.data }}</tt>
+        </div>
+        {% with uid = uuid() %}
+            <div id="{{ uid }}" class="job-error mt-3"><tt>{{ obj.exc_info.strip() if obj.exc_info else "" }}</tt></div>
+        {% endwith %}
+    {% else %}
+        <div class="progress mt-2" style="height: 10px">
+            {% if obj.status == "Finished" %}
+            <div class="progress-bar bg-success" style="width: {{obj.meta.progress}}%" role="progressbar"></div>
+            {% else %}
+            <div class="progress-bar" style="width: {{obj.meta.progress}}%" role="progressbar"></div>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    {% if obj.status == "Finished" and obj.ended_at %} 
+        <div class="text-muted small">
+            Stopped at {{ obj.ended_at | human_time }}
+        </div>
+    {% endif %}
+{% endblock %}

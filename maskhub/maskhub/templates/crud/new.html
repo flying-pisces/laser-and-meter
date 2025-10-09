@@ -1,0 +1,27 @@
+{% extends 'maskhub.html' %}
+
+{% block title %}
+    New {{ crud.model_name | desql }}
+{% endblock %}
+
+{% block breadcrumb %}
+{% endblock %}
+
+{% block body %}
+    <div class="card mb-5 mt-5">
+        <div class="card-header">
+        New {{ crud.model_name | desql }}
+        </div>
+        <div class="card-body mt-0 pt-1 mb-0 pb-2">
+            <form class="form form-horizontal pb-3 mt-3 mx-0 px-0" method="post" role="form" enctype="multipart/form-data">
+              {{ form.hidden_tag() }}
+              {% set button_map = {"submit": "primary btn-block"} %}
+              {% for field in form %}
+                {% if not bootstrap_is_hidden_field(field) -%}
+                    {{ wtf.form_field(field, button_map=button_map, parent=obj) }}
+                {% endif %}
+              {% endfor %}
+            </form>
+            </div>
+    </div>
+{% endblock %}

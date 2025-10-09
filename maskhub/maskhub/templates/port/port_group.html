@@ -1,0 +1,49 @@
+{% extends "card.html" %}
+{% block title %}
+    Port Groups
+{% endblock %}
+
+{% block body %}
+    {% for port_group_name, ports in port_group_data.items() %}
+        <div class="row justify-content-between">
+            <div class="col-lg">
+                <div class="row">
+                    <div class="col">
+                        {{ links.icon("port") }}
+                        {% if port_group_name %}
+                            {{ port_group_name }}
+                        {% else %}
+                            Null
+                        {% endif %}
+                    </div>    
+                </div>    
+                <div class="row">
+                    <div class="col-auto small text-muted">
+                        {% if ports|length > 1 %}
+                            <a href="{{ url_for('frontend.port_search', subdie_id=obj.id, port_group_name='"'+port_group_name+'"') }}">{{ ports|length }} ports</a>
+                        {% else %}
+                            <a href="{{ url_for('frontend.port_search', subdie_id=obj.id, port_group_name='"'+port_group_name+'"') }}">{{ ports|length }} port</a>
+                        {% endif %}
+                    </div>
+                </div>
+                    <button class="btn btn-sm btn-outline-primary btn-block mt-2" type="button" data-bs-toggle="collapse" data-bs-target="#showPorts_{{loop.index}}">
+                        Show ports
+                      </button>
+                    <div class="collapse mt-2" id="showPorts_{{loop.index}}">
+                        {% for port in ports %}
+                            <div class="row-auto">
+                                {{ links.link(port) }}
+                            </div>
+                        {% endfor %} 
+                    </div>
+                <div class="mt-4">
+                    <hr>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+    <div class="text-center">
+        •
+    </div>
+    
+{% endblock %}

@@ -1,0 +1,7 @@
+{% if roles.ADMIN in current_user_roles() %}
+<div class="btn-group">
+    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('frontend.runs_merge')}} ">
+        <i class="fa fa-code-branch me-1"></i> Merge Runs
+    </a>
+</div>
+{% endif %}

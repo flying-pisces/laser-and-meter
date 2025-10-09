@@ -1,0 +1,77 @@
+{% extends 'card.html' %}
+{% block title %}Material{% endblock %}
+{% block body %}
+    <table class="table">
+        <tr>
+            <td style="width:10%">Mask</td>
+            <td style="width:30%">{{ links.link(obj.mask) }}</td>
+            <td style="width:30%"></td>
+            <td style="width:30%"></td>
+        </tr>
+    </tr>
+    <td>Validation Lot Name</td>
+    {% if form_data.get("material") %}
+        <td>{{ form_data['material']['lot_objective'] }}</td>
+    {% elif form_data.get("material_details") %}
+        <td>{{ form_data['material_details']['lot_description'] }}</td>
+    {% endif %}
+    <td></td>
+    <td></td>
+</tr>
+<tr>
+    <td>Vendor Lot ID</td>
+    {% if form_data.get("material") %}
+        <td>{{ form_data['material']['lot_id'] }}</td>
+    {% elif form_data.get("material_details") %}
+        <td>{{ form_data['material_details']['lot_id'] }}</td>
+    {% endif %}
+    <td></td>
+    <td></td>
+</tr>
+{% if form_data.get("material") %}
+    <tr>
+        <td>Layer</td>
+        <td>{{ form_data['material']['layer'] }}</td>
+        <td></td>
+        <td></td>
+    </tr>
+    <tr>
+        <td>Shipping</td>
+        <td>{{ form_data['shipping']['arrival'] | local_date }}</td>
+        <td></td>
+        <td></td>
+    </tr>
+{% elif form_data.get("material_details") %}
+    {% if form_data['material_details'].get('arrival') %}
+        <tr>
+            <td>Shipping</td>
+            <td>{{ form_data['material_details']['arrival'] | local_date }}</td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>Tracking ID</td>
+            <td class="text-muted">{{ form_data['material_details']['tracking_id'] }}</td>
+            <td></td>
+            <td></td>
+        </tr>
+    {% endif %}
+{% endif %}
+{% if form_data['test_type'] == 'Die' %}
+    <tr>
+        <td>Chip to Test</td>
+        <td colspan="3">{{ teg_description }}</td>
+        <td></td>
+        <td></td>
+    </tr>
+{% endif %}
+<tr>
+    <td>Dies to Test</td>
+    <td colspan="3">{{ dies }}</td>
+    <td></td>
+    <td></td>
+</tr>
+</table>
+<div hx-get="{{ url_for('frontend.display_mes_carriers', testrequest_id=obj.id) }}"
+     hx-trigger="load"></div>
+{% endblock %}

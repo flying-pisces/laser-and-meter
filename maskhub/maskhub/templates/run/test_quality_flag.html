@@ -1,0 +1,27 @@
+{% set flags=obj.test_quality_flags %}
+{% if flags %}
+    {% extends "card.html" %}
+
+    {% block classes %}
+        alert-warning
+    {% endblock %}
+
+    {% block body %}
+        <div class="row align-items-center">
+            <div class="col-auto lead pe-0 py-0">
+                <i class="fas fa-flag"></i> 
+            </div>
+            <div class="col">
+                <strong>This run was flagged by T&M: </strong>
+                {% for flag in flags.split(",") %}  
+                    {{ flag }}.
+                {% endfor %}
+                {% if 'Other' in flags %}
+                    <div>
+                        Please refer to the run description for details.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    {% endblock %}
+{% endif %}

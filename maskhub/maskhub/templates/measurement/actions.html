@@ -1,0 +1,114 @@
+{% extends 'card.html' %}
+{% import 'macros.html' as macros %}
+
+{% block body %}
+<div class="row">
+    <div class="col">
+        {% if obj.meta.get("tag") %}
+            <span class="badge bg-secondary">
+                <i class="fas fa-tag me-1"></i>
+                {{ obj.meta.get("tag") }}
+            </span>
+        {% endif %}
+
+        {{- obj.type }} (<tt>{{- obj.format -}}</tt>
+        {%- if size != -1 -%}, {{ "{:,.2f}".format(size/(1024*1024)) -}} MB{%- endif %})
+        measured on 
+        {{ links.link(obj.teststation) -}}.
+        {% if obj.is_por %}
+            Plan-of-record.
+        {% endif %}
+        {% if duration %}
+            Executed in ~{{ duration.seconds }} seconds.
+        {% endif %}
+
+        <hr/>
+
+        {%- if obj.meta.get("operator") %}
+            Operator: {{ obj.meta.get("operator") | dash -}}.
+            <hr/>
+        {%- endif -%}
+
+        Run: {{ links.link(obj.run) }}
+        {{ macros.slash() }}
+        {% if obj.device %}
+            Mask: {{links.link(obj.device.cell.mask)}}
+            {{ macros.slash() }}
+            Device: {{ links.link(obj.device) }}
+            {% if obj.device.cell.description %}
+                <span class="text-muted">({{ obj.device.cell.description }})</span>
+                {% endif %}
+            {% if obj.die and obj.device %}
+                <br/>
+                <div class="mt-2">
+                    <a href="{{ url_for('frontend.measurement_search', device_id=obj.device.id, die_id=obj.die.id) }}" target="_blank">
+                        More measurements
+                    </a> on device and die
+                </div>
+                {% endif %}
+        {% elif obj.subassembly %}
+            Subassembly: {{ links.link(obj.subassembly) }} 
+            {% if obj.subassembly.subassembly_request.description %}
+            <span class="text-muted">({{ obj.subassembly.subassembly_request.description }})</span>
+            {% endif %}
+        {% endif %}
+
+        {% if obj.die %}
+            <hr/>
+                Lot: {{ links.link(obj.die.wafer.lot) }} 
+                {{ macros.slash() }}
+                Wafer: {{ links.link(obj.die.wafer) }} 
+                {{ macros.slash() }}
+                Die: {{ links.link(obj.die) }} 
+        {% endif %}
+            <hr/>
+        {% if obj.subassembly %}
+            <hr/>
+            Project: {{links.link(obj.run.project)}}
+            {{ macros.slash() }}
+            SAR: {{ links.link(obj.subassembly.subassembly_request) }} 
+            {% if obj.optical_path %}
+                {{ macros.slash() }}
+                Optical Path: {{ links.link(obj.optical_path) }} 
+            {% endif %}
+            <hr/>
+        {% endif %}
+        
+        {% if obj.is_por %}
+            <form class="btn btn-sm px-0" method="POST" action="{{ url_for("frontend.measurement_mark_not_por", measurement_id=obj.id) }}">
+                <button class="btn btn-sm btn-outline-secondary" type="submit">
+                    <i class="far fa-star me-1"></i> Mark as not POR
+                </button>
+            </form>
+        {% else %}
+            <form class="btn btn-sm px-0" method="POST" action="{{ url_for("frontend.measurement_mark_por", measurement_id=obj.id) }}">
+                <button class="btn btn-sm btn-outline-secondary" type="submit">
+                    <i class="fa fa-star me-1"></i> Mark as POR
+                </button>
+            </form>
+        {% endif %}
+
+        {% if not obj.is_bad %}
+            <form class="btn btn-sm px-0" method="POST" action="{{ url_for("frontend.measurement_mark_bad", measurement_id=obj.id) }}">
+                <button class="btn btn-sm btn-outline-danger" type="submit">
+                    <i class="fas fa-thumbs-down me-1"></i> Mark as bad
+                </button>
+            </form>
+        {% endif %}
+    </div>
+    {% if obj.device %}
+        <div class="col-auto text-center">
+            {% if obj.die %}
+                {% if obj.device.device_groups %}
+                    <a href="{{ links.link_url(obj.die.wafer, device=obj.device.id, device_group=obj.device.device_groups[0].id) }}" class="me-2">
+                        <img src="{{ url_for('frontend.die_minimap', die_id=obj.die.id) }}" height=100px> <br/>
+                    </a>
+                {% else %}
+                    <img src="{{ url_for('frontend.die_minimap', die_id=obj.die.id) }}" height=100px> <br/>
+                {% endif %}
+            {% endif %}
+            <img src="{{ url_for('frontend.device_minimap', device_id=obj.device.id, width=80) }}" height=70px>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

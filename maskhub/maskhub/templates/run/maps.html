@@ -1,0 +1,10 @@
+{% for wafer, dies in data.items() %}
+    <div style="display: inline-block" class="text-center pe-2 pt-2">
+        <a href="{{ links.link_url(wafer) }}" class="text-center small">
+            <img height=80px src="{{ url_for('frontend.wafer_minimap', wafer_id=wafer.id, dies=dies) }}">
+            <div>
+                <tt>{{ wafer.name }}</tt>
+            </div>
+        </a>
+    </div>
+{% endfor %}

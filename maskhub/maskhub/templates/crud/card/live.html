@@ -1,0 +1,3 @@
+<div class="live-card" hx-get="{{ active_card.get_url(obj.id) }}" hx-trigger="every 10s" hx-swap="innerHTML settle:200ms">
+    {% include active_card.template %}
+</div>

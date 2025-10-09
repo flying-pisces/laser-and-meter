@@ -1,0 +1,9 @@
+<code class="mx-1">
+    <a href="{{ url_for('frontend.run_runfile_tab', run_id=run.id)}}" 
+       style="color: black"
+       data-bs-toggle="tooltip"
+       data-bs-placement="top"
+       title="Runfile ID">
+        {{- runfile_hash[:8] -}}
+    </a>
+    <i class="fas fa-circle" style="color: #{{ runfile_hash[:6] }};"></i></code>

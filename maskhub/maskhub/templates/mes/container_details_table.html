@@ -1,0 +1,35 @@
+<div>
+    <div class="overflow-x-scroll">
+        <table class="table mt-2"
+               data-toggle="table"
+               data-sort-class="table-active"
+               data-sortable="true">
+            <thead>
+                <tr>
+                    <th scope="col" data-sortable="true">Container Name</th>
+                    <th scope="col" data-sortable="true">Container Location</th>
+                    <th scope="col" data-sortable="true">Carrier Name</th>
+                    <th scope="col" data-sortable="true">Carrier Location</th>
+                    <th scope="col" data-sortable="true">Workflow Name</th>
+                    <th scope="col" data-sortable="true">Workflow Step</th>
+                    <th scope="col" data-sortable="true">Status</th>
+                    <th scope="col" data-sortable="true">Slot</th>
+                    <th scope="col" data-sortable="true">Fab</th>
+                    <th scope="col" data-sortable="true">Product</th>
+                    <th scope="col" data-sortable="true">VendorLotID</th>
+                    <th scope="col" data-sortable="true">VendorSN</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if container_details_dic | is_dict %}
+                    {% for container, details in container_details_dic.items() %}
+                        <tr>
+                            <td>{{ container }}</td>
+                            {% for i in range(details|length) %}<td>{{ details[i] }}</td>{% endfor %}
+                        </tr>
+                    {% endfor %}
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>

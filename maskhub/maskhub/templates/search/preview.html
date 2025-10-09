@@ -1,0 +1,125 @@
+{% import 'macros.html' as macros %}
+
+{#
+---------------------------------------------------------------------
+| Icon, Name                                              | ID      |
+---------------------------------------------------------------------
+| Description                                         |             |
+| Location                                            |             |
+| Timestamp / last_updated                            |             |
+------------------------------------------------------|             |
+|                           |                         |  Status     |
+| Information               |   Image                 |             |
+|                           |                         |             |
+---------------------------------------------------------------------
+| Breadcrumb                | Counts                                |
+---------------------------------------------------------------------
+#}
+
+{% set has_buttons = True if self.buttons() else False %}
+
+<div class="row d-flex align-items-center search-row">
+    {% if has_buttons %}
+        <div class="col" style="border-right:1px solid #eeeeee">
+    {% else %}
+        <div class="col">
+    {% endif %}
+        {# Icon, Name and ID #}
+        <div class="row justify-content-between">
+            <div class="col-lg">
+                {% block icon %}
+                    {{ links.icon(obj.model_name) }}
+                {% endblock %}
+                {% block name %}
+                    {% if obj.name %}
+                        <a href="{{ links.link_url(obj) }}">{{ obj.name | truncate(100) }}</a>
+                    {% endif %}
+                {% endblock %}
+            </div>
+
+            <div class="col-sm-auto small text-muted">
+                <div style="display: inline-block; padding-right: 0.5em">
+                    {% block badges %}
+                    {% endblock %}
+                </div>
+                {% block id %}
+                    {% if obj.id %}
+                        <a class="text-muted" href="{{ links.link_url(obj) }}">#{{ obj.id }}</a>
+                    {% endif %}
+                {% endblock %}
+            </div>
+        </div>
+
+        {# Description, other information, images #}
+        <div class="row">
+            <div class="col">
+                <div class="row">
+                    <div class="col small">
+                        {% block description %}
+                            {% if obj.description %}
+                                <div class="mkdown-inline">
+                                    {{ obj.description | mkdown }}
+                                </div>
+                            {% endif %}
+                        {% endblock %}
+                        {% block location %}
+                            {% if obj.x is defined %}
+                                <div class="text-muted mkdown-inline">
+                                    Location: {{ obj.x }}, {{ obj.y }}
+                                </div>
+                                {% endif %}
+                        {% endblock %}
+                        {% block timestamp %}
+                            {% if obj.timestamp %}
+                                <div class="text-muted">
+                                    {{ obj.timestamp | dual_time }}
+                                </div>
+                            {% endif %}
+                        {% endblock %}
+                        {% if obj.last_updated %}
+                            {# TODO: should rename to timestamp #}
+                            <div class="text-muted">
+                                Last updated: {{ obj.last_updated | local_time }} ({{obj.last_updated | human_time}})
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col pe-0 small">
+                        {% block info %}
+                        {% endblock %}
+                    </div>
+                    <div class="col-auto text-center">
+                        {% block images %}
+                        {% endblock %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-auto d-flex justify-content-between pe-4">
+                {% block thumbnail %}
+                {% endblock %}
+            </div>
+        </div>
+
+
+        {# Breadcrumb and children #}
+        <div class="row mt-2">
+            <div class="col small d-flex align-items-center">
+                {% block breadcrumb %}
+                    {{ links.breadcrumb(obj, include_obj=False) }}
+                {% endblock %}
+            </div>
+
+            <div class="col-auto small d-flex align-items-center justify-content-end">
+                {% block children %}
+                {% endblock %}
+            </div>
+        </div>
+    </div>
+    {% if has_buttons %}
+        <div class="col-auto pe-3">
+            {% block buttons %}
+            {% endblock %}
+        </div>
+    {% endif %}
+</div>

@@ -1,0 +1,53 @@
+<div style="display: flex;
+            flex-wrap: wrap"
+     hx-get="{{ url_for('frontend.test_station_dashboard_body', limit=100 if request.endpoint == 'frontend.test_station_dashboard' else 20) }}"
+     hx-trigger="every 20s">
+    {% for obj in teststations %}
+        {% set color = "secondary" if obj.code|abs == obj.code else "danger" %}
+        {% if obj.code|abs == obj.code and obj.status in ["RUNNING", "STARTED"] %}
+            {% set color = "success" %}
+        {% endif %}
+        <div class="teststation-dashboard-block alert-{{ color }}">
+            <div>
+                <div>
+                    <tt class="lead">{{ links.link(obj) }}</tt>
+                </div>
+                {% if obj.status %}
+                    <tt>
+                        {{ obj.status }}
+                    </tt>
+                    <span class="small">{{ obj.last_updated | human_time }}</span>
+                {% endif %}
+                {% if obj.version %}<div class="small text-muted">Software v{{ obj.version }}</div>{% endif %}
+                {% if latest_measurements and obj.id in latest_measurements %}
+                    {% with measurement = latest_measurements[obj.id] %}
+                        <div class="small">
+                            {% if measurement.run %}{{ links.link(measurement.run.project) if measurement }}{% endif %}
+                        </div>
+                        {% if measurement.device %}
+                            <div class="small">{{ links.link(measurement.device) }}</div>
+                            <div class="small">
+                                {{ links.link(measurement.die.wafer.lot) }} /
+                                {{ links.link(measurement.die.wafer) }}
+                            </div>
+                            <div class="small">{{ measurement.meta.get("operator") }}</div>
+                            <div class="small mkdown-inline" style="min-height: 1em">
+                                {{ (measurement.device.cell.description or "-" ) | truncmid(30) }}
+                            </div>
+                        {% elif measurement.subassembly %}
+                            <div class="small">{{ links.link(measurement.subassembly) }}</div>
+                            <div class="small">{{ links.link(measurement.subassembly.subassembly_request) }}</div>
+                            <div class="small mkdown-inline" style="min-height: 1em">
+                                {{ (measurement.subassembly.subassembly_request.description or "-" ) | truncmid(30) }}
+                            </div>
+                        {% endif %}
+                    {% endwith %}
+                {% endif %}
+                <div class="small text-muted" style="min-height: 3em">
+                    <a hx-get="{{ url_for('frontend.test_station_mes_status', test_station_id=obj.id) }}"
+                       hx-trigger="load">Loading...</a>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+</div>

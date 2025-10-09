@@ -1,0 +1,72 @@
+{% extends "card.html" %}
+
+{% block title %}
+List of all steps in the request. Click on a row to go to the station's queue at that step.
+<br><br>
+<strong>
+    Note: this table will be removed in an upcoming version. All of this information and more is now in the Steps tab
+</strong>
+{% endblock %}
+
+
+{% block body %}
+    <script type="text/javascript">
+        jQuery(document).ready(function () {
+            jQuery(document).on("click", "tr[data-href]", function() {
+                window.location.href = jQuery(this).attr('data-href');
+             });
+        });
+    </script>
+    <table class="table table-sm mt-2">
+        <tr>
+            <th style="width:6%;vertical-align:bottom">
+                Step number
+            </th>
+            <th style="width:6%;vertical-align:bottom">
+                Step ID
+            </th>
+            <th style="width:16%;vertical-align:bottom">
+                Status
+            </th>
+            <th style="width:10%;vertical-align:bottom">
+                Tool
+            </th>
+            <th style="width:30%;vertical-align:bottom" class="wrappable">
+                Recipe
+            </th>
+            <th style="width:31%;vertical-align:bottom" class="wrappable">
+                Instructions
+            </th>
+        </tr>
+        {% for step in steps %}
+            {% if "completed" in step.status_code.lower() or "moved" in step.status_code.lower() %}
+                {% set bg_color = '#aaaaaa' %}
+            {% elif "waiting" in step.status_code.lower() %}
+                {% set bg_color = '#ffd580' %}
+            {% else %}
+                {% set bg_color = '#98fb98' %}
+            {% endif %}
+                <tr style="cursor:hand;cursor:pointer" id={{step.id}} data-href="{{url_for('frontend.metrologystation_queue', metrologystation_id=step.station.id, _anchor=step.id | string)}}">
+                <td style="background-color:{{bg_color}};">
+                    {{ loop.index0 + 1 }}
+                </td>
+                <td style="background-color:{{bg_color}};">
+                    {{ step.id }}
+                </td>
+                <td style="background-color:{{bg_color}};">
+                    {{ step.status_code }}
+                </td>
+                <td style="background-color:{{bg_color}};">
+                    {{ step.station_name }}
+                </td>
+                <td style="background-color:{{bg_color}};">
+                    {{ step.recipe }}
+                </td>
+                <td style="background-color:{{bg_color}};">
+                    {{ step.instruction }}
+                </td>
+            </tr>
+        {% endfor %}
+    </table>
+    <hr/>
+{% endblock %}

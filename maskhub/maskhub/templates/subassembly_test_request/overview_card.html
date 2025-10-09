@@ -1,0 +1,46 @@
+{% extends "card.html" %}
+
+{% block title %}
+    Overview
+{% endblock %}
+
+{% block buttons %}
+    {% if current_user().name | is_subsystem_contact %}
+        <button type="button" class="btn btn-sm btn-outline-success" data-bs-toggle="modal" data-bs-target="#ApproveSubassemblyTestRequestModal">
+            <i class="fa fa-thumbs-up me-2"></i>Approve
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#RejectSubassemblyTestRequestModal">
+            <i class="fa fa-thumbs-down me-2"></i>Reject
+        </button>
+        {% include "subassembly_test_request/modals.html" %}
+    {% endif %}
+{% endblock %}
+
+{% block body %}
+    <div class="row">
+        <div class="col me-1">
+            {{ macros.autocol("Priority", obj.priority.upper()) }}
+        </div>
+        <div class="col me-1">
+            {{ macros.autocol("Due Date", obj.need_by_date | human_date) }}
+        </div>
+        <div class="col me-1">
+            {{ macros.autocol("Subsystem Contact", obj.subsystem_contact.name, obj.subsystem_contact.username, url=url_for('frontend.maskhubuser', maskhubuser_id=obj.subsystem_contact.id)) }}
+        </div>
+        <div class="col me-1"></div>
+    </div>
+    <div class="row mt-4">
+        <div class="col me-1">
+            {{ macros.autocol("Requested Date", obj.created_date | human_time, obj.created_date | local_time) }}
+        </div>
+        <div class="col me-1">
+            {{ macros.autocol("Requested By", obj.maskhub_user.name, obj.maskhub_user.username, url=url_for('frontend.maskhubuser', maskhubuser_id=obj.maskhub_user.id)) }}
+        </div>
+        <div class="col me-1">
+            {{ macros.autocol("Last Updated Date", obj.updated_date | human_time, obj.updated_date | local_time) }}
+        </div>
+        <div class="col me-1">
+            {{ macros.autocol("Last Updated By", obj.updated_maskhub_user.name, obj.updated_maskhub_user.username, url=url_for('frontend.maskhubuser', maskhubuser_id=obj.updated_maskhub_user.id)) }}
+        </div>
+    </div>
+{% endblock %}

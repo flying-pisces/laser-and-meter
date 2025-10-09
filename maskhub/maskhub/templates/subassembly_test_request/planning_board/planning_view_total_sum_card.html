@@ -1,0 +1,10 @@
+{% extends 'card.html' %}
+
+{% block body %}
+    <div class="row">
+        {{ macros.autocol("Total Subassembly Test Requests", aggregated_values[0]) }}
+        {{ macros.autocol("Total Subassemblies", aggregated_values[1]) }}
+        {{ macros.autocol("Avg. Hrs for Review", aggregated_values[2]) }}
+        {{ macros.autocol("Avg. Hrs to Completion", aggregated_values[3]) }}
+    </div>
+{% endblock %}

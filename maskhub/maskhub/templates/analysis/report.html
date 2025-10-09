@@ -1,0 +1,40 @@
+{% extends 'card.html' %}
+
+{% block title %} {{ name }} {% endblock %}
+
+{% block body %}
+    <div class="row m-2 flex-nowrap">
+        <table class="table table-sm table-hover small">
+            <thead>
+                <tr class="small">
+                    <th>Key</th>
+                    <th>Value</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for key, value in sub_obj["config"].items() %}
+                    <tr class="small">
+                        <td width="40%">
+                            <tt>{{ key }}</tt>
+                        </td>
+                        <td>
+                            <tt>{{ value | wafermap_format | details }}</tt>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% for flag, df in sub_obj["other_tables"].items()%}
+          {% if df | is_dataframe %}
+              <div class="d-inline-flex align-items-center m-2">
+                  <i class="fa fa-flag" aria-hidden="true" style="color: #ed7140;"></i>
+                  <span class="ms-2">{{flag}}</span>
+              </div>
+              <div class="m-2" style="overflow: auto; max-height: 60vh;">
+                  <div class="table-responsive small">{{ df | to_dataframe_html | safe }}</div>
+              </div>
+          {% endif %}
+    {% endfor %}
+
+{% endblock %}

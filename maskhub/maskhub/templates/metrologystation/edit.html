@@ -1,0 +1,25 @@
+{% extends "card.html" %}
+{% import "bootstrap/wtf.html" as wtf %}
+
+
+{% block body %}
+    {% block form %}
+    <form class="form form-horizontal" action="{{ url_for('frontend.metrologystation_edit_form', metrologystation_id=obj.id) }}" method="POST" role="form" enctype="multipart/form-data">
+          {{ form.csrf_token }}
+          {% set button_map = {"submit": "primary btn-block"} %}
+          {{ wtf.form_field(form.name, parent=obj) }}
+          {{ wtf.form_field(form.status_code, parent=obj) }}
+          {{ wtf.form_field(form.status, parent=obj) }}
+          <div>
+              <div class="mb-2">Timestamp (defaults to current time)</div>
+              <input type="datetime-local" id="update_time" name="update_time" value="{{ current_time }}" max="{{ current_time }}"/>
+              <select name="timezone" id="timezone" style="height:1.9em">
+                  <option value="America/Los_Angeles">America/Los_Angeles</option>
+              </select>
+          </div>
+          <div class="mb-3 mt-4 w-75 mx-auto">
+              {{ wtf.form_field(form.submit, parent=obj, button_map=button_map, form_type="inline") }}
+          </div>
+        </form>
+    {% endblock %}
+{% endblock %}

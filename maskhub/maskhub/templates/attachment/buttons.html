@@ -1,0 +1,50 @@
+{% include "crud/buttons.html" %}
+
+<a href="{{ url_for('frontend.attachment_download_file', attachment_id=obj.id) }}" class="btn btn-sm btn-outline-primary me-1">
+    <i class="fa fa-download me-1"></i>
+    Download
+</a>
+
+{% if roles.ADMIN in current_user_roles() %}
+    <form class="btn btn-sm pe-0 ps-0" method="POST"">
+        <button class="btn btn-sm btn-outline-danger" type="button" data-bs-toggle="modal"
+        data-bs-target="#confirm_attachment_delete">
+            <i class="fa fa-trash me-1"></i> Delete
+        </button>
+    </form>
+
+    <div class="modal fade" id="confirm_attachment_delete" tabindex="-1" role="dialog"
+        aria-labelledby="confirm_attachment_delete" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="confirm_attachment_delete">Delete Attachment</h5>
+                    <button class="btn btn-sm btn-secondary close" data-bs-dismiss="modal" aria-label="Close" form>
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="col small">
+                        <p>
+                            Are you sure you want to delete 
+                            <b>
+                                {{ obj.model_name | title }} 
+                                {{obj.name}}?
+                            </b>
+                        </p>
+                        <p class="alert alert-warning">
+                            <i class="fas fa-skull me-2"></i> This action cannot be undone.
+                        </p>           
+                    </div>
+                    <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-bs-dismiss="modal">Cancel</button>
+                    <form class="btn btn-sm pe-0 ps-0" method="POST"
+                    action="{{ url_for('frontend.attachment_delete', attachment_id=obj.id) }}">
+                            <button type="submit" class="btn btn-danger" id="confirm">Delete</button>
+                    </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endif %}

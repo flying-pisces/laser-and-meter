@@ -1,0 +1,11 @@
+{% extends "card.html" %}
+
+{% block title %}
+    {{ key }}
+{% endblock %}
+
+{% block body %}
+    <a href="{{ url_for('frontend.analysis_supplementary_plot', analysis_id=obj.id, plot_name=value) }}">
+        <img src="{{ url_for('frontend.analysis_supplementary_plot', analysis_id=obj.id, plot_name=value) }}" alt="Error loading image" style="max-width: 100%;"/>
+    </a>
+{%endblock%}

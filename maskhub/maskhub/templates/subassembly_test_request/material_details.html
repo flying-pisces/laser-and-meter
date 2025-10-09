@@ -1,0 +1,32 @@
+{% extends "card.html" %}
+
+{% block title %}
+    Material Details
+{% endblock %}
+
+{% block body %}
+    {% set subassembly_definition = obj.subassemblies[0].subassembly_request.subassembly_definition %}
+    <div class="row">
+        <div class="col me-1">
+            {{ macros.autocol("Total Subassemblies to Test", obj.subassemblies | length) }}
+        </div>
+        <div class="col me-1">
+            {{ macros.autocol("Subassembly Definition", subassembly_definition.name, url=url_for('frontend.subassemblydefinition', subassemblydefinition_id=subassembly_definition.id)) }}
+        </div>
+        <div class="col me-1"></div>
+    </div>
+    <hr>
+    {% for sa in obj.subassemblies %}
+        <div class="row mt-2">
+            <div class="col me-1">
+                {{ macros.autocol("Subassembly", sa.name, url=url_for('frontend.subassembly', subassembly_id=sa.id)) }}
+            </div>
+            <div class="col me-1">
+                {{macros.autocol("Workflow Step", subassembly_workflow_step_mapping[sa.name])}}
+            </div>
+            <div class="col me-1">
+                {{ macros.autocol("Subassembly Request", sa.subassembly_request.name, url=url_for('frontend.subassemblyrequest', subassemblyrequest_id=sa.id)) }}
+            </div>
+        </div>
+    {% endfor %}
+{% endblock %}

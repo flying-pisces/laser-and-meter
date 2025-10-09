@@ -1,0 +1,11 @@
+{% extends "search/preview.html" %}
+{% block name %}
+    {{ obj.parent.name | longname }}
+    &rarr;
+    {{ obj.cell.name | longname }}
+{% endblock %}
+
+{% block info %} 
+    Rotation: {{ obj.rotation }}<br/>
+    Reflection : {{ obj.x_reflection }}
+{% endblock %}

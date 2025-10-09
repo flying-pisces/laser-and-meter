@@ -1,0 +1,7 @@
+<div class="text-muted mkdown-inline inline-edit"
+    hx-get="{{ crud.url('edit_description', obj_id=obj.id) }}" 
+    hx-trigger="click"
+    hx-target="#crud-description"
+    hx-swap="innerHTML swap:200ms">
+    {{ crud.description(obj) | mkdown }}
+</div>

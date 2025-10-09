@@ -1,0 +1,56 @@
+{% extends 'card.html' %}
+{% block body %}
+    <div class="row">
+        <div class="col">
+            {% if masks %}
+                <div class="row">
+                    {% if obj.wafer_receive_request %}
+                        {{ macros.autocol("Validation Lot", links.link(obj.wafer_receive_request.validation_lot) ) }}
+                    {% endif %}
+                    {{ macros.autocolobj(obj.lot) }}
+                    {% if obj.wafer_receive_request %}{{ macros.autocol("Request", links.link(obj.wafer_receive_request) ) }}{% endif %}
+                    {{ macros.autocol("Slot", obj.slot) }}
+                    <div class="col-auto">
+                        <div class="small autocol-title">Mask</div>
+                        <div>
+                            {% for mask in masks %}
+                                {{ links.link(mask) }}
+                                <br>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <div class="small autocol-title">Testsite</div>
+                        <div>
+                            {% for mask in masks %}
+                                {% if mask.testsite %}
+                                    {{ links.link(mask.testsite) }}
+                                {% else %}
+                                    <span class="text-muted">&mdash;</span>
+                                {% endif %}
+                                <br>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                <hr />
+            {% endif %}
+            Wafer with {{ counting.link(obj, "die", icon=False) }}.
+            {{ counting.link(obj, "device", icon=False) }} tested across {{ counting.link(obj, "measurement", icon=False) }}.
+            <hr />
+            <a href="{{ url_for('frontend.die_new', wafer_id=obj.id) }}"
+               class="btn btn-sm btn-outline-secondary me-2">
+                <i class="fa fa-plus me-1"></i>
+                Create die
+            </a>
+            <a href="{{ url_for('frontend.wafer_heuristic_report', wafer_id=obj.id) }}"
+               class="btn btn-sm btn-outline-success me-1">
+                <i class="fa fa-download me-1"></i>
+                Heuristic Result Report
+            </a>
+        </div>
+        <div class="col-auto">
+            <img src="{{ url_for('frontend.wafer_minimap', wafer_id=obj.id, width=150) }}">
+        </div>
+    </div>
+{% endblock %}

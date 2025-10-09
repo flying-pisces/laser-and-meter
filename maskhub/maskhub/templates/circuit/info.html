@@ -1,0 +1,26 @@
+{% extends "card.html" %}
+
+{% block title %}
+    Circuit Details
+{% endblock %}
+
+{% block body %}
+<table class="table table-sm table-hover mt-3">
+    {% for column in obj.__class__.__table__.columns %}
+        {% if obj[column.name] %}
+            <tr>
+                <td class="align-middle">
+                    {{ column.name | desql }}
+                </td>
+                <td class="align-middle">
+                    {% if column.type | string == "JSONB" %}
+                        {{ macros.inline_json(obj[column.name]) }}
+                    {% else %}
+                        {{ obj[column.name] | dash }}
+                    {% endif %}
+                </td>
+            </tr>
+        {% endif %}
+    {% endfor %}
+</table>
+{% endblock %}

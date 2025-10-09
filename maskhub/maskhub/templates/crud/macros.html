@@ -1,0 +1,26 @@
+{% macro toggle_form(crud, obj, flag, btn_type, icon, label) -%}
+    {% with url = crud.url("toggle", obj.id, flag=flag) %}
+        <form action="{{ url }}" method=POST style="display: inline-block">
+            <button type="submit" class="btn btn-sm {{ btn_type or 'btn-outline-secondary' }} me-1">
+                <i class="{{ icon }} me-1"></i> {{ label }}
+            </button>
+        </form>
+    {% endwith %}
+{%- endmacro %}
+
+{% macro forbidden(action) -%}
+    <i class="fas fa-exclamation-triangle me-2"></i> 
+    Sorry, you don't have the right permissions to {{ action }} this object.
+    Read more about <a href="https://maskhub.psiquantum.com/docs/account.html#roles">account permissions</a> on Maskhub.
+{%- endmacro %}
+
+{% macro one_button_form(obj, active_card, text, icon=None, class="btn-outline-primary") -%}
+<form class="form form-inline me-1" style="display: inline-block" action="{{ active_card.get_url(obj.id) }}" method="POST">
+    <button class="btn btn-sm {{ class }}" type="submit" action="{{ action }}">
+        {% if icon -%}
+            <i class="fa fa-{{icon}} me-1"></i> 
+        {%- endif %}
+        {{ text }}
+    </button>
+</form>
+{%- endmacro %}

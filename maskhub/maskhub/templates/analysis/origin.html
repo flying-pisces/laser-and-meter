@@ -1,0 +1,42 @@
+{% extends "card.html" %}
+
+{% block body %}
+
+    <div class="row d-flex align-items-center">
+        <div class="col-2">
+            Object properties
+        </div>
+        {% for key in "die", "wafer" %}
+            {{ macros.autocol(key | desql, links.link(obj[key])) }}
+        {% endfor %}
+        {{ macros.autocol("Function", obj.function_name) }}
+    </div>
+
+    <hr/>
+
+    {% for key in "run", "die", "wafer", "lot", "device", "mask" %}
+        {% for target in "output", "parameters" %}
+            {% for plur in "", "s" %}
+                {% with attr = obj[target] %}
+                {% with full_key = "{:}_id{:}".format(key, plur) %}
+                        {% if attr and attr[full_key] %}
+                            <div class="row">
+                                <div class="col-4">
+                                    <tt>{{ target }}.{{ full_key }}</tt> 
+                                </div>
+                                <div class="col small">
+                                    <tt>
+                                    {{ links.lookup(key, attr[full_key]) }}
+                                    </tt>
+                                </div>
+                            </div>
+                            <hr/>
+                        {% endif %}
+                    {% endwith %}
+                {% endwith %}
+            {% endfor %}
+        {% endfor %}
+    {% endfor %}
+
+{% endblock %}
+

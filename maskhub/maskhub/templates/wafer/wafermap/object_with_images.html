@@ -1,0 +1,53 @@
+<div class="wafermap-die {{ 'origin' if x==0 and y==0 else '' }}" 
+     style="background-color: {{ die.get('background_color', 'white') }}"
+     onclick="window.open('{{ die.click_url }}', '_blank');">
+    <div class="wafermap-magnify">
+
+        {# Information about the die #}
+        <div class="wafermap-info my-1">
+            {% if die.metadata_template %}
+                {% include die.metadata_template %}
+                <span class="text-muted mx-2">&middot;</span> 
+            {% endif %}
+            Die {{ x }}, {{ y }}
+        </div>
+
+        {# Images #}
+        {% if die.template %}
+            {% include die.template %}
+        {% else %}
+            {% if die.multiple %}
+                <div class="wafermap-multiple-objects">
+                    {% for object in die.objects[:5] %}
+                        {% if loop.index == 1 %}
+                            <img onerror="this.outerHTML='?'" src="{{ object.img_url }}"/>
+                        {% else %}
+                            <img onerror="this.outerHTML='?'" class="wafermap-additional-image" src="{{ object.img_url }}"/>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            {% else %} 
+                {% with object=die.objects[0] %}
+                    <img onerror="this.outerHTML='?'" src="{{ object.img_url }}"/>
+                    {% if object.timestamp %}
+                        <div class="small text-center mt-1 text-muted">
+                            {{ object.timestamp | human_time }}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+            {% endif %}
+        {% endif %}
+    </div>
+
+    {# An optional badge - e.g. to show heuristic results #}
+    {% if die.badge_template %}
+        {% include die.badge_template %}
+    {% endif %}
+
+    {# Show when there are multiple objects on a die #}
+    {% if die.multiple %}
+        <div class="badge bg-primary extra-object-count">
+            + {{ (die.objects | count) - 1 }}
+        </div>
+    {% endif %}
+</div>

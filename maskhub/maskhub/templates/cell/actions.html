@@ -1,0 +1,32 @@
+{% extends "card.html" %}
+{% block body %}
+<div class="row">
+    <div class="col">
+        {% with devices = obj.devices %}
+            {% if devices %}
+                Instantiated by
+                {% for device in devices %}
+                    {{ links.link(device) }}
+                    {% if loop.revindex == 2 %}
+                    and
+                    {% elif not loop.last -%}
+                    ,
+                    {% endif %}.
+                {% endfor %}
+            {% else %}
+                This cell is not instantiated by any devices.
+            {% endif %}
+        {% endwith %}
+        {% if obj.mask.has_gds and obj.bbox %}
+            Bounding box: {{ macros.render_bounding_box(obj.bbox) }}
+        {% endif %}
+    </div>
+    <div class="col-auto">
+        {% if obj.visible %}
+            {{ crud_macros.toggle_form(crud, obj, "visible", "btn-outline-primary", "fas fa-eye-slash", "Hide from search results") }}
+        {% else %}
+            {{ crud_macros.toggle_form(crud, obj, "visible", "btn-outline-primary", "fas fa-eye", "Show in search results") }}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

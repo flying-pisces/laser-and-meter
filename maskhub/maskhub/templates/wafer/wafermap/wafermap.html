@@ -1,0 +1,60 @@
+{% import "bootstrap/wtf.html" as wtf %}
+{% extends "card.html" %}
+
+{% block div_id %}wafermap_card{% endblock %}
+
+{% block body %}
+
+    {% include "wafer/wafermap/form.html" %}
+
+    {% if colorbar %}
+        <div class="card bg-light mb-2">
+            <div class="card-body">
+                <div id="colorbar">
+                    {{ colorbar | safe }}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="card bg-light">
+        <div class="card-body">
+            <div class="wafermap">
+                {% for y in range(box[1][1], box[0][1]-1, -1) %}
+                    <div class="wafermap-row small">
+                        {% for x in range(box[0][0], box[1][0]+1) %}
+                            {% if (x, y) in wafermap %}
+                                {% with die = wafermap[(x, y)] %}
+                                    {% if die.objects %}
+                                        {% include "wafer/wafermap/object_with_images.html" %}
+                                    {% else %}
+                                        {% include "wafer/wafermap/empty.html" %}
+                                    {% endif %}
+                                {% endwith %}
+                            {% elif test_site and (x, y) in test_site %}
+                                <div class="wafermap-die no-objects">
+                                    {{ x }}, {{ y }}
+                                </div>
+                            {% else %}
+                                <div class="wafermap-die background">
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="text-center text-muted small mt-3">
+                <div><b>NOTCH</b></div>
+                <i class="fas fa-arrow-down"></i>
+            </div>
+        </div>
+      </div>
+    <div>
+
+    <div class="alert alert-primary mt-3 mb-0 small">
+        <i class="fas fa-info-circle me-1"></i>
+        You can share this wafermap with people by copy-pasting the URL from your browser's address bar.
+    </div>
+
+{% endblock %}

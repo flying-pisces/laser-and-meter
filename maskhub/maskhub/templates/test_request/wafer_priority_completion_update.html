@@ -1,0 +1,62 @@
+{% extends 'card.html' %}
+{% block title %}Wafers{% endblock %}
+{% block buttons %}
+    <div class="d-flex justify-content-end mt-2">
+        <div class="d-flex gap-2">
+            <form action="{{ url_for('frontend.testrequest_update_wafer_priorities_and_completion', testrequest_id=obj.id) }}" method="post">
+            <button class="btn btn-outline-primary btn-sm" type="submit">
+                <i class="fas fa-save me-1"></i>Save
+            </button>
+        </div>
+    </div>
+{% endblock %}
+{% block body %}
+        <div>
+            <div id="wafer_list" class="col">
+                <div class="row m-2 pt-2 pb-2 border-bottom">
+                    <div class="col-1 small border-end">Completed</div>
+                    <div class="col-1 small border-end">Priority</div>
+                    <div class="col-lg small ">
+                        <div class="row justify-content-between mb-1">
+                            <div class="col-lg">Wafer</div>
+                        </div>
+                    </div>
+                </div>
+                {% for wafer, priority, completion_flag in wafer_mapping %}
+                    <div class="row m-2 pt-2 pb-2 border-bottom">
+                        <div class="col-1 d-flex align-items-center border-end">
+                            <input type="hidden" name="is_completed" value="f">
+                            <div class="form-check form-switch m-auto">
+                                {% if completion_flag %}
+                                <input class="form-check-input"
+                                       type="checkbox"
+                                       name="is_completed"
+                                       value="t"
+                                       checked>
+                               {% else %}
+                               <input class="form-check-input"
+                                       type="checkbox"
+                                       name="is_completed"
+                                       value="t">
+                               {% endif %}
+                           </div>
+                        </div>
+                        <div class="col-1 d-flex align-items-center border-end">
+                            <input type="number"
+                                   name="priority"
+                                   value="{{ priority }}"
+                                   min="1"
+                                   class="form-control form-control-sm">
+                        </div>
+                        <input type="hidden" name="wafer_id" value="{{ wafer.id }}">
+                        <div class="col-lg">
+                            {% set obj = wafer %}
+                            {% include "test_request/wafer_preview_without_metadata.html" %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </form>
+{% endblock %}
+{% block footer %}Enter numbers in the priority field or check the completed input box and click "Save".{% endblock %}

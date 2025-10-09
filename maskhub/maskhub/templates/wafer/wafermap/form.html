@@ -1,0 +1,102 @@
+{% import "bootstrap/wtf.html" as wtf %}
+<div id="wafermap-form-container">
+    <form 
+        id = "wafermap-form"
+        class="form mb-2 mt-0 pt-0" 
+        action="/wafers/{{obj.id}}" 
+        method="GET"
+        hx-trigger="change"
+        hx-get="{{ url_for('frontend.wafermap_form', wafer_id=obj.id) }}"
+        hx-include="this"
+        hx-indicator="#loading-indicator"
+        hx-target="#wafermap-form-container"
+        hx-swap=outerHTML>
+
+        <div class="row">
+            <div class="col">
+                {{ wtf.form_field(form.mode) }}
+            </div>
+
+            {% if form.mode.data in ["analysis_plot", "analysis_value"] %}
+                <div class="col">
+                    {{ wtf.form_field(form.analysis_level) }}
+                </div>
+                <div class="col">
+                    {{ wtf.form_field(form.analysis_function, style='font-family: monospace') }}
+                </div>
+                <div class="col d-flex align-items-end">
+                    {{ wtf.form_field(form.analysis_is_latest) }}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="row">
+            <div class="col">
+                {{ wtf.form_field(form.run) }}
+            </div>
+            <div class="col">
+                {{ wtf.form_field(form.device_group) }}
+            </div>
+            <div class="col">
+                {{ wtf.form_field(form.device) }}
+            </div>
+            <div class="col">
+                {{ wtf.form_field(form.measurement_type) }}
+            </div>
+        </div>
+
+        {% if form.mode.data == "analysis_value" or form.mode.data == "psida_value" %}
+            <div class="row">
+                <div class="col">
+                    {{ wtf.form_field(form.analysis_key, style='font-family: monospace; font-size: 9pt;') }}
+                </div>
+                {% if form.mode.data == "analysis_value" %}
+                <div class="col">
+                    {{ wtf.form_field(form.analysis_extra_value_key, style='font-family: monospace; font-size: 9pt;') }}
+                </div>
+                {% endif %}
+                <div class="col">
+                    {{ wtf.form_field(form.analysis_list_index, style='font-family: monospace; font-size: 9pt;') }}
+                </div>
+                <div class="col">
+                    {{ wtf.form_field(form.colormap) }}
+                </div>
+            </div>
+        {% endif %}
+
+        {% if form.mode.data == "analysis_value" %}
+            <div class="row">
+                <div class="col">
+                    {{ wtf.form_field(form.ignore_operator) }}
+                </div>
+                <div class="col">
+                    {{ wtf.form_field(form.ignore_threshold) }}
+                </div>
+            </div>
+        {% endif %}
+
+        <div id="loading-indicator" class="htmx-indicator text-muted text-center pt-4" style="width: 100%;">
+            <i class="fas fa-hourglass-half pe-1"></i>
+            Updating form...
+        </div>
+
+        <div class="row mt-3">
+            <div class="col">
+                {% if form.prediction %}
+                    {{ wtf.form_field(form.submit, class="btn btn-block btn-primary mb-3") }}
+                {% else %}
+                    <div class="alert alert-secondary text-center small">
+                        <i class="fas fa-exclamation-triangle me-1"></i>
+                        <b>No data found for this query.</b>
+                        <span class="text-muted">
+                            It could be that there is no measurement/analysis data for this wafer yet.
+                            Otherwise try changing the query parameters.
+                        </span>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </form>
+</div>
+
+

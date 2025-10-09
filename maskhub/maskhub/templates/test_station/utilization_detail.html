@@ -1,0 +1,44 @@
+{% extends "card.html" %}
+{% block body %}
+    <table class="table table-sm mt-2">
+        <tr>
+            <th>Date</th>
+            <th>Measures</th>
+            <th>Heartbeats</th>
+            <th>Errors</th>
+            <th>Active Run Time</th>
+        </tr>
+        {% for row in table %}
+            {% if row.time.strftime("%a") in ("Sat", "Sun") %}
+                <tr class="bg-light">
+                {% else %}
+                    <tr>
+                    {% endif %}
+                    <td>
+                        <tt>
+                            {{ row.time.strftime("%m/%d/%Y") }}
+                            <span class="text-muted">{{ row.time.strftime("%a") }}</span>
+                        </tt>
+                    </td>
+                    {% for key, color in [["measurements", "success"], ["heartbeats", "success"], ["errors", "danger"], ["run_hours", "secondary"]] %}
+                        <td width="20%">
+                            {% if key == "run_hours" %}
+                                {{ row[key] | duration }}
+                            {% else %}
+                                {{ row[key] }}
+                            {% endif %}
+                            {% if maxima[key] %}
+                                {% set width = 100 * row[key] / maxima[key] | int %}
+                                <div class="progress" style="height: 5px">
+                                    <div class="progress-bar bg-{{ color }}"
+                                         style="width: {{ width }}%"
+                                         role="progressbar"></div>
+                                </div>
+                            {% endif %}
+                        </td>
+                    {% endfor %}
+                </tr>
+            {% endfor %}
+        </table>
+        <hr />
+    {% endblock %}

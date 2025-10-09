@@ -1,0 +1,11 @@
+{% extends "search/preview.html" %}
+
+{% block info %}
+    {% include "cloudjob/preview_metadata.html" %}
+    {% include "cloudjob/preview_progress_bar.html" %}
+    {% include "cloudjob/preview_exception_button.html" %}
+{% endblock %}
+
+{% block badges %}
+    {% include "cloudjob/preview_status_badges.html" %}
+{% endblock %}

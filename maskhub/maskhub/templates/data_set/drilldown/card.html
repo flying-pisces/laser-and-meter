@@ -1,0 +1,47 @@
+{% extends "card.html" %}
+
+{% block title %}
+    Drilldowns
+{% endblock %}
+
+{% block body %}
+    {% if results %}
+    <div>
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th scope="col">Drilldown</th>
+                <th scope="col">Status</th>
+                <th scope="col">Measurement Count</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for result in results%}
+                {% set d = result["drilldown"] %}
+             <tr>
+                        <td><a
+                                href="/datasets/drilldown/{{d[0]}}/{{d[1]}}/{{d[3]}}%2C%20{{d[4]}}">Dataset:
+                                {{d[0]}}
+                                <br> Wafer: {{d[1]}}
+                                <br> Die: ({{d[3]}},
+                                {{d[4]}})</a></td>
+                        <td>
+                            {{result["status"]}}
+                        </td>
+                        <td>
+                            {{result["measurement_count"]}}
+                        </td>
+                    </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+    {% else %}
+        Could not find any drilldowns for this dataset.
+    {% endif %}
+{% endblock %}
+
+{% block footer %}
+    Drilldowns are dies within a dataset included in a mask study. 
+    They are specified for particular measurement types and device groups according to a DOE.
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "search/preview.html" %}
+{% block info %}
+    {% if not obj.timestamp %}<div class="text-muted">{{ obj.lot.timestamp | dual_time }}</div>{% endif %}
+    {% if obj.wafer_receive_request %}
+        <div class="text-muted">Validation Lot {{ links.link(obj.wafer_receive_request.validation_lot) }}</div>
+    {% endif %}
+    {% include 'crud/metadata_table_view.html' %}
+{% endblock %}
+{% block children %}
+    {% if obj.meta and obj.meta | is_dict and obj.meta.get("Validation test pulls") %}
+        VTP: {{ obj.meta.get("Validation test pulls") }}
+    {% endif %}
+{% endblock %}
+{% block thumbnail %}
+    <a href="{{ links.link_url(obj) }}"
+       data-bs-toggle="tooltip"
+       data-bs-placement="top"
+       title="Location on wafer">
+        <img height="60px"
+             src="{{ url_for('frontend.wafer_minimap', wafer_id=obj.id) }}">
+    </a>
+{% endblock %}

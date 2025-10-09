@@ -1,0 +1,23 @@
+{% extends "card.html" %}
+
+{% block classes %}
+    {% if not obj.heuristic_results %}
+        alert-warning
+    {% endif %}
+{% endblock %}
+
+{% block body %}
+
+{% if obj.heuristic_results %}
+    {% for heuristic_result in obj.heuristic_results %}
+        {% with obj=heuristic_result %}
+            {% include "heuristicresult/preview.html" %}
+        {% endwith %}
+        {% if not loop.last %}<hr/>{% endif %}
+    {% endfor %}
+{% else %}
+    There are no heuristics which match against the properties of this measurement.
+    You might want to <a href="{{ url_for("frontend.heuristic_new") }}">create a new heuristic</a>.
+{% endif %}
+
+{% endblock %}

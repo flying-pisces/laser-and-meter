@@ -1,0 +1,17 @@
+{% extends 'card.html' %}
+
+{% block classes %}
+alert-warning
+{% endblock %}
+{% block body %}
+    <div class="row d-flex align-items-center">
+        <div class="col-auto">
+            <i class="fas fa-flag fa-lg me-2"></i>This analysis raised {{ obj.meta["execution_flags"] | length }} execution flag(s).
+        </div>
+        <div class="row-auto m-2">
+            {% for k in obj.meta["execution_flags"] %}
+                <li>{{ k }}</li>
+            {% endfor %}
+        </div>
+    </div>
+{% endblock %}

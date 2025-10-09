@@ -1,0 +1,16 @@
+{% extends "card.html" %}
+
+{% block title %}
+Similar cells
+{% endblock %}
+
+{% block body %}
+{% with parent=obj %}
+    {% for obj in cells %}
+        {% include "cell/similar_row.html" %}
+        {% if not loop.last %}
+            <hr/>
+        {% endif %}
+    {% endfor %}
+{% endwith %}
+{% endblock %}

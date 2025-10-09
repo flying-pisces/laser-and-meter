@@ -1,0 +1,7 @@
+{% extends "card.html" %}
+
+{% block body %}
+    <a id="wafer_map_image_testsite_{{ obj.id }}" href="{{ links.link_url(obj) }}">
+        <img style="width:100%" src="{{ url_for('frontend.download_wafer_map', testsite_id=obj.id) }}" alt="Error rendering image">
+    </a>
+{% endblock %}

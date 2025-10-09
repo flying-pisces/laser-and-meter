@@ -1,0 +1,6 @@
+<script src="{{get_static_file('js/upload.js')}}"></script>
+{{ macros.upload_modal(url_for('frontend.spec_bulk_new'), "spec_bulk_new", "Bulk Create Specs", ".csv") }}
+
+<button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#spec_bulk_newUploadModal">
+    <i class="fa fa-upload me-2"></i>Bulk New
+</button>

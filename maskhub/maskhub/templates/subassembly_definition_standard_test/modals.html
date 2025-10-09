@@ -1,0 +1,23 @@
+{% import "bootstrap/wtf.html" as wtf %}
+{{ macros.upload_modal(url_for('frontend.subassembly_definition_standard_test_update_runfile', subassembly_definition_standard_test_id=obj.id, runfile_id=item.id), "updaterunfile" + item.id | string, "Updating '" + item.filename + "'" , ".csv, .xlsx") }}
+<div class="modal fade" id="deleteConfirmModal_{{ item.id }}" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+        <div class="modal-header">
+            <h5 class="modal-title">Deleting "{{ item.filename }}"</h5>
+            <button type="button" class="close btn btn-sm btn-light" data-bs-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+        <div class="modal-body">
+            Are you sure you'd like to delete this test run file? This action will remove the currently uploaded file permanently.
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <form action="{{ url_for('frontend.subassembly_definition_standard_test_delete_runfile', subassembly_definition_standard_test_id=obj.id, runfile_id=item.id) }}" method="POST">
+                <button type="submit" class="btn btn-primary">Confirm</button>
+            </form>
+        </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,34 @@
+{% extends 'maskhub.html' %}
+{% block title %}Tool Transactions Report{% endblock %}
+{% block body %}
+    <div class="card mt-2">
+        <div class="card-header bg-light text-black">
+            <h7 class="m-0">
+            Transaction Dates
+            </h7>
+        </div>
+        <div class="px-4 py-1 mb-2">
+            {{ wtf.quick_form(form,
+                        action=url_for('frontend.mes_get_tool_transactions_report') ,
+            method="GET",
+            button_map={"update": "btn btn-outline-primary mt-4 w-100"}
+            )
+            }}
+        </div>
+    </div>
+    {% set title = "RT Probers" %}
+    {% set plot = rt_probers_plot %}
+    {% set summary = rt_probers_summary %}
+    {% set summary_pct = rt_probers_summary_pct %}
+    {% include "mes/tool_transactions_plot.html" %}
+    {% set title = "Cryo Tools" %}
+    {% set plot = cryo_tools_plot %}
+    {% set summary = cryo_tools_summary %}
+    {% set summary_pct = cryo_tools_summary_pct %}
+    {% include "mes/tool_transactions_plot.html" %}
+    {% set title = "Other Tools" %}
+    {% set plot = other_tools_plot %}
+    {% set summary = other_tools_summary %}
+    {% set summary_pct = other_tools_summary_pct %}
+    {% include "mes/tool_transactions_plot.html" %}
+{% endblock %}

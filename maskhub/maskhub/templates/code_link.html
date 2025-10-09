@@ -1,0 +1,15 @@
+{% if not mask.repo %}
+<span class="text-muted">
+    No repo specified for mask. 
+    <a href="{{ url_for('frontend.mask_edit', mask_id=mask.id) }}">
+        Edit
+    </a>
+    </span>
+{% else %}
+    {# <i class="text-muted fas fa-code"></i> #}
+    <code>
+        <a href="{{ mask.repo }}{{ cell.module | replace(".", "/") }}/{{cell.klass}}.py">
+            {{ cell.module | replace(".", "/") }}/{{cell.klass}}.py
+        </a>
+    </code>
+{% endif %}

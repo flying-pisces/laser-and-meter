@@ -1,0 +1,29 @@
+{% extends "card.html" %}
+
+{% block classes %}
+{% if not obj.workflow_name %}
+    alert-warning
+{% else %}
+    alert-success
+{% endif %}
+{% endblock %}
+
+{% block body %}
+    <div class="row d-flex align-items-center">
+        {% if not obj.workflow_name  %}
+            <div class="col-auto lead">
+                <i class="fas fa-exclamation ms-2"></i>
+            </div>
+            <div class="col">
+                The subassembly definition does not have a workflow associated with it yet.
+            </div>
+        {% else %}
+            <div class="col-auto lead">
+               <i class="fas fa-check ms-2"></i> 
+            </div>
+            <div class="col">
+                A workflow is associated with the subassembly definition: {{obj.workflow_name}}.
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

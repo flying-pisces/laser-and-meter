@@ -1,0 +1,41 @@
+<div class="card bg-light mb-3 mt-3">
+    <div class="card-body">
+        <form action="" method="GET" class="form">
+            <div class="input-group">
+                <input 
+                    type="text" 
+                    class="form-control" 
+                    placeholder="{{ search_context.placeholder }}" 
+                    style="font-family: monospace" 
+                    autofocus 
+                    id="search" 
+                    name="search" 
+                    value="{{ search_string or "" }}"
+                    autocomplete="off"
+                    hx-get="{{ search_url }}" 
+                    hx-trigger="search" 
+                    hx-target="#search_results" 
+                    hx-indicator="#search_results">
+                <button type="submit" class="form-control btn btn-success justify-content-center" style="max-width: 4em">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+            {% if kwargs %}
+                {% for k, v in kwargs.items() %}
+                    <input type="hidden" name="{{ k }}" value="{{ v }}" />
+                {% endfor %}
+            {% endif %}
+        </form>
+        {% include "search/suggested_searches.html" %}
+    </div>
+</div>
+
+<script>
+    // Unfortunately HTMX's polling has a hard time keeping up, we need something custom
+    function poll(e){
+        if (document.getElementById("search").value != document.getElementById("search_string").innerText) {
+            htmx.trigger(htmx.find("#search"), "search", {});
+        }
+    }
+    //setInterval(poll, 100);
+</script>

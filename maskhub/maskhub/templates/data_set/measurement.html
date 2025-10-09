@@ -1,0 +1,59 @@
+{% extends "measurement/preview.html" %}
+
+{% block info %}
+    {% if obj.device and obj.die %}
+        {% for obj in [obj.die.wafer.lot, obj.die.wafer, obj.die, obj.device.cell.mask, obj.run, obj.teststation] + obj.device.device_groups + obj.data_sets %}
+            {% if obj %}
+                <div class="mt-1">
+                    {{ obj.model_name | desql | title }}: {{ links.link(obj, icon=False) -}}
+                </div>
+            {% endif %}
+        {% endfor %}
+    {% elif obj.subassembly %}
+        {% for obj in [obj.subassembly, obj.subassembly.subassembly_request, obj.optical_path, obj.run, obj.teststation] + obj.data_sets %}
+            {% if obj %}
+                <div class="mt-1">
+                    {{ obj.model_name | desql | title }}: {{ links.link(obj, icon=False) -}}
+                </div>
+            {% endif %}
+        {% endfor %}
+    {% endif %}
+    
+    {% if obj.device and obj.device.cell.meta["metadata_to_display"] %}
+        <div class="mt-1">
+            Device Metadata
+            <pre class="metadata-json">
+                {% for m in obj.device.cell.meta["metadata_to_display"].replace('[', '').replace(']', '').replace("'", '').replace(" ", "").split(',') %}
+    {{ m.strip() }}: {{ obj.device.cell.meta[m.strip()] }}
+                {% endfor %}
+            </pre>
+        </div>
+    {% endif %}
+{% endblock %}
+
+{% block buttons %}
+<div class="py-2">
+        <button 
+            hx-post="{{ url_for('frontend.dataset_remove_measurement', dataset_id=parent.id, measurement_id=obj.id) }}" 
+            hx-target="closest .search-row"
+            hx-indicator="closest .search-row"
+            hx-swap="outerHTML swap:200ms"
+            class="btn btn-sm btn-outline-danger">
+            <i class="fas fa-times me-1"></i> Remove
+        </button>
+</div>
+<div class="py-2">
+    {% if not obj.is_bad %}
+        {{ macros.one_button_form_block("Mark bad".format(obj.id), "fas fa-thumbs-down", url_for('frontend.dataset_mark_measurement_as_bad', dataset_id=parent.id, measurement_id=obj.id), "btn-outline-secondary") }}
+    {% else %}
+        {{ macros.one_button_form_block("Mark good".format(obj.id), "fas fa-thumbs-up", url_for('frontend.dataset_mark_measurement_as_good', dataset_id=parent.id, measurement_id=obj.id), "btn-outline-success") }}
+    {% endif %}
+</div>
+<div class="py-2">
+    {% if not obj.has_bad_da1 %}
+        {{ macros.one_button_form_block("DA1 bad".format(obj.id), "fas fa-thumbs-down", url_for('frontend.dataset_mark_measurement_da1_as_bad', dataset_id=parent.id, measurement_id=obj.id), "btn-outline-secondary") }}
+    {% else %}
+        {{ macros.one_button_form_block("DA1 good".format(obj.id), "fas fa-thumbs-up", url_for('frontend.dataset_mark_measurement_da1_as_good', dataset_id=parent.id, measurement_id=obj.id), "btn-outline-success") }}
+    {% endif %}
+</div>
+{% endblock %}

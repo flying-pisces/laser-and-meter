@@ -1,0 +1,20 @@
+{% block body %}
+{% for key, rows in runfile.items() %}
+    <div class="card mt-3">
+        <div class="card-header">{{ key }}</div>
+        <div class="card-body">
+            <div style="max-width: 100%; width: 100%; overflow: scroll; border: 1px solid lightgray; border-radius: 3px;">
+                <table class="table table-sm small">
+                    {% for row in rows %}
+                        <tr>
+                            {% for cell in row %}
+                            <td><tt>{{ cell or ""}}</tt></td>
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                </table>
+            </div>
+        </div>
+    </div>
+{% endfor %}
+{% endblock %}

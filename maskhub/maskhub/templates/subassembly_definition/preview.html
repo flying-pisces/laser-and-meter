@@ -1,0 +1,84 @@
+{% extends "search/preview.html" %}
+
+{% block info %}
+    <div class="text-muted">
+        TMDB Last Updated: {{ obj.last_changed_date | dual_time }}
+    </div>
+    {% if obj.mes_last_changed_date %}
+        <div class="text-muted">
+            MES Last Updated: {{ obj.mes_last_changed_date | dual_time }}
+        </div>
+    {% endif %}
+    {% if obj.bom_name %}
+        <div>
+            BOM: {{ obj.bom_name }}
+        </div>
+    {% endif %}
+    {% if obj.workflow_name %}
+        <div>
+            Workflow: {{ obj.workflow_name }}
+        </div>
+    {% endif %}
+
+    {% if obj.subdies %}
+        <hr>
+        {% for s in obj.subdies %}
+            Subdie: {{links.link(s)}} | Mask: {{links.link(s.mask)}}
+            <br>
+        {% endfor %}
+    {% endif %}
+
+    {% if obj.optical_paths %}
+        <hr>
+        <details class="mt-2">
+            <summary>Show Optical Paths</summary>
+            {% for op in obj.optical_paths %}
+                Optical Path: {{links.link(op)}}
+            <br>
+            {% endfor %}
+        </details>
+    {% endif %}
+{% endblock %}
+
+{% block badges %}
+    {% if obj.approval_status is none %}
+        <span class="me-1">
+            <span class="badge bg-primary text-white">
+                <i class="fas fa-question me-1"></i>
+                To-Review
+            </span>
+        </span>
+    {% elif obj.approval_status == False %}
+        <span class="me-1">
+            <span class="badge bg-danger text-white">
+                <i class="fas fa-thumbs-down me-1"></i>
+                Rejected
+            </span>
+        </span>
+    {% elif obj.approval_status == True and (obj.bom_name is none or obj.workflow_name is none) %}
+        <span class="me-1">
+            <span class="badge bg-secondary text-white">
+                <i class="fas fa-cog me-1"></i>
+                In-Design
+            </span>
+        </span>
+    {% elif obj.approval_status == True and obj.bom_name and obj.workflow_name %}
+        <span class="me-1">
+            <span class="badge bg-success text-white">
+                <i class="fas fa-check me-1"></i>
+                Completed
+            </span>
+        </span>
+    {% endif %}
+{% endblock %}
+
+{% block buttons %}
+    {% if quantity_mapping is defined %}
+        <div class="row">
+            <div class="col-auto">
+                <label class="form-label mb-0">Quantity</label>
+                <p class="form-control-plaintext">{{ quantity_mapping[obj.id] }}</p>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

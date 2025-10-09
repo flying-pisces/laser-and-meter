@@ -1,0 +1,231 @@
+{% extends 'card.html' %}
+{% import "bootstrap/wtf.html" as wtf %}
+
+{% block title %}
+Overview
+{% endblock %}
+
+
+{% block body %}
+<script>
+    function hideClick() {
+        $('tr.hide').toggle();
+    }
+    $( document ).ready(function() {
+        $('tr.hide').hide();
+    });
+</script>
+<style>
+    #overview_cell fieldset .form-group{
+        display:inline-block;
+        width:300px
+    }
+    table.tr-overview td {
+        vertical-align: middle;
+    }
+     tr#tnmrow td:nth-child(5){
+        width:500px;
+        max-width:300px;
+    }
+</style>
+{% if hostname %}
+    <a class="btn btn-sm btn-outline-danger" href="http://localhost:5173/run_test?test_request_id={{obj.id}}&maskhub_user_id={{maskhub_user_id}}">
+        <i class="fas fa-play me-1"></i>
+        Run Test
+    </a>
+{% endif %}
+<table class="table tr-overview">
+    {% if current_user.name in test_operator_whitelist %}
+        <tr>
+            <form action="{{ url_for('frontend.set_test_priority', testrequest_id=obj.id) }}" method="post" role="form">
+                <td style="width:15%">Priority</td>
+                <td style="width:20%">
+                    <input class="form-control" id="priority" name="priority" type="range" value="{{ obj.priority }}" min="1" max="100" oninput="document.getElementById('priority_int').value = this.value">
+                </td>
+                <td style="width:20%">
+                    <input class="form-control" id="priority_int" name="priority_int" type="number" value="{{ obj.priority }}" oninput="document.getElementById('priority').value = this.value">
+                </td>
+                <td style="width:30%"></td>
+                <td style="width:15%">
+                    <button type="submit" class="btn btn-primary btn-block">
+                        Save
+                    </button>
+                </td>
+            </form>
+        </tr>
+    {% endif %}
+    <tr>
+        <form action="{{ url_for('frontend.set_test_request_needed_by_date', testrequest_id=obj.id) }}" method="post" role="form">
+            <td style="width:15%">Needed By</td>
+            <td style="width: 20%;">
+                <input class="form-control" id="needed_by_date" name="needed_by_date" type="date" 
+                       value="{{ obj.needed_by_date.strftime('%Y-%m-%d') if obj.needed_by_date else '' }}" 
+                       oninput="document.getElementById('needed_by_date').value = this.value">
+            </td>
+            <td style="width:20%"></td>
+            <td style="width:30%"></td>
+            <td style="width:15%">
+                <button type="submit" class="btn btn-primary btn-block">Save</button>
+            </td>
+        </form>
+    </tr>
+    <tr>
+        <form action="{{ url_for('frontend.update_status', testrequest_id=obj.id) }}" method="post" role="form">
+            <td style="width:15%">Status</td>
+            <td style="width:20%">{{ status_form.status(class="form-control") }}</td>
+            <td style="width:20%"></td>
+            <td style="width:30%"></td>
+            <td style="width:15%">
+                <button type="submit" class="btn btn-primary btn-block">
+                    Save
+                </button>
+            </td>
+        </form>
+    </tr>
+    <tr>
+        <td>Request Contact</td>
+        <td>{{ links.link(obj.requestor) }}</td>
+        <td></td>
+        <td></td>
+        <td></td>
+    </tr>
+    <tr id="tnmrow" class="border-bottom-0">
+        <form action="{{ url_for('frontend.set_test_approval', testrequest_id=obj.id) }}" method="post" role="form" style="width: 100%;">
+            <td class="me-2 border-bottom-0" style="width: 30%;">
+                <div>
+                    T&M Contact: <span class="text-muted">{{ links.link(obj.test_contact) }}</span>
+                </div>
+            </td>
+            <td style="width: 40%;" class="border-bottom-0">
+                <div class="form-group me-2">
+                    <label class="small">Compatible Stations</label>
+                    {{ test_and_measurement_form.compatible_stations(class="form-control selectpicker") }}
+                </div>
+            </td>
+            <td style="width: 30%;" class="border-bottom-0"></td>
+            <td class="border-bottom-0"></td>
+            <td style="width: 10%; text-align: right;" class="border-bottom-0">
+                <button type="submit" class="btn btn-sm btn-outline-success mt-3">
+                    Approve
+                </button>
+            </td>
+        </form>
+    </tr>
+    <tr class="border-top-0">
+        {% if obj.is_npi %}
+            <td>
+                <div class="text-danger">
+                    NPI Test Request
+                </div>
+                <div class="small">
+                    (Optional) Edit time to help Ops with scheduling
+                </div>
+            </td>
+        {% else %}
+            <td>
+                <div class="small">
+                    Estimated Test Time Per Die:
+                </div>
+                <div>
+                    {{ standard_test_por_die_test_duration | duration_hours }}
+                </div>
+            </td>
+        {% endif %}
+        <td style="width: 40%;">
+            <div class="row">
+            <div class="col-auto">
+                {% if obj.is_npi %}
+                    <div class="small">
+                    Estimated Total Test Time:
+                    </div>
+                    <div>
+                        {{ obj.test_time | duration_hours }}
+                    </div>
+                {% else %}
+                    <div class="small">
+                        Estimated Total Test Time:
+                    </div>
+                    <div>
+                        {{ standard_test_por_test_duration | duration_hours }}
+                    </div>
+                {% endif %}
+            </div>
+            {% if obj.is_npi %}
+                <div class="col-auto">
+                    <form class="btn p-1 m-1" data-bs-toggle="modal" data-bs-target="#updatetestrequesttesttimeManualModal">
+                        <span class="btn btn-sm btn-outline-secondary">
+                            <i class="fa fa-edit me-1"></i>Edit
+                        </span>
+                    </form>
+                </div>
+            {% endif %}
+            </div>
+        </td>
+        <td></td>
+        <td></td>
+    </tr>
+    <tr>
+        <form action="{{ url_for('frontend.set_operations_approval', testrequest_id=obj.id) }}" method="post" role="form">
+            <td>Operations Contact</td>
+            <td>{{ links.link(obj.operations_contact) }}</td>
+            <td></td>
+            <td></td>
+            <td>
+                <button type="submit" class="btn btn-sm btn-outline-success btn-block">
+                    Approve
+                </button>
+            </td>
+        </form>
+    </tr>
+    <tr>
+        <form action="{{ url_for('frontend.set_test_instructions', testrequest_id=obj.id) }}" method="post" role="form">
+            <td>Test Instructions</td>
+            <td colspan="3">{{ test_instructions_form.test_instructions(class="form-control") }}</td>
+            <td>
+                <button type="submit" class="btn btn-sm btn-outline-primary btn-block">
+                    Save
+                </button>
+            </td>
+        </form>
+    </tr>
+    {% if obj.description %}
+        <tr>
+            <td>Description (Test Objective)</td>
+            <td colspan="4"><div class="small">{{ obj.description }}</div></td>
+        </tr>
+    {% endif %}
+    <tr>
+        <td>Test Type</td>
+        <td colspan="4">{{ form_data['test_type'] }}</td>
+    </tr>
+    <tr>
+        <td>Created</td>
+        <td colspan="4">{{ obj.created | dual_time }}</td>
+    </tr>
+    <tr>
+        <td>Last Modified</td>
+        <td colspan="4">{{ obj.updated | dual_time }}</td>
+    </tr>
+</table>
+  <div class="modal fade" id="updatetestrequesttesttimeManualModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg" role="document">
+        <form action="{{ url_for('frontend.testrequest_set_runfile_test_duration', testrequest_id=obj.id) }}" method="POST">
+            <div class="modal-content"> 
+                <div class="modal-header">
+                    <h5 class="modal-title">Update Test Duration</h5>
+                    <button type="button" class="close btn btn-sm btn-light" data-bs-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    {{ wtf.quick_form(test_time_form) }}
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Confirm</button>
+                </div>
+            </div>
+        </form>
+    </div>
+  </div>
+{% endblock %}

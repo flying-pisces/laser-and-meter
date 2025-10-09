@@ -1,0 +1,234 @@
+{% extends "card.html" %}
+
+{% block title %}
+<h5>
+    View and control individual steps
+</h5>
+
+<p>
+    Use this interface to view specific details of each step, such as the recipe or instructions.
+    It's also possible to move material through various steps or add notes to the test.
+</p>
+{% endblock %}
+
+
+{% block body %}
+    {% for steps in status_steps.values() %}
+        {% for step in steps %}
+            <div class="container">
+                <div class="row-sm text-sm-right">
+                    <a class="text-muted" href="{{ url_for('frontend.metrologystep', metrologystep_id=step.id) }}">
+                        #{{ step.id }}
+                    </a>
+                </div>
+                <div class="row">
+                    <div class="col">
+                        <table class="table mt-2 table-sm table-hover small">
+                            <thead>
+                                <tr>
+                                    <th>Key</th>
+                                    <th>Value</th>
+                                </tr>
+                            </thead>
+                            <tr>
+                                <td width=40%>
+                                    <tt>Request</tt>
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('frontend.metrologyrequest', metrologyrequest_id=step.metrology_request.id, _anchor=step.id | string) }}">
+                                        {{ step.metrology_request.name }}
+                                    </a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td width=40%>
+                                    <tt>Recipe</tt>
+                                </td>
+                                <td>
+                                    {{ step.recipe| wafermap_format | details }}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td width=40%>
+                                    <tt>Instructions</tt>
+                                </td>
+                                <td>
+                                    {{ step.instruction | wafermap_format | details }}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td width=40%>
+                                    <tt>Status</tt>
+                                </td>
+                                <td>
+                                    <span class="{{ badges[step.status_code] }}">{{ step.status_code }}</span>
+                                </td>
+                            </tr>
+                            {% for key, value in  dict(step.additional_fields).items() %}
+                                <tr>
+                                    <td width=40%>
+                                        <tt>{{ key }}</tt>
+                                    </td>
+                                    <td>
+                                        {% if value is string and value.startswith("LINK ") %}
+                                            {% set url = value.split()[-1] %}
+                                                <a href="{{ url }}">{{ url }}</a>
+                                            {% else %}
+                                                {{ value | wafermap_format | details }}
+                                            {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </table>
+                    </div>
+                    <div class="col">
+                        <form>
+                            <textarea type="text" id="main_note_{{ step.id }}" name="{{ step.id }}" rows="6" cols="60" placeholder="Add notes from test. Notes are saved whenever any of the buttons below are clicked">{{ step.notes }}</textarea>
+                        </form>
+                    </div>
+                </div>
+                <div class="btn-toolbar">
+                    <div style="margin:1%">
+                        {% if step.move_in is none %}
+                            <form method="POST" action="{{ url_for('frontend.metrologystation_move_in_test', step_id=step.id) }}">
+                                <input type="hidden" name="notes" id="replica_note_move_in_{{ step.id }}">
+                                <button class="btn btn-sm btn-outline-primary">
+                                    <div class="fa fa-truck"></div> Move In
+                                </button>
+                            </form>
+                        {% else %}
+                            <button type="button" class="btn btn-sm btn-secondary" disabled>
+                                <i class="fa fa-truck"></i> Move In
+                            </button>
+                        {% endif %}
+                    </div>
+                    <div style="margin:1%">
+                        {% if step.start is none %}
+                            <form method="POST" action="{{ url_for('frontend.metrologystation_start_test', step_id=step.id) }}">
+                                <input type="hidden" name="notes" id="replica_note_{{ step.id }}_start">
+                                <button class="btn btn-sm btn-outline-primary">
+                                    <div class="fa fa-plane-departure"></div> Start Test
+                                </button>
+                            </form>
+                        {% else %}
+                            <button type="button" class="btn btn-sm btn-secondary" disabled>
+                                <i class="fa fa-plane-departure"></i> Start Test
+                            </button>
+                        {% endif %}
+                    </div>
+                    <div style="margin:1%">
+                        {% if step.status_code == all_statuses.in_progress.value %}
+                            <form method="POST" action="{{ url_for('frontend.metrologystation_finish_test', step_id=step.id) }}">
+                                <input type="hidden" name="notes" id="replica_note_{{ step.id }}_finish">
+                                <button class="btn btn-sm btn-outline-primary">
+                                    <div class="fa fa-plane-arrival"></div> Finish Test
+                                </button>
+                            </form>
+                        {% else %}
+                            <button type="button" class="btn btn-sm btn-secondary" disabled>
+                                <i class="fa fa-plane-arrival"></i>Finish Test
+                            </button>
+                        {% endif %}
+                    </div>
+                    <div style="margin:1%">
+                            <form method="POST" action="{{ url_for('frontend.metrologystation_reset_test', step_id=step.id) }}">
+                                <input type="hidden" name="notes" id="replica_note_{{ step.id }}_reset">
+                                <button class="btn btn-sm btn-outline-danger">
+                                    <div class="fa fa-step-backward"></div>Reset Test
+                                </button>
+                            </form>
+                    </div>
+                    <div style="margin:1%">
+                        {% if step.status_code == all_statuses.completed.value %}
+                            <form method="POST" action="{{ url_for('frontend.metrologystation_move_out_test', step_id=step.id) }}">
+                                <input type="hidden" name="notes" id="replica_note_{{ step.id }}_move_out">
+                                <button class="btn btn-sm btn-outline-success">
+                                    <div class="fa fa-truck"></div> Move to next step ({{ get_next_station(step.id) }})
+                                </button>
+                            </form>
+                        {% else %}
+                            <button type="button" class="btn btn-sm btn-secondary" disabled>
+                                <i class="fa fa-truck"></i> Move to next step ({{ get_next_station(step.id) }})
+                            </button>
+                        {% endif %}
+                    </div>
+                    <div style="margin:1%">
+                        <form method="POST" action="{{ url_for('frontend.metrologystation_save_notes', step_id=step.id) }}">
+                            <input type="hidden" name="notes" id="replica_note_{{ step.id }}_save">
+                            <button id="save_notes_btn_{{ step.id }}" class="btn btn-sm btn-outline-info">
+                                <div class="fa fa-comments"></div> Save notes
+                            </button>
+                        </form>
+                    </div>
+                    <div style="margin:1%">
+                        <button
+                            class="btn btn-sm btn-block btn-outline-secondary"
+                            type="submit"
+                            data-bs-toggle="modal"
+                            data-bs-target="#confirmation{{ step.id }}"
+                        >
+                            <i class="fa fa-fas fa-thumbs-down me-1"></i>
+                            {{ "Mark bad".format(obj.id) }}
+                        </button>
+                        <div class="modal fade" id="confirmation{{ step.id }}" tabindex="-1" role="dialog">
+                            <div class="modal-dialog modal-lg" role="document">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">
+                                            Confirm that <b>MetrologyRequest #{{ step.metrology_request_id }}</b>
+                                            at <b>MetrologyStep #{{ step.id }}</b>
+                                            is bad
+                                        </h5>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                            Cancel
+                                        </button>
+                                        <form method="POST" action="{{ url_for('frontend.mark_material_as_bad', step_id=obj.id) }}">
+                                            <button
+                                                type="submit"
+                                                class="btn btn-primary"
+                                            >
+                                                Confirm and Submit
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <script>
+                    var main_node_{{step.id}} = document.getElementById("main_note_{{ step.id }}")
+                    var replica_nodes_{{step.id}} = document.querySelectorAll("[id^=replica_note_{{ step.id }}]")
+                    var original_text_{{step.id}} = main_node_{{step.id}}.value
+
+                    function populateReplicaNotes_{{step.id}}() {
+                        replica_nodes_{{step.id}}.forEach(
+                            (replica_node) => replica_node.value = main_node_{{step.id}}.value
+                        );
+                    }
+                    function disableSaveNotes_{{step.id}}() {
+                        var save_notes_btn = document.getElementById("save_notes_btn_{{ step.id }}")
+                        if (main_node_{{step.id}}.value === original_text_{{step.id}}) {
+                            save_notes_btn.disabled = true
+                            save_notes_btn.setAttribute("class", "btn btn-sm btn-outline-secondary");
+                        }
+                        else {
+                            save_notes_btn.disabled = false
+                            save_notes_btn.setAttribute("class", "btn btn-sm btn-outline-info");
+                        }
+                    }
+
+                    document.addEventListener("input", populateReplicaNotes_{{step.id}}, false)
+                    document.addEventListener("input", disableSaveNotes_{{step.id}}, false)
+
+                    populateReplicaNotes_{{step.id}}()
+                    disableSaveNotes_{{step.id}}()
+                </script>
+            </div>
+            <hr>
+        {% endfor %}
+    {% endfor %}
+
+{% endblock %}

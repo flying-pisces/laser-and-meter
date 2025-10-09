@@ -1,0 +1,24 @@
+{% extends "card.html" %}
+
+{% block title %}
+Code
+{% endblock %}
+
+{% block body %}
+    <p>
+        This heuristic uses the <a href="https://gitlab.psiquantum.com/hardware/tm/maskhub/-/tree/master/maskhub/heuristics"><b><tt>{{obj.function}}</tt></b></a> function to evaluate measurements.
+    </p>
+    <div class="card">
+        <div class="card-body">
+            <style>
+            {{ highlight_style() }}
+            </style>
+            {{ highlight_code(heuristics.lookup_code(obj.function)) }}
+        </div>
+    </div>
+{% endblock %}
+
+{% block footer %}
+Note: This is the code that is currently applied to heuristics using the "<tt>{{ obj.function }}</tt>" function.
+It is possible that this code has changed since the heuristic was executed.
+{% endblock %}

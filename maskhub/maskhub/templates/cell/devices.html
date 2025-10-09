@@ -1,0 +1,18 @@
+{% extends "card.html" %}
+{% block body %}
+    {% with devices = obj.devices %}
+        {% if devices %}
+            This cell is instantiated by
+            {% for device in devices %}
+                {{ links.link(device) }}
+                {% if loop.revindex == 2 %}
+                and
+                {% elif not loop.last -%}
+                ,
+                {% endif %}
+            {% endfor %}
+        {% else %}
+            This cell is not instantiated by any devices
+        {% endif %}
+    {% endwith %}
+{% endblock %}

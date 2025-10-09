@@ -1,0 +1,97 @@
+{% extends 'card.html' %}
+
+{% block title %}
+    {{ current_user().username }}
+{% endblock %}
+
+{% block buttons %}
+  {% if not disabled_auth %}
+   <a class="btn btn-sm btn-primary" href="{{ url_for('oidc.logout') }}">
+       <i class="fas fa-sign-out-alt me-1"></i>
+       Sign out
+   </a>
+  {% endif %}
+{% endblock %}
+
+{% block body %}
+<div id="table">
+  <table class="table" style="table-layout: fixed;">
+    <tbody>
+      <tr>
+        <td class="align-left" style="width: 30%">
+            Name
+        </td>
+        <td class="align-left" style="width: 60%">
+            {{user['name']}}
+        </td>
+      </tr>
+      <tr>
+        <td class="align-left" style="width: 30%">
+            Username
+        </td>
+        <td class="align-left" style="width: 60%">
+          {{user['preferred_username']}}
+        </td>
+      </tr>
+
+      <tr>
+        <td class="align-left" style="width: 30%">
+          API Token
+	    </td>
+	    <td class="align-left" style="width: auto">
+            <div class="row">
+                <div id="api-token" class="col-10" style="word-wrap:break-word;">
+                    <code>{{ token }}</code>
+                </div>
+                <div class="col text-right">
+                    <a href="#" onClick = "clip_text('{{ token }}')">
+                        <i class="fas fa-clipboard me-1"></i>
+                    </a>
+                </div>
+            </div>
+	    </td>
+      </tr>
+
+      {% if 'maskhub_admin' in current_user_roles() %}
+      <tr>
+        <td class="align-left" style="width: auto">
+          Role
+        </td>
+        <td class="align-left" style="width: auto">
+          ADMIN
+          <div class="text-muted">
+            Learn about <a href="https://maskhub.psiquantum.com/docs/account.html#roles">account permissions</a> on maskhub.
+          </div>
+        </td>
+
+      </tr>
+      {% else %}
+      <tr>
+        <td class="align-left" style="width: auto">
+          Role
+        </td>
+        <td class="align-left" style="width: auto">
+          USER
+          <div class="text-muted">
+            Learn about your <a href="https://maskhub.psiquantum.com/docs/account.html#roles">account permissions</a> on maskhub.
+          </div>
+        </td>
+      </tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+<script>
+    function clip_text(a_string){
+            var input = document.createElement('input')
+            input.id="__copyText__";
+            input.value = a_string; // OOPS! document.getElementById(divId).innerText;
+            document.body.appendChild(input);
+            input.select();
+            document.execCommand("copy");
+            var txt = input.value
+            input.remove()
+            console.log("OK COPIED: '"+txt+"'")
+    }
+</script>
+{% endblock %}

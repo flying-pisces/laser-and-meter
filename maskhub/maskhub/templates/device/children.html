@@ -1,0 +1,26 @@
+{% extends 'card.html' %}
+
+{% block title %}
+    Children
+{% endblock %}
+
+{% block body %}
+<table class="table table-sm table-hover small">
+    {% for child in device.children %}
+    <tr>
+        <td>
+            <tt>{{ links.link(child) }}</tt>
+        </td>
+        <td>
+            {% if child.cell.visible %}
+                <i class="fas fa-eye"></i>
+            {% endif %}
+        </td>
+        <td>
+            <i class="fas text-muted fa-code"></i>
+            {{ links.code_link(child.cell) }}
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}

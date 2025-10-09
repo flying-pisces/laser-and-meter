@@ -1,0 +1,6 @@
+{% if formats.analysis_function_exists_for_model(obj.model_name) %}
+    <a class="btn btn-sm btn-outline-primary me-1" href="{{ url_for('frontend.analyze_data_form', obj_name=obj.model_name, obj_id=obj.id) }}">
+        <i class="fas fa-newspaper me-1"></i>
+        Analyze Data
+    </a>
+{% endif %}

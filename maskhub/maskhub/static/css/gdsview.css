@@ -1,0 +1,74 @@
+.gdsview-container {
+    position: relative;
+    display: block;
+    height: 400px;
+}
+
+canvas.gdsview {
+    border: 1px solid lightgray;
+    border-radius: 5px;
+    position: absolute;
+    width: 100%;
+    height: 400px;
+}
+
+div.gdsview-panel{
+    position: absolute;
+    font-size: 8pt;
+    margin: 1em;
+    background-color: #ffffff;
+    border: none;
+    border-radius: 3px;
+    padding: .5em;
+    box-shadow: 0px 0px 2px 2px rgba(0, 0, 0, .1);
+    user-select: none;
+}
+
+div.gdsview-topleft{
+    left: 0em;
+    top: 0em;
+}
+
+div.gdsview-topright{
+    right: 0em;
+    top: 0em;
+}
+
+div.gdsview-bottomright{
+    bottom: 0em;
+    right: 0em;
+}
+
+div.gdsview-bottomleft{
+    left: 0em;
+    bottom: 0em;
+}
+
+div.gdsview-zoomcontrols{
+    padding: .0em;
+    z-index: 1000;
+    cursor: pointer;
+}
+
+canvas.gdsview-fullscreen {
+    border: none;
+    height: 100vh;
+    border-radius: 0px;
+}
+
+div.gdsview-fullscreen {
+    height: 100vh;
+    border-radius: 0px;
+}
+
+#hover-title {
+    font-family: monospace;
+    font-weight: bold;
+    font-size: 12pt;
+}
+
+#hover-content {
+    max-width: 200px;
+    font-size: 10pt;
+}
+

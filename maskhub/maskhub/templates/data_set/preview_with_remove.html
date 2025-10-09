@@ -1,0 +1,57 @@
+{% extends "{}/preview.html".format(obj.model_name) %}
+{% import "bootstrap/wtf.html" as wtf %}
+{% block buttons %}
+    <div>
+        {{ macros.one_button_form_block("Keep-Only".format(obj.model_name, obj.id) ,
+        "fas fa-filter",
+        url_for('frontend.dataset_filter_object', dataset_id=parent.id, model_name=obj.model_name, obj_id=obj.id),
+        "btn-outline-primary")
+        }}
+    </div>
+    <div class="mt-2">
+        {{ macros.one_button_form_block("Remove".format(obj.model_name, obj.id) ,
+        "fas fa-times",
+        url_for('frontend.dataset_remove_object', dataset_id=parent.id, model_name=obj.model_name, obj_id=obj.id),
+        "btn-outline-danger")
+        }}
+    </div>
+    {% if obj.model_name == 'wafer' or obj.model_name == 'lot' %}
+        {% set modal_id = "update_die_status_modal_" ~ obj.id %}
+        <a class="btn btn-sm btn-outline-secondary mt-2"
+           data-bs-toggle="modal"
+           data-bs-target="#{{ modal_id }}">
+            <i class="fas fa-th-large me-1"></i>
+            Set Status
+        </a>
+        <div class="modal fade"
+             id="{{ modal_id }}"
+             tabindex="-1"
+             role="dialog"
+             aria-labelledby="modalLabel_{{ obj.id }}"
+             aria-hidden="true">
+            <form method="POST"
+                  action="{{ url_for("frontend.dataset_drilldown_set_bulk_die_status") }}">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="modalLabel_{{ obj.id }}">Update Die Statuses</h5>
+                            <button type="button"
+                                    class="close"
+                                    data-bs-dismiss="modal"
+                                    aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">{{ wtf.quick_form(form_mapping.get(obj.id) ) }}</div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-primary">Confirm</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    {% endif %}
+{% endblock %}
+{% block children %}{% endblock %}
+{% block id %}{% endblock %}

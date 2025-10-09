@@ -1,0 +1,77 @@
+
+{% extends 'card.html' %}
+
+{% block body %} 
+    <a class="btn btn-sm btn-outline-primary mt-2 d-flex justify-content-center" href="{{url_for('frontend.subdie_die_ranking_download', subdie_id=obj.id)}}">
+        <i class="fas fa-download mt-1 me-1"></i>
+        Download CSV
+    </a>
+
+    <div class = "overflow-x-scroll">
+        <table 
+                class="table" 
+                data-toggle="table" 
+                data-sort-class="table-active" 
+                data-show-columns="true" 
+                data-sortable="true"
+                data-show-button-text="true"
+                data-buttons-class="sm btn-outline-dark">
+            <thead>
+                <tr>
+                <th scope="col" data-sortable="true">Vendor Lot</th>   
+                <th scope="col" data-sortable="true">Wafer</th>
+                <th scope="col" data-sortable="true">MES ID</th>
+                <th scope="col" data-sortable="true">Die X</th>
+                <th scope="col" data-sortable="true">Die Y</th>
+                <th scope="col" data-sortable="true">Ranking</th>
+                <th scope="col" data-sortable="true">Bin</th>
+                <th scope="col" data-sortable="true">Passed Specs</th>
+                <th scope="col" data-sortable="true">Reviewed By Eng</th>
+                <th scope="col" data-sortable="true">Project Name</th>
+                <th scope="col" data-sortable="true">Mask Name</th>
+                <th scope="col" data-sortable="true">Subdie Name</th>
+                <th scope="col" data-sortable="true">MES Status</th>
+                <th scope="col" data-sortable="true">Analysis ID</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for results in screening_results %}
+                    <tr>
+                        {% for key in results.keys() %}
+                            {% if key == 'vendor_lot_name' %}
+                                <td><a href="{{ url_for('frontend.lot', lot_id=results['lot_id']) }}" target="_blank">{{ results[key] | wafermap_format }}</a></td>
+                            {% elif key == 'wafer_name'%}
+                                <td><a href="{{ url_for('frontend.wafer', wafer_id=results['wafer_id']) }}" target="_blank">{{ results[key] | wafermap_format }}</a></td>
+                            {% elif (key == 'die_x' or key == 'die_y') %}
+                                <td><a href="{{ url_for('frontend.die', die_id=results['die_id']) }}" target="_blank">{{ results[key] | wafermap_format }}</a></td>
+                            {% elif key == 'analysis_id' %}
+                                <td><a href="{{ url_for('frontend.analysis', analysis_id=results['analysis_id']) }}" target="_blank">{{ results[key] | wafermap_format }}</a></td>
+                            {% elif key == 'project_name' %}
+                                <td><a href="{{ url_for('frontend.project', project_id=results['project_id']) }}" target="_blank">{{ results[key] | wafermap_format }}</a></td>
+                            {% elif key == 'mask_name' %}
+                                <td><a href="{{ url_for('frontend.mask', mask_id=results['mask_id']) }}" target="_blank">{{ results[key] | wafermap_format }}</a></td>
+                            {% elif key == 'subdie_name' %}
+                                <td><a href="{{ url_for('frontend.subdie', subdie_id=results['subdie_id']) }}" target="_blank">{{ results[key] | wafermap_format }}</a></td>
+                            {% elif key == "lot_id" or key == "wafer_id" or key == "die_id" %}
+                            {% else %}
+                                <td>{{results[key] | wafermap_format }}</td>
+                            {% endif %}
+                        {% endfor %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+            </table>
+    </div>
+{% endblock %}
+
+{% block title %}
+        <h7>Analysis Fields</h7>
+            <li>Analysis tied to subdie is either the latest POR or the latest screening analysis for the subdie and wafer if no POR exists. Follow the link in the <strong>Analysis ID</strong> field to see the relevant screening analysis.</li>
+            <li><strong>Passed Specs</strong> is whether the algorithm returned a valid ranking for the chip.</li>
+            <li><strong>Reviewed By Engineering</strong> is whether the analysis was set to POR after being inspected by an engineer.</li>
+        <br>
+        <h7>MES Status Possible Values - </h7> 
+            <strong>active</strong>, <strong>closed</strong>, <strong>in_transit</strong>, <strong>issued_component</strong>, <strong>undiced</strong>, and <strong>mes_down</strong>:
+            <li>If <strong>undiced</strong>, it means it could not find the chip status on MES.</li>
+            <li>If <strong>mes_down</strong>, it means connection to MES was unavailable.</li>
+{% endblock %}

@@ -1,0 +1,138 @@
+{% extends "search/preview.html" %}
+{% if obj.device %}
+    {% set device = obj.device %}
+    {% set cell = device.cell %}
+{% elif obj.subassembly %}
+    {% set subassembly = obj.subassembly %}
+    {% set sar = subassembly.subassembly_request %}
+{% endif %}
+{% block name %}
+    <a href="{{ links.link_url(obj) }}">{{ obj.type }}</a>
+    {% if obj.device %}
+        <span class="text-muted">of</span>
+        <a href="{{ links.link_url(obj.device) }}">
+            <tt>{{ cell.name | truncmid(100) }}</tt>
+        </a>
+        <tt class="text-muted">
+            @ {{ device.x | int }}, {{ device.y | int }}
+        </tt>
+    {% elif obj.subassembly %}
+        <span class="text-muted">of</span>
+        <a href="{{ links.link_url(obj.subassembly) }}">
+            <tt>{{ subassembly.container_name | truncmid(100) }}</tt>
+        </a>
+        <tt class="text-muted">
+            on {{ sar.name }}
+        </tt>
+    {% endif %}
+{% endblock %}
+{% block timestamp %}
+    <div class="text-muted">
+        <div>Uploaded At: {{ obj.timestamp | dual_time }}</div>
+        {% if obj.start_time %}<div>Probing Started At: {{ obj.start_time | dual_time }}</div>{% endif %}
+        {% if obj.end_time %}<div>Probing Ended At: {{ obj.end_time | dual_time }}</div>{% endif %}
+        {% if obj.size %}<div>Size: {{ "{:,.2f}".format(obj.size / (1024*1024) ) }} MB</div>{% endif %}
+    </div>
+{% endblock %}
+{% block description %}
+    {% if obj.device %}
+        {% if obj.device.cell.description %}<div>{{ device.cell.description|title }}</div>{% endif %}
+    {% elif obj.subassembly %}
+        {% if obj.subassembly.subassembly_request.description %}
+            <div>{{ subassembly.subassembly_request.description|title }}</div>
+        {% endif %}
+    {% endif %}
+{% endblock %}
+{% block info %}
+    {% if obj.device and obj.die %}
+        {% for obj in [obj.die.wafer.lot, obj.die.wafer, obj.die, obj.device.cell.mask, obj.run, obj.teststation] + obj.device.device_groups + obj.data_sets %}
+            {% if obj %}
+                <div class="mt-1">{{ obj.model_name | desql | title }}: {{ links.link(obj, icon=False) -}}</div>
+            {% endif %}
+        {% endfor %}
+    {% elif obj.subassembly %}
+        {% for obj in [obj.subassembly, obj.subassembly.subassembly_request, obj.optical_path, obj.run, obj.teststation] + obj.data_sets %}
+            {% if obj %}
+                <div class="mt-1">{{ obj.model_name | desql | title }}: {{ links.link(obj, icon=False) -}}</div>
+            {% endif %}
+        {% endfor %}
+    {% endif %}
+    {% if obj.device and obj.device.cell.meta["metadata_to_display"] %}
+        <table class="table table-sm table-hover small mt-2">
+            {% for key in obj.device.cell.meta["metadata_to_display"].replace('[', '').replace(']', '').replace("'", '').replace(" ", "").split(',') %}
+                {% if key in obj.device.cell.meta %}
+                    <tr>
+                        <td width=40%>
+                            <tt>{{ key }}</tt>
+                        </td>
+                        <td>
+                            <tt>{{ obj.device.cell.meta.get(key) | details }}</tt>
+                        </td>
+                    </tr>
+                {% endif %}
+            {% endfor %}
+        </table>
+    {% endif %}
+{% endblock %}
+{% block images %}
+    {% if obj.device and obj.device.device_groups and obj.die %}
+        <a href="{{ links.link_url(obj.die.wafer, device=obj.device.id, device_group=obj.device.device_groups[0].id) }}"
+           class="me-2">
+            <img class="ps-2"
+                 height="80px"
+                 src="{{ url_for('frontend.die_minimap', die_id=obj.die.id) }}" />
+        </a>
+    {% elif obj.device and obj.die %}
+        <img class="ps-2"
+             height="80px"
+             src="{{ url_for('frontend.die_minimap', die_id=obj.die.id) }}" />
+    {% endif %}
+    <br />
+    {% if obj.device and obj.die and obj.device.cell.mask.has_device_locations %}
+        <a href="{{ links.link_url(obj.die) }}">
+            <img class="pt-2"
+                 height="60px"
+                 src="{{ url_for('frontend.device_minimap', device_id=obj.device.id) }}" />
+        </a>
+    {% endif %}
+{% endblock %}
+{% block thumbnail %}
+    {% include "measurement/thumbnail_with_heuristic_badge.html" %}
+{% endblock %}
+{% block badges %}
+    {% if obj.meta.get("tag") %}
+        <span class="badge bg-secondary">
+            <i class="fas fa-tag me-1"></i>
+            {{ obj.meta.get("tag") }}
+        </span>
+    {% endif %}
+    {% if obj.is_bad %}
+        <span class="badge bg-danger text-white">
+            <i class="fas fa-exclamation-triangle text-white me-1"></i>
+            BAD
+        </span>
+    {% endif %}
+    {% if obj.is_por %}
+        <span class="badge bg-warning">
+            <i class="fas fa-star me-1"></i>
+            POR
+        </span>
+    {% endif %}
+    {% if maaf_table != None %}
+        {% if obj.id in maaf_table %}
+            <span class="me-1">
+                <a href="{{ url_for('frontend.measurement_analyses', measurement_id=obj.id) }}">
+                    <span class="badge bg-success text-white">
+                        <i class="fas fa-check text-white me-1"></i>
+                        MAAF
+                    </span>
+                </a>
+            </span>
+        {% else %}
+            <span class="badge bg-light" style="color: var(--gray)">
+                <i class="far fa-clock me-1"></i>
+                No MAAF results
+            </span>
+        {% endif %}
+    {% endif %}
+{% endblock %}

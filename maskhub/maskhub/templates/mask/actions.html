@@ -1,0 +1,127 @@
+{% extends 'card.html' %}
+{% block body %}
+    <script src="{{get_static_file('js/upload.js')}}"></script>
+    {{ macros.upload_modal(url_for('frontend.mask_manifest', mask_id=obj.id) , "manifest", "Upload manifest", ".csv, .json") }}
+    {{ macros.upload_modal(url_for('frontend.mask_manifest', mask_id=obj.id) , "updatemanifest", "Update manifest", ".csv, .json") }}
+    {{ macros.upload_modal(url_for('frontend.mask_gds', mask_id=obj.id) , "gds", "Upload GDS", ".gds") }}
+    {{ macros.upload_modal(url_for('frontend.mask_analysis_config', mask_id=obj.id) , "analysisconfig", "Upload Analysis", ".csv") }}
+    <p>
+        Mask with {{ counting.link(obj, "device", icon=False) }}.
+        {%- if obj.git_hash -%}
+            Taped out at git hash
+            <span class="text-muted small">
+                <i class="fas fa-hashtag"></i>
+                <tt>
+                    <a href="{{ obj.repo }}/-/commit/{{ obj.git_hash }}">{{ obj.git_hash|truncate(16) }}</a>
+                </tt>
+            </span>.
+        {%- endif %}
+    </p>
+    {% if obj.has_gds %}
+        <hr />
+        <p>{{ obj.width | int | commas }} &times; {{ obj.height | int | commas }} microns</p>
+        <hr />
+    {%- endif -%}
+    {# Manifest and GDS buttons #}
+    <div class="d-flex flex-wrap align-items-center mb-3">
+        {% if obj.has_manifest %}
+            <button type="button"
+                    class="btn btn-sm btn-outline-primary me-1"
+                    data-bs-toggle="modal"
+                    data-bs-target="#updatemanifestUploadModal">
+                <i class="fa fa-redo-alt me-2"></i>Update manifest
+            </button>
+            <a class="btn btn-sm btn-success me-1"
+               href="{{ url_for('frontend.mask_manifest', mask_id=obj.id) }}">
+                <i class="fa fa-download me-2"></i>Manifest
+            </a>
+        {% else %}
+            <button type="button"
+                    class="btn btn-sm btn-outline-primary me-1"
+                    data-bs-toggle="modal"
+                    data-bs-target="#manifestUploadModal">
+                <i class="fa fa-upload me-2"></i>Upload manifest
+            </button>
+        {% endif %}
+        {% if obj.has_gds and not obj.project.is_protected %}
+            <a class="btn btn-sm btn-success me-1"
+               href="{{ url_for('frontend.mask_gds', mask_id=obj.id) }}">
+                <i class="fa fa-download me-2"></i>GDS
+            </a>
+        {% endif %}
+        {% if not obj.has_gds and not obj.project.is_protected %}
+            <button type="button"
+                    class="btn btn-sm btn-outline-primary me-1"
+                    data-bs-toggle="modal"
+                    data-bs-target="#gdsUploadModal">
+                <i class="fa fa-upload me-2"></i>Upload GDS
+            </button>
+        {% endif %}
+        {% if obj.has_gds and not obj.project.is_protected %}
+            {% if obj.enable_gdsview %}
+                {{ crud_macros.toggle_form(crud, obj, "enable_gdsview", "btn-outline-secondary", "fas fa-eye-slash", "Disable GDSView") }}
+            {% else %}
+                {{ crud_macros.toggle_form(crud, obj, "enable_gdsview", "btn-outline-secondary", "fas fa-eye", "Enable GDSView") }}
+            {% endif %}
+        {% endif %}
+    </div>
+    {# Analysis Config buttons #}
+    {% if obj.has_manifest %}
+        <div class="d-flex flex-wrap mb-2">
+            {% if analysis_config_count > 0 %}
+                <button type="button"
+                        class="btn btn-sm btn-outline-primary me-1"
+                        data-bs-toggle="modal"
+                        data-bs-target="#analysisconfigUploadModal">
+                    <i class="fa fa-redo-alt me-2"></i>Update Analysis Config
+                </button>
+            {% else %}
+                <button type="button"
+                        class="btn btn-sm btn-outline-primary me-1"
+                        data-bs-toggle="modal"
+                        data-bs-target="#analysisconfigUploadModal">
+                    <i class="fa fa-upload me-2"></i>Upload Analysis Config
+                </button>
+            {% endif %}
+            <a class="btn btn-sm btn-success me-1"
+               href="{{ url_for('frontend.mask_analysis_config', mask_id=obj.id) }}">
+                <i class="fa fa-download me-2"></i>Analysis Config
+            </a>
+        </div>
+    {% endif %}
+    {% if obj.testsite %}
+        <a class="btn btn-sm btn-outline-secondary me-1"
+           href="{{ links.link_url(obj.testsite) }}">
+            <i class='fa fa-map'></i> Testsite: {{ obj.testsite.name }}
+        </a>
+    {% endif %}
+    {% if obj.layermap %}
+        <a class="btn btn-sm btn-outline-secondary"
+           href="{{ links.link_url(obj.layermap) }}">
+            <i class='fa fa-layer-group'></i> Layermap: {{ obj.layermap.name }}
+        </a>
+    {% endif %}
+    <hr>
+    <div class="row mt-2">
+        <div class="col me-1">{{ macros.autocol("Tapeout Date", obj.tapeout_date | human_date) }}</div>
+        {% if obj.home_device_id %}
+            <div class="col me-1">
+                {{ macros.autocol("Home Device ID", obj.home_device_id, url=url_for('frontend.device', device_id=obj.home_device_id) ) }}
+            </div>
+        {% else %}
+            <div class="col me-1">{{ macros.autocol("Home Device ID", obj.home_device_id) }}</div>
+        {% endif %}
+        <div class="col me-1">{{ macros.autocol("Notch Angle Rotation", obj.notch_angle_rotation) }}</div>
+        <div class="col me-1">{{ macros.autocol("Mask to DFT Rotation", obj.mask_to_dft_rotation) }}</div>
+    </div>
+    {% if obj.project.is_protected %}
+        <hr>
+        <p>Your project is not approved by PsiQ Legal. GDS-related features are disabled for this project.</p>
+    </hr>
+{% endif %}
+{% endblock %}
+{% block footer %}
+    {% if not obj.has_gds and obj.has_manifest %}
+        GDS, manifests, cells, devices and device groups can be confusing. You may want to the read the docs before preparing a manifest or GDS.
+    {% endif %}
+{% endblock %}

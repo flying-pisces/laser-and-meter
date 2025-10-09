@@ -1,0 +1,83 @@
+{% extends 'card.html' %}
+{% block title %}Output{% endblock %}
+{% block body %}
+    <div class="row flex-nowrap">
+        <div class="col-auto">
+            <a href="{{ url_for('frontend.analysis_thumbnail', analysis_id=obj.id) }}">
+                <img class="img-thumbnail"
+                     src="{{ url_for('frontend.analysis_thumbnail', analysis_id=obj.id) }}"
+                     alt="Error loading image"
+                     style="max-width: 400px" />
+            </a>
+        </div>
+        {% if obj.output | is_dataframe %}
+            <div class="col" style="max-width: 100%; overflow-x: auto;">
+                <div class="m-2" style="overflow: auto; max-height: 60vh;">
+                    <div class="table-responsive small">{{ obj.output | to_dataframe_html | safe }}</div>
+                </div>
+            </div>
+        {% elif obj.output.get("df") and obj.output.get("df") | is_dataframe %}
+            <div class="col me-2" style="max-width: 100%; overflow-x: auto;">
+                <div class="m-2" style="overflow: auto; max-height: 60vh;">
+                    <div class="table-responsive small">{{ obj.output.get("df") | to_dataframe_html | safe }}</div>
+                </div>
+                <table class="table mt-2 bt-1 table-sm table-hover small">
+                    <thead>
+                        <tr>
+                            <th>Key</th>
+                            <th>Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for key, value in obj.output | dictsort %}
+                            {% if key != 'df' %}
+                                <tr>
+                                    <td width="40%">
+                                        <tt>{{ key }}</tt>
+                                    </td>
+                                    <td>{{ value | wafermap_format | details }}</td>
+                                </tr>
+                            {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="col-lg">
+                <table class="table table-sm table-hover small">
+                    <thead>
+                        <tr class="small">
+                            <th>Key</th>
+                            <th>Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for key, value in obj.output | dictsort %}
+                            <tr class="small">
+                                <td width="40%">
+                                    <tt>{{ key }}</tt>
+                                </td>
+                                <td>
+                                    <tt>{{ value | wafermap_format | details }}</tt>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </div>
+
+    {% if obj.output.get("fom_bins")%}
+        <div class="row flex-nowrap ms-2">
+            Binning Table:
+        </div>
+        <div class="row flex-nowrap">
+            <div class="col" style="max-width: 100%; overflow-x: auto;">
+                <div class="m-2" style="overflow: auto; max-height: 60vh;">
+                    <div class="table-responsive small">{{ obj.output.get("fom_bins") | spec_to_html | safe }}</div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

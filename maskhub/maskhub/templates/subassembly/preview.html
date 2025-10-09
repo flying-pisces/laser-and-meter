@@ -1,0 +1,49 @@
+{% extends "search/preview.html" %}
+
+{% block info %}
+    <div class="text-muted">
+        TMDB Last Updated: {{ obj.last_changed_date | dual_time }}
+    </div>
+    <div class="text-muted">
+        MES Last Updated: {{ obj.mes_last_changed_date | dual_time }}
+    </div>
+    <div class="mt-2">
+        Subassembly Definition: {{ links.link(obj.subassembly_request.subassembly_definition) }}
+    </div>
+    {% if obj.subassembly_request.subassembly_definition.workflow_name %}
+        <div class="mt-1">
+            Workflow Name: {{ obj.subassembly_request.subassembly_definition.workflow_name }}
+        </div>
+    {% endif %}
+    {% if obj.subassembly_request.subassembly_definition.bom_name %}
+        <div class="mt-1">
+            BOM Name: {{ obj.subassembly_request.subassembly_definition.bom_name }}
+        </div>
+    {% endif %}
+    {% if workflow_step_mapping and workflow_step_mapping.get(obj.name) %}
+        <div class="mt-1">
+            Status: {{workflow_step_mapping[obj.name]}}
+        </div>
+    {% endif %}
+    {% if obj.meta %}
+        {% include 'crud/metadata_table_view.html' %}
+    {% endif %}
+{% endblock %}
+
+{% block badges %}
+    {% if obj.passed_specs_status == False %}
+        <span class="me-1">
+            <span class="badge bg-danger text-white">
+                <i class="fas fa-times me-1"></i>
+                SPECS
+            </span>
+        </span>
+    {% elif obj.passed_specs_status == True %}
+        <span class="me-1">
+            <span class="badge bg-success text-white">
+                <i class="fas fa-check me-1"></i>
+                SPECS
+            </span>
+        </span>
+    {% endif %}
+{% endblock %}

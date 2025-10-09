@@ -1,0 +1,53 @@
+{% extends 'card.html' %}
+
+{% block title %}
+    SQL Query
+{% endblock %}
+
+{% block buttons %}
+    <div class="modal fade" id="shareDialog" role="dialog" aria-labelledby="shareLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-body mb-0 text-left">
+              <tt>
+                https://maskhub.psiquantum.com/sql/{{sql_hash}}
+              </tt>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <a href="/docs/schema.html" target="_blank" class="btn btn-sm btn-outline-secondary me-2">
+        <i class="fas fa-book me-1"></i>
+        Schema reference
+    </a>
+
+    <a href="#" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#shareDialog">
+        <i class="fa fa-share me-1"></i>
+        Share
+    </a>
+{% endblock %}
+
+{% block body %}
+    <form class="form" action="/sql" method="post">
+        <div class="row d-flex align-items-end">
+            <div class="col">
+                <div class="form-group">
+                    <tt>
+                        <textarea class="form-control" id="query" name="query" rows={{row_count}}>{{ form.query.data or "" }}</textarea>
+                    </tt>
+                </div>
+            </div>
+        </div>
+        <div class="row d-flex align-items-end">
+            <div class="col">
+                <div class="form-group mb-0">{{ wtf.form_field(form.submit, class="btn btn-primary btn-block") }}</div>
+            </div>
+        </div>
+    </form>
+{% endblock %}
+
+{% block footer %}
+    All queries are run with a read-only, limited-scope database connection and timeout after {{ config.USER_SQL_TIMEOUT }} ms.
+    Generally you are going to want to add a <code>LIMIT</code> statement to your queries. <code>EXPLAIN</code> is supported.
+{% endblock %}

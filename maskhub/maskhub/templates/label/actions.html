@@ -1,0 +1,12 @@
+{% extends "card.html" %}
+{% block body %}
+Label at ({{ obj.x | int}}, {{ obj.y | int }}) on cell {{ links.link(obj.cell) }}.
+<hr/>
+<tt>{{ obj.text }}</tt>
+<hr/>
+Type: <tt>{{ obj.type }}</tt>
+{% if obj.is_input %}
+<hr>
+Marked as an input port
+{% endif %}
+{% endblock %}

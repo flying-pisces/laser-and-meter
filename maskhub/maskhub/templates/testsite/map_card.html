@@ -1,0 +1,7 @@
+{% if obj.wafer_dies and obj.wafer_dies != 'null' %}
+    {% extends "card.html" %}
+
+    {% block body %}
+        {% include 'testsite/map.html' %}
+    {% endblock %}
+{% endif %}

@@ -1,0 +1,17 @@
+{% extends 'maskhub.html' %}
+
+{% block title %}
+    Aggregated View
+{% endblock %}
+
+{% block body %}
+<div class="row mt-4">
+    <div class="col">
+        <h5>{{ links.icon('subassemblydefinition') }} Aggregated View
+        </h5> 
+    </div>
+</div>
+    {% include "subassembly_definition/aggregated_views/aggregated_view_filter_card.html" %}
+    {% include "subassembly_definition/aggregated_views/aggregated_view_total_sum_card.html" %}
+    {% include "subassembly_definition/aggregated_views/planning_view_table.html" %}
+{% endblock %}

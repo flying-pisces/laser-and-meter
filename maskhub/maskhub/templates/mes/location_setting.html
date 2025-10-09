@@ -1,0 +1,47 @@
+{% extends 'maskhub.html' %}
+{% block title %}Location Setting{% endblock %}
+{% block body %}
+    <div class = "mt-4">
+        <form id="location-setting-form"
+              method="POST"
+              action="{{ url_for("frontend.mes_location_setting_transaction") }}">
+            <div class="col mt-2">
+                <label for="material">Material</label>
+                <textarea name="material"
+                          id="material"
+                          class="form-control"
+                          style="height: 100px"
+                          autofocus
+                          hx-get="{{ url_for('frontend.mes_container_details') }}"
+                          hx-trigger="load, keyup, change delay:1ms"
+                          hx-target="#container-results"
+                          hx-params="*"
+                          required>{{ form.material.data or '' }}</textarea>
+                          <div class="text-muted small">
+                            Can provide a single value or a comma-separated list (e.g. 7B1ZW268SOG6, 04-173b-2.0.1.C, SA-SAR-1030-4)
+                          </div>
+            </div>
+            {{ wtf.form_field(form.location, style="height: 30%") }}
+            {{ wtf.form_field(form.comments, style="height: 30%") }}
+            {{ wtf.form_field(form.submit, button_map = {"submit": "primary btn-block"}) }}
+        </form>
+    </div>
+    <hr>
+    <div id="container-results" class="mt-4"></div>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var form = document.getElementById("location-setting-form");
+            var inputs = form.querySelectorAll("textarea");
+
+            inputs.forEach(input => {
+                input.addEventListener("input", function () {
+                    if (
+                        this.value.includes("%%02")) {
+                        this.value = this.value.replace("%%02", "")
+                        document.getElementById("location-setting-form").submit.click();
+                    }
+                });
+            });
+        });
+    </script>
+{% endblock %}

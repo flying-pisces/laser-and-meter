@@ -1,0 +1,36 @@
+{% extends "search/preview.html" %}
+
+{% block info %}
+    {% if obj.wafer_dies %}
+        <div class="small">
+            <div>
+                Die size: {{ obj.die_size_x }}, {{ obj.die_size_y }}
+            </div>
+            <div>
+                Die offsets: {{ obj.die_offset_x * obj.die_size_x | round(2)}}, {{ (obj.die_offset_y * obj.die_size_y) | round(2)}}
+            </div>
+            <div>
+                Normalized Die offsets: {{ obj.die_offset_x | round(2)}}, {{ obj.die_offset_y | round(2)}}
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}
+
+{% block badges %}
+    {% if obj.has_wafer_map %}
+    <span class="me-1">
+        <a href="{{ url_for('frontend.download_wafer_map', testsite_id=obj.id) }}">
+            <span class="badge bg-success text-white">
+                <i class="fas fa-check text-white me-1"></i>
+                WAFER MAP
+            </span>
+        </a>
+    </span>
+    {% endif %}
+{% endblock %}
+
+{% block thumbnail %}
+    <a href="{{ links.link_url(obj) }}" data-bs-toggle="tooltip" data-bs-placement="top" title="Location on wafer">
+        <img height=60px src="{{ url_for('frontend.testsite_minimap', testsite_id=obj.id) }}">
+    </a>
+{% endblock %}

@@ -1,0 +1,58 @@
+<table class="table table-sm table-hover small">
+    <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Type</th>
+        <th class="text-center">Input</th>
+        <th>Metadata</th>
+        <th class="text-center">X</th>
+        <th class="text-center">Y</th>
+        <th></th>
+    </tr>
+    {% for io_label in device_io | sort(attribute="id") %}
+        {% if io_label.type in ["optical", "electrical"] %}
+        <tr class="hidden-buttons">
+            <td>
+                <tt>
+                    {{ io_label.id }}
+                </tt>
+            </td>
+            <td>
+                <tt>
+                    {% if io_label.is_input %}<b>{% endif %}
+                    <a href="{{ url_for('frontend.label', label_id=io_label.id) }}">
+                        {{ io_label.text }}
+                    </a>
+                    {% if io_label.is_input %}</b>{% endif %}
+                </tt>
+            </td>
+            <td>
+                {% if io_label.type == "optical" %}
+                    <i class="text-muted fas fa-lightbulb me-1"></i>
+                {% elif io_label.type == "electrical" %}
+                    <i class="text-muted fas fa-bolt me-1"></i>
+                {% endif %}
+                {{ io_label.type | dash }}
+            </td>
+            <td class="text-center">
+                {% if logged_in() %}
+                    <form>
+                        <input name="is_input" type="checkbox" hx-put="/api/v2/labels/{{io_label.id}}" hx-ext="json-enc" {% if io_label.is_input %}checked{% endif %}/>
+                    </form>
+                {% else %}
+                    <input name="is_input" type="checkbox" {% if io_label.is_input %}checked{% endif %} disabled />
+                {% endif %}
+            </td>
+            <td>
+                <tt>{{ io_label.meta | dash }}</tt>
+            </td>
+            <td class="text-center">
+                {{ io_label.x | round(1) }}
+            </td>
+            <td class="text-center">
+                {{ io_label.y | round(1) }}
+            </td>
+        </tr>
+        {% endif %}
+    {% endfor %}
+</table>

@@ -1,0 +1,18 @@
+{% extends "search/preview.html" %}
+
+{% block info %}
+    <div>FAU Model: {{ obj.fau_model }}</div>
+    <div>Arena Part Number: {{ obj.part_number or '-' }}</div>
+    <div># of Fibers: {{ fibers | length }}</div>
+{% endblock %}
+
+{% block buttons %}
+    {% if quantity_mapping is defined %}
+        <div class="row">
+            <div class="col-auto">
+                <label class="form-label mb-0">Quantity</label>
+                <p class="form-control-plaintext">{{ quantity_mapping[obj.id] }}</p>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

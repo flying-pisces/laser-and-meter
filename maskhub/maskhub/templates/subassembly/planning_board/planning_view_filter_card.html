@@ -1,0 +1,41 @@
+{% extends 'card.html' %}
+{% block body %}
+    <form method="GET"
+          action="{{ url_for("frontend.subassembly_get_planning_view") }}">
+        <div class="row">
+            <div class="col">{{ wtf.form_field(form.subassembly_definition, class="w-18") }}</div>
+            <div class="col">{{ wtf.form_field(form.subassembly_request, class="w-18") }}</div>
+            <div class="col">{{ wtf.form_field(form.subassembly_definition_purpose, class="w-18") }}</div>
+            <div class="col">{{ wtf.form_field(form.subassembly_request_purpose, class="w-18") }}</div>
+            <div class="col">{{ wtf.form_field(form.build_status, class="w-18") }}</div>
+            <div class="col">{{ wtf.form_field(form.include_history, class="w-18") }}</div>
+        </div>
+        <div class="row">
+            <div class="col">{{ wtf.form_field(form.workflow_group, class="w-18") }}</div>
+            <div class="col">{{ wtf.form_field(form.workflow_name, class="w-18") }}</div>
+            <div class="col">{{ wtf.form_field(form.workflow_step, class="w-18") }}</div>
+            <div class="col">{{ wtf.form_field(form.is_archived, class="w-18") }}</div>
+            <div class="col">{{ wtf.form_field(form.passed_specs, class="w-18") }}</div>
+        </div>
+        <hr>
+        <div class="row">
+            <div class="col">{{ wtf.form_field(form.moved_in_start_date) }}</div>
+            <div class="col">{{ wtf.form_field(form.moved_in_end_date) }}</div>
+        </div>
+        <hr>
+        <div class="row">
+            <div class="col">{{ wtf.form_field(form.moved_out_start_date) }}</div>
+            <div class="col">{{ wtf.form_field(form.moved_out_end_date) }}</div>
+        </div>
+        <hr>
+        <div class="row">
+            <div class="col">{{ wtf.form_field(form.completion_start_date) }}</div>
+            <div class="col">{{ wtf.form_field(form.completion_end_date) }}</div>
+        </div>
+        <div class="row">
+            <div class="col-14 mt-4">
+                {{ wtf.form_field(form.update, button_map={"update": "primary"}, class="w-100 btn btn-sm btn-primary") }}
+            </div>
+        </div>
+    </form>
+{% endblock %}

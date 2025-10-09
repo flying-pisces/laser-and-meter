@@ -1,0 +1,15 @@
+{% include "crud/buttons.html" %}
+
+<form method="POST" action="{{ url_for('frontend.measurement_calculate_heuristics', measurement_id=obj.id) }}" style="display:inline">
+    <button class="btn btn-sm btn-outline-primary ms-1" type="submit">
+        <i class="fas fa-clipboard-list me-1"></i> Run heuristics
+    </button>
+</form>
+
+<a class="btn btn-sm btn-success ms-1" href="{{ url_for("frontend.measurement_raw", measurement_id=obj.id) }}">
+    <i class="fas fa-code me-1"></i> Raw File
+</a>
+
+<a class="btn btn-sm btn-outline-success ms-1" href="{{ url_for("frontend.measurement_download_csv", measurement_id=obj.id) }}">
+    <i class="fas fa-download me-1"></i> CSV File
+</a>

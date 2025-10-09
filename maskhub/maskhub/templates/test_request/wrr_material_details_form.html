@@ -1,0 +1,17 @@
+{{ wtf.form_field(form.material_details.validation_lot_id, name="material_details-validation_lot_id", id="material_details-validation_lot_id",) }}
+<div id="htmxTriggerDiv"
+     hx-trigger="load 1ms, keyup from:#material_details-validation_lot_id 1ms,  lookup_set from:body"
+     hx-get="{{ url_for("frontend.testrequest_get_wafers_based_on_validation_lot_id") }}"
+     hx-target="#wafer-select"
+     hx-swap="innerHTML"
+     hx-include="[name='material_details-validation_lot_id']"
+     hx-vals='{"test_request_id": {{ obj.id if obj else "" }} }'></div>
+<div id="wafer-select">{{ wtf.form_field(form.material_details.wafer_id) }}</div>
+<script>
+    document.addEventListener("htmx:afterSwap", (event) => {
+        if (event.target.id === "wafer-select") {
+        const $select = $('.selectpicker');
+        $select.selectpicker();
+        }
+    });
+</script>

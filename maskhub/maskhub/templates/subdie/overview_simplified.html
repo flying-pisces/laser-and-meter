@@ -1,0 +1,36 @@
+{% extends 'card.html' %}
+
+{% block body %}
+<div class="container mt-2 mb-2">
+    <div class="row">
+        <div class="col col-lg">
+            <div class="row">
+                <div class="col">
+                    {{ links.icon(obj.model_name) }}
+                    {{ links.link(obj) }}
+                    @ {{ obj.lower_left_x}}, {{ obj.lower_left_y }}
+                </div>
+            </div>
+            <div class="row ms-4 text-muted">
+                MES ID: {{ obj.mes_id }}
+            </div>
+            <div class="row ms-4 text-muted">
+                Size: {{ obj.length_x_um }}um x {{ obj.length_y_um }}um
+            </div>
+            <div class="row ms-4 text-muted">
+                <div class="col-auto ps-0 pe-0">
+                    Mask:
+                </div>
+                <div class="col-auto ps-1 pe-0">
+                    {{ links.link(obj.mask) }}
+                </div>
+            </div>
+            {% if obj.description %}
+            <div class="row ms-4">
+                {{ obj.description }}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+# API
+API_URL = "https://maskhub.psiquantum.com/api/v2"
+DEFAULT_API_VERSION = 3
+
+# App Tracking and Settings
+BEHIND_PROXY = true
+ENVIRONMENT = "production"
+STORAGE = "s3://psi-tmdb"
+STRICT_LOCAL = false
+TESTING = false
+
+# Auth
+DISABLE_AUTH = false
+OIDC_METADATA_URL = "https://psiquantum.okta.com/.well-known/openid-configuration"
+OIDC_SCOPE = "openid profile groups"
+
+# AWS
+S3_BASE_URL = "https://s3.console.aws.amazon.com/s3/buckets/psi-tmdb?region=us-west-2&prefix={prefix}"
+
+# Cache
+CACHE_REDIS_HOST = "production_cache.maskhub.psiquantum.com"
+
+# Email
+SMTP_SERVER = "psiquantum-com.mail.protection.outlook.com"
+
+# Logs
+JSON_LOG_FORMAT = true
+STREAM_LOG = false

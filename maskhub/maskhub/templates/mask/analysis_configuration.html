@@ -1,0 +1,95 @@
+{% extends 'card.html' %}
+{% block title %}Analysis configuration{% endblock %}
+{% block buttons %}
+    {{ macros.upload_modal(url_for('frontend.mask_analysis_config', mask_id=obj.id) , "analysisconfig", "Upload Analysis", ".csv") }}
+    <button type="button"
+            class="btn btn-sm btn-outline-primary me-1"
+            data-bs-toggle="modal"
+            data-bs-target="#analysisconfigUploadModal">
+        <i class="fa fa-upload me-2"></i>Upload Analysis Config
+    </button>
+    <a class="btn btn-sm btn-success me-1"
+       href="{{ url_for('frontend.mask_analysis_config', mask_id=obj.id) }}">
+        <i class="fa fa-download me-2"></i>Analysis Config
+    </a>
+    {% if show_args %}
+        <a href="{{ url_for('frontend.mask_analysis_configuration', mask_id=obj.id, show_args='no') }}"
+           class="btn btn-sm btn-outline-secondary">
+            <i class="fas fa-eye-slash text-muted mr-1"></i>
+            Hide function arguments
+        </a>
+    {% else %}
+        <a href="{{ url_for('frontend.mask_analysis_configuration', mask_id=obj.id, show_args='yes') }}"
+           class="btn btn-sm btn-outline-secondary">
+            <i class="fas fa-eye text-muted mr-1"></i>
+            Show function arguments
+        </a>
+    {% endif %}
+{% endblock %}
+{% block body %}
+    {% if analysis_cells %}
+        {% for row in analysis_cells %}
+            {% if row.cell.meta %}
+                <div class="row">
+                    <div class="col">
+                        <tt>{{ links.link(row.cell, icon=True, truncate=False) }}</tt>
+                        <div class="small">
+                            <div class="small">
+                                {% for device in row.cell.devices %}
+                                    <tt>{{ links.link(device, icon=True) }}</tt>
+                                    <tt class="text-muted small">#{{ device.id }}</tt>
+                                    {% for dg in device.device_groups %}
+                                        <div>
+                                            <tt>{{ links.link(dg, icon=True, truncate=False) }}</tt>
+                                        </div>
+                                    {% endfor %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-auto small">
+                        {{ links.icon("measurement") }} <code>{{ row.meas_type }}</code>
+                        {{ macros.slash() }}
+                        {{ links.icon("die") }} <code>{{ row.die_type }}</code>
+                    </div>
+                </div>
+                {% for icon, data in [["measurement", row.meas_config], ["die", row.die_config]] %}
+                    <div class="row mt-1">
+                        <div class="col small">
+                            {% for key, value in data.items() %}
+                                <div class="row pt-2">
+                                    <div class="col">
+                                        {{ links.icon(icon) }} <b><tt>{{ key }}</tt></b>
+                                        {% if show_args %}
+                                            <span class="small text-muted">
+                                                (<tt>
+                                                {% for param, param_value in value.items() -%}
+                                                    {{ param }}={{ param_value }}
+                                                    {%- if not loop.last %},
+                                                    {% endif -%}
+                                                {%- endfor %}</tt>)
+                                            </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endfor %}
+                {% if not loop.last %}<hr />{% endif %}
+            {% endif %}
+        {% endfor %}
+    {% else %}
+        <div class="alert alert-warning mb-0">
+            <i class="fas fa-exclamation-triangle mr-1"></i> Could not find any analysis configuration information within the cell metadata.
+            <div class="small">
+                In order to automatically trigger analysis of measurements, the <code>measurement_analysis</code> or <code>die_analysis</code> key must be set on <code>cell.meta</code>.
+                For more information, read the <a href="/docs/user_intro.html?highlight=die_analysis#analysis-configuration">docs</a>.
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}
+{% block footer %}
+    Displays specified automatic analysis with their corresponding parameters for a given device and device group,
+    as well as their <code>measurement_analysis_type</code> and <code>die_analysis_type</code> attributes.
+{% endblock %}

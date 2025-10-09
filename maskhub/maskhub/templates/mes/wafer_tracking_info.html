@@ -1,0 +1,100 @@
+{% extends 'maskhub.html' %}
+
+{% block title %}
+Wafer Tracking Info
+{% endblock %}
+
+{% block body %}
+<div class = "mt-4">
+    <form method="GET" action="{{url_for('frontend.mes_get_wafer_tracking_info_form_with_args')}}">
+    <div class="row mt-1 d-flex align-items-center">
+        <div class="col">  
+            <div>
+                <h5 class="mt-5">{{wtf.form_field(form.from_date, placeholder ="")}}</h5>
+            </div>
+        </div>
+        <div class="col">
+            <div>
+                <h5 class="mt-5">{{wtf.form_field(form.to_date, placeholder ="")}}</h5>
+            </div>
+        </div>
+    </div>
+    <div class="mt-2">
+        {{wtf.form_field(form.find, button_map={"find": "primary"})}}
+        {{wtf.form_field(form.back, button_map={"back": "outline-secondary"})}}
+        <div class = "mt-2">
+            <div class="row mt-1 d-flex align-items-center">
+                <div class="col-2">
+                    {{wtf.form_field(form.vendor_received_wafers)}}
+                </div>  
+                <div class="col-1">
+                    {{wtf.form_field(form.shipped_wafers)}}
+                </div>
+                <div class="col">
+                    {{wtf.form_field(form.received_wafers)}}
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+</div>
+{%if message %}
+<div class="alert alert-warning mt-4 text-center align-middle" role="alert">
+    <span>{{message}}</span>
+</div>
+{% endif %}
+{% if wafer_tracking_info_data and wafer_tracking_info_data is not string %}
+<div>
+    <div>
+        <a class="btn btn-sm btn-outline-success mt-2 d-flex justify-content-center" href="{{url_for('frontend.mes_wafer_tracking_info_download', show_vendor_received_wafers_flag=show_vendor_received_wafers_flag, show_received_wafers_flag=show_received_wafers_flag, show_shipped_wafers_flag=show_shipped_wafers_flag, from_date=from_date, to_date=to_date)}}">
+            <i class="fas fa-download mt-1 me-1"></i>
+            Download CSV
+        </a>
+        <div class = "overflow-x-scroll">
+            <table 
+                    class="table mt-3" 
+                    data-toggle="table" 
+                    data-sort-class="table-active" 
+                    data-show-columns="true" 
+                    data-sortable="true"
+                    data-show-button-text="true"
+                    data-buttons-class="sm btn-outline-dark">
+                <thead>
+                    <tr>
+                    <th scope="col" data-sortable="true">TxnDate</th> 
+                    <th scope="col" data-sortable="true">TxnServiceName</th>   
+                    <th scope="col" data-sortable="true">Wafer ID</th>
+                    <th scope="col" data-sortable="true">Ship date</th>
+                    <th scope="col" data-sortable="true">Wafer Receive Date</th>
+                    <th scope="col" data-sortable="true">Lot</th>
+                    <th scope="col" data-sortable="true">VendorSN</th>
+                    <th scope="col" data-sortable="true">Lot Description</th>
+                    <th scope="col" data-sortable="true">Test Request ID</th> 
+                    <th scope="col" data-sortable="true">Requestor</th> 
+                    <th scope="col" data-sortable="true">Fab</th>
+                    <th scope="col" data-sortable="true">TrackingID</th>
+                    <th scope="col" data-sortable="true">Status</th>
+                    <th scope="col" data-sortable="true">Product</th>
+                    <th scope="col" data-sortable="true">Location</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for info in wafer_tracking_info_data %}
+                        <tr>
+                            {% for key in info.keys() %}
+                                {% if info[key] and info[key] | int and key == "TestRequestID" %}
+                                    <td><a href="{{ url_for('frontend.testrequest', testrequest_id=info[key]) }}" target="_blank">{{ info[key] }}</a></td>
+                                {% else %}
+                                    <td>{{info[key]}}</td>
+                                {% endif %}
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+                </table>
+        </div>
+    </div>   
+</div>
+{% endif %}
+{% endblock %}

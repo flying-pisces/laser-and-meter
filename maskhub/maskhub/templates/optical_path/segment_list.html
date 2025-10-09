@@ -1,0 +1,88 @@
+{% extends "card.html" %}
+
+
+{% block body %}
+<div class="containter" style="width:100%">
+    <div id="segment_list" class="col">
+        <div class="row m-2 pt-2 pb-2 border-bottom">
+            <div class="col-sm-auto border-end">
+                Order
+            </div>
+            <div class="col-lg">
+                <div class="row justify-content-between mb-1">
+                    <div class="col-lg">
+                        Segment
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% for element, segment in ordered_segments %}
+        <div class="row m-2 pt-2 pb-2 border-bottom">
+            <div class="col-sm-auto d-flex align-items-center">
+                {{ segment[3] }}
+            </div>
+            <div class="col-sm-auto border-end pe-4">
+                <div class="row pb-2">
+                    <form
+                        action="{{ url_for('frontend.optical_path_segment_increment_order', optical_path_id=obj.id, order=segment[3], up=True) }}"
+                        , method="post">
+                        <button class="btn btn-link btn-sm" type="submit">
+                            <i class="fa fa-angle-up"></i>
+                        </button>
+                    </form>
+                </div>
+                <div class="row">
+                    <form
+                        action="{{ url_for('frontend.optical_path_segment_increment_order', optical_path_id=obj.id, order=segment[3], up=False) }}"
+                        , method="post">
+                        <button class="btn btn-link btn-sm" type="submit">
+                            <i class="fa fa-angle-down"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+            <div class="col-sm-auto text-muted d-flex align-items-center">
+                <div class="row">
+                    <div class="col-sm-auto border-end">
+                        {{ links.icon(element.model_name) }}
+                        {{ links.link(element) }}
+                    </div>
+                    {% if element.model_name == "port" %}
+                    <div class="col-sm-auto text-muted">
+                        {{ links.link(element.subdie) }}
+                        under {{ links.link(element.subdie.mask) }}
+                    </div>
+                    {% else %}
+                    <div class="col-sm-auto text-muted">
+                        {{ links.link(element.fau) }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-sm-auto text-muted d-flex align-items-center">
+                <div class="row">
+                    <details>
+                        <summary>Metadata</summary>
+                        {{ macros.inline_json(segment.meta) }}
+                    </details>
+                </div>
+            </div>
+            <div class="col-lg d-flex align-items-center">
+                {{ element.description }}
+            </div>
+            {% if roles.ADMIN in current_user_roles() %}
+                <div class="col-sm-auto small d-flex align-items-center">
+                    <form
+                        action="{{ url_for('frontend.optical_path_remove_segment', optical_path_id=obj.id, order=segment[3]) }}"
+                        , method="post">
+                        <button class="btn btn-outline-danger btn-sm" type="submit">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </form>
+                </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

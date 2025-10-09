@@ -1,0 +1,48 @@
+# API
+DEFAULT_API_VERSION = 3
+DEFAULT_QUERY_LIMIT = 1000
+SWAGGER_UI_DOC_EXPANSION = "list"
+
+# App Tracking and Settings
+BEHIND_PROXY = true
+MAX_FORM_MEMORY_SIZE = 16777216
+MONITOR_PERFORMANCE = true
+SQLALCHEMY_TRACK_MODIFICATIONS = false
+TESTING = false
+
+# Auth
+DISABLE_AUTH = false
+OIDC_PROVIDER = "okta"
+
+# AWS
+SQS_ENDPOINT_URL = "https://sqs.us-west-2.amazonaws.com"
+
+# Cache
+CACHE_REDIS_HOST = "localhost"
+CACHE_REDIS_PORT = 6379
+
+# Directories
+DOCS_ROOT = "../doc/_build/html/"
+STATIC_FOLDER = "static"
+TEMPLATE_FOLDER = "templates"
+
+# Gitlab
+GITLAB_BASE_URL = "https://gitlab.psiquantum.com/hardware/tm/maskhub/-/tree/"
+
+# Logs
+DISABLE_LOGS = false
+JSON_LOG_FORMAT = true
+LOG_ARGS = false
+LOG_FILE = "/tmp/log/maskhub/flask-wsgi.log"
+SQL_LOG_FILE = "/tmp/log/maskhub/sql.log"
+
+# MES
+MES_CONTAINER_SERVER = "http://10.10.100.150:8081"
+MES_UTILITY_SERVER = "http://10.10.100.150:8085"
+
+# Pagination
+INFINITE_SCROLL_PAGE_SIZE = 20
+SEARCH_RESULTS_PER_PAGE = 20
+
+# SQL
+USER_SQL_TIMEOUT = 5000

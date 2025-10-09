@@ -1,0 +1,8 @@
+{% include "cell/actions.html" %}
+{% include "cell/metadata.html" %}
+{% if obj.mask.has_gds %}
+    {% include "cell/geometry.html" %}
+{% endif %}
+{# 
+    {% include "cell/children.html" %}
+#}

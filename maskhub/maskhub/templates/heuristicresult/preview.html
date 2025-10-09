@@ -1,0 +1,46 @@
+{% extends "search/preview.html" %}
+
+{% block name %}
+    <a href="{{ links.link_url(obj) }}">
+        {{ obj.heuristic.name}} @ Measurement #{{obj.measurement_id}}
+    </a>
+{% endblock %}
+
+{% block info %}
+    {% if obj.heuristic.description %}
+    <div class="mkdown-inline">
+        {{ obj.heuristic.description | mkdown }}
+    </div>
+    {% endif %}
+
+
+    {% if obj.exception %}
+        <div><code>{{ obj.exception }}</code></div>
+    {% endif %}
+{% endblock %}
+
+{% block breadcrumb %}
+    <i class="fas fa-code text-muted me-1"></i> <tt>{{ obj.heuristic.function }}</tt>
+{% endblock %}
+
+{% block thumbnail %}
+<div class="d-flex align-items-center" style="height: 100%">
+    {% with url = url_for('frontend.measurement', measurement_id=obj.measurement_id) %}
+        {% if obj.success %}
+            <a href="{{ url }}" data-bs-toggle="tooltip" data-bs-placement="top" title="All heuristics passed">
+                <i class="fas fa-check-circle lead text-success"></i>
+            </a>
+        {% else %}
+            {% if obj.exception %}
+                <a href="{{ url }}" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ obj.message }}">
+                    <i class="fas fa-exclamation-circle lead text-warning"></i>
+                </a>
+            {% else %}
+                <a href="{{ url }}" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ obj.message }}">
+                    <i class="fas fa-times-circle lead text-danger"></i>
+                </a>
+            {% endif %}
+        {% endif %}
+    {% endwith %}
+</div>
+{% endblock %}

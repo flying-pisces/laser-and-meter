@@ -1,0 +1,13 @@
+{% if obj.supplementary_plots %}
+    {% for key, value in obj.supplementary_plots.items() %}
+        {% set value = value.split('/')[1] %}
+        {% include "analysis/supplementary_plot.html" %}
+    {% endfor %}
+{% else %}
+    <div class="card mt-3">
+        <div class="card-body">
+            No supplementary plots found for this analysis.
+        </div>
+    </div>
+{% endif %}
+

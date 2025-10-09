@@ -1,0 +1,26 @@
+<div class="text-muted">
+    Last Updated: {{ obj.updated_at | dual_time }}
+</div>
+
+<div>
+    Job Type: {{ obj.job_type }} <span class="text-muted">/</span>
+    Target Model: {{ obj.target_model }}
+</div>
+
+{% if obj.cold_start_duration %}
+    <div>
+        Cold Start Duration (s): {{obj.cold_start_duration.total_seconds() | int}} 
+    </div>
+{% endif %}
+
+{% if obj.duration %}
+    <div>
+        Total Duration (s): {{obj.duration.total_seconds() | int}}
+    </div>
+{% endif %}
+
+{% if obj.submitter %}
+    <div>
+        Submitted by: {{obj.submitter.name}}
+    </div>
+{% endif %}

@@ -1,0 +1,42 @@
+{% extends "card.html" %}
+
+{% block title %}
+<h2>
+    Operator tab for {{ obj.name }}
+</h2>
+{% endblock %}
+
+{% block body %}
+{% if obj.status_code == "Unscheduled Down" %}
+    <script type="text/javascript">
+        $(window).on('load', function() {
+            $('#warningModal').modal('show');
+        });
+    </script>
+    <div class="modal" tabindex="-1" role="dialog" id="warningModal">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Non-running status code detected</h5>
+            </div>
+            <div class="modal-body">
+                <p>
+                    The station is in a down state.
+                    For tracking, it's best to update the status code and status to bring the station up.
+                </p>
+                <p>
+                    To change the status, go to the <b>Edit</b> tab and change out of <i>Unscheduled Down</i> with
+                    a status message about what was fixed.
+                </p>
+                <p>
+                    Note: using this tab (Run) affects station status
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Ok</button>
+            </div>
+            </div>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

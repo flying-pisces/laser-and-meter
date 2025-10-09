@@ -1,0 +1,95 @@
+{% extends 'card.html' %}
+{% import 'macros.html' as macros %}
+{% block body %}
+    <div class="row">
+        <div class="col-lg">
+            This is a
+            {% if obj.measurement_id %}
+                measurement-level analysis
+            {% elif obj.die_id %}
+                die-level analysis
+            {% elif obj.wafer_id %}
+                screening analysis
+            {% elif obj.run_id %}
+                run-level analysis
+            {% elif obj.device_id %}
+                device-level analysis
+            {% elif obj.device_group_id %}
+                device-group-level analysis
+            {% elif obj.dataset_i %}
+                dataset-level analysis
+            {% elif obj.attachment_id %}
+                attachment-level analysis
+            {% elif obj.subassembly_id %}
+                subassembly-level analysis
+            {% endif %}
+            using <code>{{ obj.function_name }}</code>.
+            <hr>
+            <div class="row">
+                <div class="col">{{ macros.autocol("Software Name", obj.software_name) }}</div>
+                <div class="col">{{ macros.autocol("Software Version", obj.version) }}</div>
+            </div>
+            <hr>
+            {% if obj.is_por %}
+                This analysis is marked as plan-of-record.
+                <hr>
+            {% endif %}
+            {% if obj.is_api_submission %}
+                This analysis was submitted using the API.
+                <hr>
+            {% endif %}
+            <table class="table table-borderless table-sm">
+                {% for model_name in "measurement", "device", "die", "wafer", "lot", "subassembly", "run", "subdie", "dataset", "device", "devicegroup", "attachment" %}
+                    {% with items=sources[model_name] %}
+                        {% if items %}
+                            <tr>
+                                <td>{{ model_name | title | plural(items) }}</td>
+                                <td>
+                                    {% for item in items | sort(attribute="id") %}
+                                        <div>
+                                            <div>{{- links.link(item) -}}</div>
+                                            {%- if model_name in ["run"] -%}
+                                                <div class="text-muted small">{{ obj.timestamp | human_time }}</div>
+                                            {%- endif -%}
+                                        </div>
+                                    {% endfor %}
+                                </td>
+                            </tr>
+                        {% endif %}
+                    {% endwith %}
+                {% endfor %}
+            </table>
+        </div>
+        <div class="col-lg">
+            <table class="table table-sm table-hover small">
+                <tr class="small">
+                    <th>Key</th>
+                    <th>Value</th>
+                    <th></th>
+                </tr>
+                {% for key, value in obj.parameters | dictsort %}
+                    <tr class="small">
+                        <td width=30%>
+                            <tt>
+                                {{ key }}
+                            </tt>
+                        </td>
+                        <td>
+                            <tt>{{ value | wafermap_format | details }}</tt>
+                        </td>
+                        <td width=1em>
+                            {% if arg_docs.get(key) %}
+                                <span data-bs-toggle="tooltip"
+                                      data-bs-trigger="hover focus"
+                                      data-bs-placement="left"
+                                      title="{{ arg_docs.get(key) }}">
+                                    <i class="text-muted fas fa-info-circle"></i>
+                                </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </table>
+        </div>
+    </div>
+{% endblock %}

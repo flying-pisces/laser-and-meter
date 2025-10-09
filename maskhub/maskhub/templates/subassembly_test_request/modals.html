@@ -1,0 +1,53 @@
+{% import "bootstrap/wtf.html" as wtf %}
+<div class="modal fade" id="ApproveSubassemblyTestRequestModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Approving Subassembly Test Request (#{{ obj.id }})</h5>
+                <button type="button" class="close btn btn-sm btn-light" data-bs-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form action="{{ url_for('frontend.approve_subassembly_test_request', subassembly_test_request_id=obj.id) }}" method="POST">
+            <div class="modal-body">
+                Are you sure you would like to approve this subassembly test request?
+            </div>
+            <div class="modal-footer">
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Confirm</button>
+                </div>
+            </div>
+            </form>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="RejectSubassemblyTestRequestModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+        <div class="modal-header">
+            <h5 class="modal-title">Rejecting Subassembly Test Request (#{{ obj.id }})</h5>
+            <button type="button" class="close btn btn-sm btn-light" data-bs-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+        <form action="{{ url_for('frontend.reject_subassembly_test_request', subassembly_test_request_id=obj.id) }}" method="POST">
+            <div class="modal-body">
+                Are you sure you would like to reject this subassembly definition?
+                <div class="col small"> 
+                    {% if rejected_reason %}
+                        {{ wtf.quick_form(rejected_reason_form(rejected_reason=rejected_reason)) }}
+                    {% else %}
+                        {{ wtf.quick_form(rejected_reason_form()) }}
+                    {% endif %}
+                </div>
+                <hr>
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Confirm</button>
+                </div>
+            </div>
+        </form>
+        </div>
+    </div>
+</div>

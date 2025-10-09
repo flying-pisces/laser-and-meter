@@ -1,0 +1,23 @@
+{% extends "card.html" %}
+
+{% block title %}
+    Supplementary plots
+{% endblock %}
+
+{% block body %}
+<div class="d-flex flex-wrap gap-3">
+    {% for key, value in obj.supplementary_plots.items() %}
+        {% set value = value.split('/')[1] %}
+        <div class="d-flex flex-column align-items-center" style="max-width: 300px">
+            <div>
+                <a href="{{ url_for('frontend.analysis_supplementary_plot', analysis_id=obj.id, plot_name=value) }}">
+                    <img class="img-thumbnail" src="{{ url_for('frontend.analysis_supplementary_plot', analysis_id=obj.id, plot_name=value) }}" alt="Error loading image" style="max-width: 100%"/>
+                </a>
+            </div>
+            <div class="small mt-2">
+                <tt>{{ key }}</tt>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

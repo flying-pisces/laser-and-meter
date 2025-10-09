@@ -1,0 +1,38 @@
+{% extends "card.html" %}
+
+{% block classes %}
+{% if not obj.has_wafer_map %}
+    alert-warning
+{% elif obj.has_wafer_map and not obj.wafer_map_submitted_to_mes %}
+    alert-secondary
+{% elif obj.wafer_map_submitted_to_mes %}
+    alert-success
+{% endif %}
+{% endblock %}
+
+{% block body %}
+    <div class="row d-flex align-items-center">
+        {% if not obj.has_wafer_map  %}
+            <div class="col-auto lead">
+                <i class="fas fa-exclamation ms-2"></i>
+            </div>
+            <div class="col">
+                This testsite does not have a wafer/chip map image associated with it, which is required for submission to MES.
+            </div>
+        {% elif obj.has_wafer_map and not obj.wafer_map_submitted_to_mes %}
+            <div class="col-auto lead">
+                <i class="fas fa-forward ms-2"></i>
+            </div>
+            <div class="col">
+                This testsite has a wafer/chip map image associated with it and can be submitted to MES.
+            </div>
+        {% elif obj.wafer_map_submitted_to_mes %}
+            <div class="col-auto lead">
+               <i class="fas fa-check ms-2"></i> 
+            </div>
+            <div class="col">
+                This testsite has been submitted to MES. Editing its wafer dies is prevented. Contact the Data Ops Software team (data@psiquantum.com) if you need assistance.
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

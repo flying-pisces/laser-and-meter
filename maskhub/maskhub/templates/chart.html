@@ -1,0 +1,56 @@
+<div class="row mt-4 text-center">
+    <div class="col">
+        <canvas id="myChart" width="300" height="100"></canvas>
+        <script>
+        var ctx = document.getElementById('myChart').getContext('2d');
+        var myChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Red', 'Blue', 'Yellow', 'Green', 'Purple', 'Orange'],
+                datasets: [{
+                    label: 'Spectrum',
+                    data: [12, 19, 3, 5, 2, 3],
+                    fill: false,
+                    borderColor: "gray",
+                    borderWidth: 2,
+                    lineTension: 0,
+                    cubicInterpolationMode: "linear",
+
+                }]
+            },
+            options: {
+                animation: {
+                    duration: 0, 
+                },
+                hover: {
+                    animationDuration: 0,
+                },
+                responsiveAnimationDuration: 0,
+                legend: {
+                    display: false,
+                    position: "right",
+                },
+                responsive: true,
+                scales: {
+                    yAxes: [{
+                        type: "logarithmic"
+                    }]
+                },
+                plugins: {
+                    zoom: {
+                        pan: {
+                            enabled: true,
+                            mode: 'xy'
+                        },
+                        zoom: {
+                            enabled: true,
+                            mode: 'xy',
+                        },
+                    },
+                },
+            },
+        });
+        </script>
+    </div>
+
+</div>

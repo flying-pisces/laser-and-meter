@@ -1,0 +1,55 @@
+<div class="modal fade" id="ReceiveWRR" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Receiving WRR (#{{ obj.id }})</h5>
+                <button type="button"
+                        class="close btn btn-sm btn-light"
+                        data-bs-dismiss="modal"
+                        aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            {% if (obj and not obj.validation_lot.mask.testsite) %}
+                <div class="modal-body">
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation me-2"></i>No testsite associated with the mask tied to the validation lot - cannot receive request.
+                    </div>
+                </div>
+            {% elif not (current_user().name | is_sr_team_member) %}
+                <div class="modal-body">
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation me-2"></i>It does not seem like you have permission to receive this request. Are you a Shipping and Receiving team member? Contact the Data Ops Software team (data@psiquantum.com) if you need assistance.
+                    </div>
+                </div>
+            {% else %}
+                <form action="{{ url_for('frontend.wafer_receive_request_complete', wafer_receive_request_id=obj.id) }}"
+                      method="POST">
+                    <div class="modal-body">
+                        <div class="alert alert-warning">
+                            <p>
+                                <strong>Please ensure wafer IDs in the request match the physical material.</strong>
+                            </p>
+                            <p>Select the location where you're receiving these wafers.</p>
+                            <select id="location" name="location" class="form-control" required>
+                                <option value="" disabled selected hidden>-- Please select a location --</option>
+                                {% for location in mes_locations() %}<option value="{{ location }}">{{ location }}</option>{% endfor %}
+                            </select>
+                            <hr>
+                            <p>
+                                <i class="fas fa-question-circle me-2"></i>
+                                Confirm receipt? You won't be able to edit this request without assistance afterwards.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-primary">Confirm</button>
+                        </div>
+                    </div>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+</div>

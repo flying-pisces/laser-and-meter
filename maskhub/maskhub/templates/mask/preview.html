@@ -1,0 +1,75 @@
+{% extends "search/preview.html" %}
+{% block info %}
+    {% if obj.width and obj.height %}
+        <div>
+            {{ obj.width|int }} &times; {{ obj.height|int }} microns
+        </div>
+    {% endif %}
+    {% if obj.testsite %}
+        <div>
+            Testsite: {{ links.link(obj.testsite) }}
+        </div>
+    {% endif %}
+    {% if obj.home_device_id %}
+        <div>
+            Home Device ID: <a href="url_for('frontend.device, device_id=obj.home_device_id')">{{obj.home_device_id}}</a>
+        </div>
+    {% else %}
+        <div>
+            Home Device ID: -
+        </div>
+    {% endif %}
+    <div>
+        Notch Angle Rotation: {{obj.notch_angle_rotation or "-"}}
+    </div>
+    <div>
+        Mask to DFT Rotation: {{obj.mask_to_dft_rotation or "-"}}
+    </div>
+{% endblock %}
+
+{% block badges %}
+    {% if obj.has_gds and not obj.project.is_protected%}
+    <span class="me-1">
+        <a href="{{ url_for('frontend.mask_gds', mask_id=obj.id) }}"> 
+            <span class="badge bg-success text-white">
+                <i class="fas fa-check text-white me-1"></i>
+                GDS
+            </span>
+        </a>
+    </span>
+    {% endif %}
+    {% if obj.has_manifest %}
+    <span class="me-1">
+        <a href="{{ url_for('frontend.mask_manifest', mask_id=obj.id) }}">
+            <span class="badge bg-success text-white">
+                <i class="fas fa-check text-white me-1"></i>
+                MANIFEST
+            </span>
+        </a>
+    </span>
+    {% endif %}
+    {% if obj.has_device_locations %}
+    <span class="me-1">
+        <span class="badge bg-success text-white">
+            <i class="fas fa-check text-white me-1"></i>
+            X,Y
+        </span>
+    </span>
+    {% endif %}
+    {% if obj.has_circuit_screening_config %}
+    <span class="me-1">
+        <a href="{{ url_for('frontend.mask_get_circuit_screening_config', mask_id=obj.id) }}">
+            <span class="badge bg-success text-white">
+                <i class="fas fa-check text-white me-1"></i>
+                SCREENING CONFIG
+            </span>
+        </a>
+    </span>
+    {% endif %}
+{% endblock %}
+
+{% block thumbnail %}
+    {% if obj.has_gds and not obj.project.is_protected%}
+        <img class="img-thumbnail" src="{{url_for("frontend.mask_thumbnail", mask_id=obj.id, size=100)}}" onerror="this.style.display='none'" alt="?" width=60px>
+    {% endif %}
+{% endblock %}

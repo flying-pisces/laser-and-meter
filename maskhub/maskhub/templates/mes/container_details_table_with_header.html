@@ -1,0 +1,8 @@
+<div>
+    {% if container_details_dic is not none %}
+        <div class="mt-4 text-muted">
+            <h4>Material Found in MES: {{ container_details_dic | length }}</h4>
+        </div>
+        {% include "mes/container_details_table.html" %}
+    {% endif %}
+</div>

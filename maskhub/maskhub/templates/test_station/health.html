@@ -1,0 +1,11 @@
+<div class="small">
+{% for heartbeat in heartbeats %}
+  {% set color = 'text-success' if heartbeat.code|abs == heartbeat.code else 'text-danger' %}
+  <a href="{{links.link_url(heartbeat)}}">
+      <i class="fas fa-heart me-1 {{color}}"
+         data-toggle="tooltip" data-placement="top" data-html="true" 
+         title="{{heartbeat.status}}<br><span class='small'>{{heartbeat.timestamp | precise_time}}</span>">
+      </i>
+  </a>
+{% endfor %}
+</div>

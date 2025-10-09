@@ -1,0 +1,6 @@
+{% if obj.die %}
+    {% set die = obj.die %}
+    <a href="{{ links.link_url(die.wafer) }}" data-toggle="tooltip" data-placement="top" title="Location on wafer">
+        <img class="mt-2" height=70px src="{{ url_for('frontend.die_minimap', die_id=die.id) }}">
+    </a>
+{% endif %}

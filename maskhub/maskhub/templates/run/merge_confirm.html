@@ -1,0 +1,38 @@
+{% extends 'maskhub.html' %}
+
+{% block title %}
+Merge Runs
+{% endblock %}
+
+{% block body %}
+<div class="row mt-3">
+    <div class="col">
+        <h5>
+            Confirm Inputs
+        </h5>
+        <span class="text-muted">
+          Will trigger any configured MAAF analysis automatically after merge.
+        </span>
+    </div>
+</div>
+
+<table class="table">
+    <thead>
+      <tr>
+        <th>Source Run ID(s)</th>
+        <th>Target Run ID</th>
+        <th>Total Measurements to Move</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>{{ source }} </td>
+        <td>{{ target }}</td>
+        <td>{{ source_measurements | length }}</td>
+      </tr>
+    </tbody>
+  </table>
+
+{{ wtf.quick_form(form, action=url_for('frontend.runs_merge'), button_map={"cancel":"secondary", "confirm":"primary"})}}
+
+{% endblock %}

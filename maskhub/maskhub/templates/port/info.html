@@ -1,0 +1,24 @@
+{% extends "card.html" %}
+
+{% block body %}
+<div class="container">
+    <div class="row border-bottom pb-2 mb-2">
+        X: {{ obj.x }}
+    </div>
+    <div class="row border-bottom pb-2 mb-2">
+        Y: {{ obj.y }}
+    </div>
+    {% if obj.port_group_name %}
+    <div class="row">
+        <div class="row border-bottom pb-2 mb-2">
+        Port Group Name: {{ obj.port_group_name }}
+        </div>
+    </div>
+    {% endif %}
+    <div class="row">
+        {% with obj=obj.subdie %}
+        {% include "subdie/overview_simplified.html" %}
+        {% endwith %}
+    </div>
+</div>
+{% endblock %}

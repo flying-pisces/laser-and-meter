@@ -1,0 +1,52 @@
+{% extends "search/preview.html" %}
+
+{% block badges %}
+    {% if por_runfiles_flag and por_runfiles_flag[obj.id] %}
+        <a href="{{ url_for('frontend.standardtest_get_por_runfile', standardtest_id=obj.id) }}">
+            <span class="badge bg-success text-white">
+                <i class="fas fa-check text-white me-1"></i>
+                POR Runfile
+            </span>
+        </a>
+    {% elif not obj.runfile %}
+        <span class="badge bg-danger text-white">
+            <i class="fas fa-times text-white me-1"></i>
+            No Runfile
+        </span>
+    {% else %}
+        <span class="badge bg-warning text-white">
+            <i class="fas fa-exclamation text-white me-1"></i>
+            No POR Runfile
+        </span>  
+    {% endif %}
+    {% if not (obj.mask.home_device_id or obj.mask.notch_angle_rotation or obj.mask.mask_to_dft_rotation) %}
+        <span class="badge bg-warning">
+            <i class="fas fa-exclamation me-1"></i>
+            Home Device or Angles Not Set
+        </span>
+    {% endif %}
+{% endblock %}
+
+{% block info %}
+    <div class="mt-2">
+        Mask: {{ links.link(obj.mask) }}
+        <br>
+        Selected Device Groups: {{ counting.link(obj, "devicegroup", "", icon=False) }} 
+        {% if obj.compatible_stations %}
+            <br>
+            Compatible Test Station:
+            {% for compatible_station in obj.compatible_stations %}
+                {{ links.link(compatible_station) }}
+            {% endfor %}
+        {% endif %}
+        <br>
+        Uploaded Runfiles: {{counting.get_count(obj, "StandardTestRunFile", "", blocking=True)}} runfile(s)
+    </div>
+    {% if obj.test_requests %}
+        <hr>
+        {% for tr in obj.test_requests %}
+            Test Request: <a href="{{url_for('frontend.testrequest', testrequest_id=tr.id)}}">{{tr.id}}</a>
+            <br>
+        {% endfor %}
+    {% endif %}
+{% endblock %}

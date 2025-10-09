@@ -1,0 +1,25 @@
+{% extends "search/preview.html" %}
+
+{% block description %}
+    {% if obj.fiber_in_ribbon_index %}
+        <div>
+            Fiber in Ribbon Index: {{ obj.fiber_in_ribbon_index }}
+        </div>
+    {% endif %}
+    {% if obj.ribbon_index %}
+        <div>
+            Ribbon Index: {{ obj.ribbon_index }}
+        </div>
+    {% endif %}
+    <div>
+        Fiber in Connector Index: {{ obj.fiber_in_connector_index }}
+    </div>
+    <div>
+        Connector Index: {{ obj.connector_index }}
+    </div>
+    {% if obj.connector_type %}
+        <div>
+            Connector Type: {{ obj.connector_type }}
+        </div>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,20 @@
+{% if die.objects | count == 1 %}
+    {% with analysis = die.objects[0] %}
+        {% if analysis.is_bad %}
+            <div class="wafermap-heuristic-result bg-danger">
+                <i class="fas fa-thumbs-down"></i>
+            </div>
+        {% else %}
+            {% if analysis.is_por == 0 %}
+                <div class="wafermap-heuristic-result bg-warning">
+                    <i class="fas fa-star"></i>
+                </div>
+            {% endif %}
+            {% if analysis.is_latest == false %}
+                <div class="wafermap-heuristic-result bg-secondary">
+                    <i class="fas fa-clock"></i>
+                </div>
+            {% endif %}
+        {% endif %}
+    {% endwith %}
+{% endif %}

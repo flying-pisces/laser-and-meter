@@ -1,0 +1,13 @@
+{% extends 'card_collapse.html' %}
+
+{% block title %}
+Function documentation
+{% endblock %}
+
+{% block body %}
+<div class="alert alert-warning">
+    <i class="fas fa-exclamation-triangle me-2"></i> Note: This is the documentation for the up-to-date version of this function. It might have changed since the analysis was performed.
+</div>
+<pre>{{ docs }}</pre>
+{% endblock %}
+

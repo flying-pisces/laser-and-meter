@@ -1,0 +1,33 @@
+{% extends 'card.html' %}
+
+{% block title %}
+    Results
+{% endblock %}
+
+{% block buttons %}
+    <a href="{{ url_for('frontend.sql_csv', sql_hash=sql_hash) }}" class="btn btn-sm btn-outline-primary">
+        <i class="fa fa-download me-1"></i>
+        Download CSV
+    </a>
+{% endblock %}
+
+{% block body %}
+<div style="max-width: 100%; overflow: scroll" class="card card-body">
+    <table class="table table-sm">
+        <tr>
+            {% for key, value in results[0].items() %}
+                <td>
+                    <b>{{ key }}</b>
+                </td>
+            {% endfor %}
+        </tr>
+        {% for row in results %}
+            <tr>
+                {% for key, value in row.items() %}
+                    <td>{{ value }}</td>
+                {% endfor %}
+            </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}

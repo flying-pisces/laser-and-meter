@@ -1,0 +1,16 @@
+<div class="card mt-2">
+    <div class="container m-2">
+        <div class="row">
+            <span class="text-muted mkdown-inline">
+                Last Heartbeat: {{ links.link(heartbeat) }}
+            </span>
+        </div>
+        {% if heartbeat.exception %}
+        <div class="row">
+            <code>
+                {{ heartbeat.exception | dash }}
+            </code>
+        </div>
+        {% endif %}
+    </div>
+</div>

@@ -1,0 +1,16 @@
+{% import "bootstrap/wtf.html" as wtf %}
+{% import 'macros.html' as macros %}
+{% extends 'card.html' %}
+{% block title %}Configure Screening Function{% endblock %}
+{% block body %}
+    <form method="post" role="form" action="{{ active_card.get_url(obj.id) }}">
+        {{ form.csrf_token }}
+        {{ wtf.form_field(form.standard_test_ids) }}
+        {{ wtf.form_field(form.analysis_configs) }}
+        {{ wtf.form_field(form.fom_netlist) }}
+        {{ wtf.form_field(form.bins) }}
+        {% if current_user().name | is_screening_admin %}
+            {{ wtf.form_field(form.submit, button_map={"submit": "outline-primary"}) }}
+        {% endif %}
+    </form>
+{% endblock %}

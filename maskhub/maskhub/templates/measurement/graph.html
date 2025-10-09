@@ -1,0 +1,17 @@
+{% extends 'card.html' %}
+
+{% block div_id %}measurement-graph{% endblock %}
+
+{% block body %}
+    <div id="plot" style="font-size: 15pt; width:100%; height:400px;" class="d-flex align-items-center justify-content-center text-muted">
+        <div id="load_message">
+        Loading data...
+        </div>
+    </div>
+    <script>
+        var plotDataJSON = {{ plotly_data | safe }};
+        plot = document.getElementById('plot');
+        Plotly.newPlot( plot, plotDataJSON.data, plotDataJSON.layout, {displaylogo: false, displayModeBar: false});
+        document.getElementById('load_message').style.display="none";
+    </script>
+{% endblock %}

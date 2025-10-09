@@ -1,0 +1,73 @@
+{% extends 'maskhub.html' %}
+{% block title %}PQF Lot Splitting{% endblock %}
+{% block body %}
+    <div class="mt-4">
+        <span tabindex="0" id="focus-start"></span>
+        <form id="pqf-lot-splitting-form"
+              method="POST"
+              action="{{ url_for("frontend.mes_pqf_lot_splitting") }}">
+            {{ form.hidden_tag() }}
+            <div class="row">
+                <div class="col-md-11">
+                    <div class="row mb-3">
+                        <div class="col mt-2">
+                            <label for="material">Material</label>
+                            <textarea name="material"
+                                      id="material"
+                                      class="form-control"
+                                      style="height: 100px"
+                                      autofocus
+                                      hx-get="{{ url_for('frontend.mes_pqf_container_details') }}"
+                                      hx-trigger="load, keyup, change delay:1ms"
+                                      hx-target="#wafer-results"
+                                      hx-params="*"
+                                      required>{{ form.material.data or '' }}</textarea>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3">{{ wtf.form_field(form.resource_name) }}</div>
+                        <div class="col-md-3">{{ wtf.form_field(form.film_type) }}</div>
+                        <div class="col-md-3">{{ wtf.form_field(form.lot_type) }}</div>
+                        <div class="col-md-3">{{ wtf.form_field(form.printer) }}</div>
+                    </div>
+                </div>
+                <div class="col-md-1 d-flex align-items-end justify-content-center">
+                    <div class="d-grid gap-2" style="width: 100px; margin-top: 0.5rem;">
+                        {{ wtf.form_field(form.submit, class_="btn btn-primary w-100 mb-2", tabindex="-1") }}
+                        <a id="reset-button"
+                           href="{{ url_for("frontend.mes_pqf_lot_splitting") }}"
+                           tabindex="-1"
+                           class="btn btn-secondary w-100">Reset</a>
+                    </div>
+                </div>
+            </div>
+            <span tabindex="0" id="focus-end"></span>
+        </form>
+        <hr>
+        <div id="wafer-results" class="mt-4"></div>
+    </div>
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const form = document.getElementById("pqf-lot-splitting-form");
+        const resetButton = document.getElementById("reset-button");
+
+        form.addEventListener("input", function (event) {
+            const target = event.target;
+
+            if (typeof target.value === "string" && target.value.includes("%%04")) {
+                target.value = target.value.replace("%%04", "");
+                resetButton.click();
+            }
+            
+            if (typeof target.value == "string" && target.value.includes("%%02")) {
+                target.value = target.value.replace("%%02", "");
+                document.getElementById("pqf-lot-splitting-form").submit.click();
+                
+            }
+        });
+    });
+    document.getElementById("focus-end").addEventListener("focus", () => {
+    document.getElementById("path").focus();
+});
+    </script>
+{% endblock %}

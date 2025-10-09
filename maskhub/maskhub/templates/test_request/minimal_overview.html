@@ -1,0 +1,21 @@
+{% extends 'card.html' %}
+
+{% block title %}
+Overview
+{% endblock %}
+
+
+{% block body %}
+<table class="table">
+    <tr>
+        <td>Timestamp</td>
+        <td>{{ obj.created | dual_time }}</td>
+        <td></td>
+    </tr>
+    <tr>
+        <td>Last Modified</td>
+        <td>{{ obj.updated | dual_time }}</td>
+        <td></td>
+    </tr>
+</table>
+{% endblock %}

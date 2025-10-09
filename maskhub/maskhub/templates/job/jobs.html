@@ -1,0 +1,39 @@
+{% extends 'card.html' %}
+{% block title %}
+     Jobs
+{% endblock %}
+
+{% block buttons %}
+    {% if buttons %}
+        {% if roles.ADMIN in current_user_roles() %}
+            {% set url=url_for('api.jobs_test') %}
+            <button class="btn btn-sm btn-outline-dark me-2" type="button"
+                onclick="fetch('{{url}}', {method:'POST', headers: {'X-API-KEY': api_key}}).then(poll)">
+                <i class="fa fa-flask me-1"></i> Test
+            {% set url=url_for('api.jobs', command='delete') %}
+            <button class="btn btn-sm btn-outline-dark" type="button"
+                onclick="fetch('{{url}}', {method:'POST', headers: {'X-API-KEY': api_key}}).then(poll)">
+                <i class="fa fa-trash me-1"></i> Clear
+        {% endif %}
+    {% endif %}
+</button>
+
+{% endblock %}
+
+{% block body %}
+    <div id="live-table">
+        {% include 'job/table.html' %}
+    </div>
+
+    <script>
+        async function poll() {
+            let response = await fetch("/jobs/table");
+            if (response.ok) {
+                const table = await response.text();
+                var live_table = document.getElementById("live-table");
+                live_table.innerHTML = table;
+            }
+        }
+        setInterval(poll, 3000);
+    </script>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% macro input(field) %}
+    <label class="mb-0" for="{{ field.id }}">{{ field.label }}</label>
+    {{ input_inline(field) }}
+{% endmacro %}
+
+{% macro input_inline(field, kwargs={}) %}
+    <input name="{{ field.name }}" 
+           type="text" 
+           class="form-control {{ 'is-invalid' if field.errors else "" }}" 
+           id="{{ field.id }}" 
+           placeholder="{{ field.label.text }}"
+           value="{{ '' if field.data == None else field.data }}"
+           {% for key, value in kwargs.items() -%}
+                {{ key }}="{{ value }}"
+           {%- endfor %}>
+    {% if field.errors %}
+        <div class="invalid-feedback">
+            {{ ", ".join(field.errors) }}
+        </div>
+    {% endif %}
+{% endmacro %}
+
+{% macro json_editor(field) -%}
+    {% with uid = uuid() %}
+        <textarea 
+            name="{{ field.name }}"
+            class="form-control json-editor" 
+            placeholder="JSON metadata"
+            rows=3
+            hx-trigger="load, keyup changed" 
+            hx-post="{{ url_for('frontend.validate_json', field=field.name) }}" 
+            hx-target="#{{ uid }}">
+            {{- field.data or "" -}}
+        </textarea>
+        <div class="json-error">
+            <span id="{{ uid }}">{{ ", ".join(field.errors) }}</span>
+        </div>
+    {% endwith %}
+{% endmacro %}

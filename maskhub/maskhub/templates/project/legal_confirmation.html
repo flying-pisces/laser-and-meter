@@ -1,0 +1,36 @@
+{% extends 'maskhub.html' %}
+
+{% block title %}
+    Protected Status
+{% endblock %}
+
+{% block breadcrumb %}
+    <nav>
+        <ol class="mt-4 small text-muted breadcrumb">
+            <li class="breadcrumb-item">
+                Project Legal Compliance Form
+            </li>
+        </ol>
+    </nav>
+
+    <hr/>
+{% endblock %}
+
+{% block body %}
+    <p>
+        Has this MaskHub project been approved by PsiQ Legal?
+    </p>
+    <p>
+        <a class="medium text-muted">
+            If you need to leverage MaskHub's GDS-related features, please contact
+            ddries@psiquantum.com so that we can conduct a compliance review of the
+            project.  Without such approval, all GDS-related features will be disabled.
+        </a>
+    </p>
+
+<div class="row mt-2">
+    <div class="col-6">
+        {{ wtf.quick_form(form, button_map={"approved":"btn btn-outline-primary", "not_approved": "btn btn-outline-secondary"}) }}
+    </div>
+</div>
+{% endblock %}

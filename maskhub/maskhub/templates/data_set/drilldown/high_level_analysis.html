@@ -1,0 +1,22 @@
+{% extends "card.html" %}
+
+{% block title %}
+High-level Analysis
+{% endblock %}
+
+{% block body %}
+    {% if analyses %}
+        <button type="button" class="btn btn-sm btn-outline-primary btn-block" data-bs-toggle="collapse" data-bs-target="#highlevelanalysistoggle">Show/Hide</button>
+        <div id="highlevelanalysistoggle" class="collapse">
+            {% for analysis in analyses %}
+                {% set obj = analysis %}
+                <hr style="border-top: 1px solid #ccc; margin-top: 20px;">
+                {% include "analysis/preview.html" %}
+                {% include "analysis/supplementary_plots_tab.html"%}
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="col col-auto"></div>
+            <i class="fas fa-times-circle text-danger lead me-2"></i>  No high-level analyses were found for this drilldown.
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "card.html" %}
+    {% block body %}
+        {% if obj.gds and not obj.mask.project.is_protected %}
+            <div class="text-center">
+                <div id="drawing_anchor"></div>
+                <script async>
+                    draw = async function() {
+                        await gds.load_layermap("{{ obj.mask.layermap_id }}");
+                        gds.draw_cell({{ obj.id }}, drawing_anchor, 200);
+                    }
+                    draw();
+                </script>
+            </div>
+        {% else %}
+            {% if obj.mask.has_gds %}
+                This cell was listed in a manifest but could not be mapped to any cell in the GDS. 
+                <div class="text-muted small">
+                    This means that there was no cell called <tt>{{obj.name}}</tt> in the GDS library.
+                    This cell was created by the manifest.
+                </div>
+            {% else %}
+                There is no geometry data for this cell.
+            {% endif %}
+        {% endif %}
+    {% endblock %}

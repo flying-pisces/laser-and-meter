@@ -1,0 +1,10 @@
+<div style="overflow: auto; max-width: 600px; border: 1px solid lightgray; max-height: 15em;">
+    <table class="table table-sm mt-3 mb-2">
+        {% for k, v in obj.parameters.items() %}
+            <tr>
+                <td><tt>{{ k | truncate(20) }}</tt></td>
+                <td>{{ v }}</td>
+            </tr>
+        {% endfor %}
+    </table>
+</div>

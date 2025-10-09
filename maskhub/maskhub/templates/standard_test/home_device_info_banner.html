@@ -1,0 +1,11 @@
+{% if not (obj.mask.home_device_id or obj.mask.notch_angle_rotation or obj.mask.mask_to_dft_rotation) %}
+
+    <div class="card d-flex align-items-middle align-items-center bg-warning mt-3">
+        <div class="card-body">
+            <div class="card-text">
+                <i class="fas fa-exclamation me-1"></i>
+                Home Device or Angles not set on Mask. Please set it.
+            </div>
+        </div>
+    </div>
+{% endif %}

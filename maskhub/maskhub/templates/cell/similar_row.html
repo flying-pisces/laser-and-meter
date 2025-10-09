@@ -1,0 +1,39 @@
+{% extends "cell/preview.html" %}
+
+{% block badges %}
+    {% if obj.metadata_matches %}
+        <span class="badge bg-success">
+            METADATA MATCH
+        </span>
+    {% else %}
+        <span class="badge bg-danger">
+            METADATA DIFF
+        </span>
+    {% endif %}
+{% endblock %}
+
+{% block info %}
+    {% if not obj.metadata_matches %}
+        <div class="my-2">
+            <i class="fas fa-exclamation-triangle me-1 text-muted"></i>
+            This cell has an identical name but there are differences in cell metadata.
+        </div>
+
+        {% if obj.diff | length > 20 %}
+            <details><summary>Show diff</summary>
+        {% endif %}
+            <div class="alert alert-light py-2">
+            {% for i, s in obj.diff %}
+                <div class="row">
+                    <div class="col {{ 'text-danger' if s.startswith('-') else 'text-success' }}">
+                        <tt>{{ s }}</tt>
+                    </div>
+                </div>
+            {% endfor %}
+            </div>
+        {% if obj.diff | length > 20 %}
+            </details>
+        {% endif %}
+
+    {% endif %}
+{% endblock %}

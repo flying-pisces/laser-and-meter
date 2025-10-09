@@ -1,0 +1,98 @@
+{% extends "search/preview.html" %}
+{% block timestamp %}<div class="text-muted">{{ obj.updated | dual_time }}</div>{% endblock %}
+{% block name %}<a href="{{ links.link_url(obj) }}">{{ obj.name }}</a>{% endblock %}
+{% block info %}
+    <div>Request Contact: {{ links.link(obj.requestor) }}</div>
+    {% if obj.meta and obj.meta.get("form_data") %}
+        {% set form_data = obj.meta.get("form_data") %}
+    {% endif %}
+    {% if obj.priority %}
+        {% set priority = obj.priority %}
+    {% elif form_data and form_data.get('overview') %}
+        {% set priority = form_data.get('overview').get('priority') %}
+    {% elif form_data and form_data.get('requestor') %}
+        {% set priority = form_data['requestor'].get('priority') %}
+    {% else %}
+        {% set priority = None %}
+    {% endif %}
+    {% if priority %}
+        {% if priority is string %}
+            <div>Priority: {{ priority }}</div>
+        {% elif priority < 34 %}
+            <div>Priority: Low</div>
+        {% elif priority < 67 %}
+            <div>Priority: Medium</div>
+        {% else %}
+            <div>Priority: High</div>
+        {% endif %}
+    {% endif %}
+    {% if obj.meta and obj.meta.get('form_data').get('test_type') %}
+        <div>Test Type: {{ obj.meta.get("form_data").get('test_type') }}</div>
+    {% endif %}
+    {% if obj.mask %}
+        <div>Mask: {{ links.link(obj.mask) }}</div>
+        <div>Testsite: {{ links.link(obj.mask.testsite) }}</div>
+    {% endif %}
+    {% if obj.meta and obj.meta.get('form_data').get('material_details', {}).get('lot_description') %}
+        <div>Validation Lot Name: {{ obj.meta.get("form_data").get('material_details', {}).get('lot_description') }}</div>
+    {% endif %}
+    {% if obj.meta and obj.meta.get('form_data').get('material_details', {}).get('lot_id') %}
+        <div>Vendor Lot ID: {{ obj.meta.get("form_data").get('material_details', {}).get('lot_id') }}</div>
+    {% endif %}
+    {% if obj.standard_tests %}
+        Standard Test: {{ links.link(obj.standard_tests[0]) }}
+        {% if obj.standard_tests[0].compatible_stations %}
+            <br>
+            Compatible Test Station:
+            {% for compatible_station in obj.standard_tests[0].compatible_stations %}
+                {{ links.link(compatible_station) }}
+            {% endfor %}
+        {% endif %}
+    {% endif %}
+    {% if obj.completed_test_cycle_time %}
+        Completed Test Cycle Hrs: {{ (obj.completed_test_cycle_time/3600) | round(2) }}
+    {% endif %}
+    {% if obj.total_active_run_time %}
+        <hr>
+        <div class="mt-3 text-muted">
+            <span class="fs-6" style="font">Total Run Hrs: {{ (obj.total_active_run_time) | duration }}</span>
+        </div>
+    {% endif %}
+</table>
+{% endblock %}
+{% block badges %}
+    {% if obj.has_runfile %}
+        <a href="{{ url_for('frontend.download_runfile', testrequest_id=obj.id) }}">
+            <span class="me-1">
+                <span class="badge bg-success text-white">
+                    <i class="fas fa-check me-1"></i>
+                    RUNFILE
+                </span>
+            </span>
+        </a>
+    {% endif %}
+    {% if obj.on_hold %}
+        <span class="me-1">
+            <span class="badge bg-warning text-white">
+                <i class="fas fa-solid fa-pause text-white me-1"></i>
+                On Hold
+            </span>
+        </span>
+    {% endif %}
+    {% if obj.status %}
+        <span class="me-1">
+            <span class="badge bg-primary text-white">
+                <i class="fas fa-solid fa-clipboard text-white me-1"></i>
+                {{ test_request_status_enum[obj.status].value }}
+            </span>
+        </span>
+    {% endif %}
+    {% if obj.is_npi %}
+        <span class="me-1">
+            <span class="badge bg-warning text-white">
+                <i class="fas fa-solid fa-folder-plus text-white me-1"></i>
+                NPI
+            </span>
+        </span>
+    {% endif %}
+{% endblock %}

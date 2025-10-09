@@ -1,0 +1,20 @@
+# API
+API_URL = "http://localhost:5000/api/v2"
+DEFAULT_API_VERSION = "3"
+
+# App Tracking and Settings
+BEHIND_PROXY = false
+ENVIRONMENT = "local"
+STRICT_LOCAL = true
+TESTING = false
+
+# Auth
+DISABLE_AUTH = true
+SECRET_KEY = "staticsecretkey"
+
+# Cache
+CACHE_REDIS_HOST = "localhost"
+
+# Logs
+JSON_LOG_FORMAT = false
+STREAM_LOG = true

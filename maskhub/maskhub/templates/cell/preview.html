@@ -1,0 +1,17 @@
+{% extends "search/preview.html" %}
+    {% block thumbnail %}
+        {% if not obj.mask.project.is_protected %}
+            <script async>
+                {% if obj.mask.layermap %}
+                    gds.load_layermap("{{ obj.mask.layermap_id }}");
+                {% endif %}
+            </script>
+
+            <div class="my-2 d-flex align-items-center justify-content-center img-thumbnail" style="width: 100px; height: 100px;">
+                <a href="{{ url_for('frontend.cell', cell_id=obj.id) }}" id="cell_render_{{obj.id}}"></a>
+            </div>
+            <script async>
+                gds.draw_cell({{obj.id}}, cell_render_{{obj.id}}, 80);
+            </script>
+        {% endif %}
+    {% endblock %}

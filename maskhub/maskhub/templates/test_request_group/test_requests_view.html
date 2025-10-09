@@ -1,0 +1,53 @@
+{% extends 'card.html' %}
+
+{% block title %}
+    Test Requests 
+{% endblock %}
+
+{% block buttons %}
+<div class="d-flex justify-content-end mt-2">
+    <div class="d-flex gap-2">
+        <form action="{{ url_for('frontend.test_request_group_clear_test_request_ordering', test_request_group_id=obj.id) }}" method="post">
+            <button class="btn btn-outline-secondary btn-sm" type="submit"><i class="fas fa-broom me-1"></i>Clear</button>
+        </form>
+        <form action="{{ url_for('frontend.test_request_group_save_test_request_ordering', test_request_group_id=obj.id) }}" method="post">
+            <button class="btn btn-outline-primary btn-sm" type="submit"><i class="fas fa-save me-1"></i>Save</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block body %}
+    <div>
+        <div id="test_request_list" class="col">
+            <div class="row m-2 pt-2 pb-2 border-bottom">
+                <div class="col-sm-auto border-end">
+                    Order Req
+                </div>
+                <div class="col-lg">
+                    <div class="row justify-content-between mb-1">
+                        <div class="col-lg">
+                            Test Request
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% for element, order in order_mapping %}
+                <div class="row m-2 pt-2 pb-2 border-bottom">
+                    <div class="col-sm-auto d-flex align-items-center me-2 border-end">
+                        <input type="number" name="order" value="{{ order }}" min="1" class="form-control form-control-sm me-2" style="width: 60px;">
+                        <input type="hidden" name="test_request_id" value="{{ element.id }}">
+                    </div>
+                    <div class="col w-100">
+                        {% set obj=element %}
+                        {% include "test_request/preview.html" %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</form>
+{% endblock %}
+
+{% block footer %}
+    Enter numbers in the order fields (e.g., 1, 4, 6) and click "Save" to apply the new sequential order. Items without a specified order will be moved to the end, sorted by test request ID. To clear all ordering and indicate that items can be run in any sequence, click "Clear".
+{% endblock %}

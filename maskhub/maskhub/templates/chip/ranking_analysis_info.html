@@ -1,0 +1,18 @@
+{% extends 'card.html' %}
+
+{% block title %}
+    Screening Analysis
+{% endblock %}
+
+{% block body %}
+    {% if not screening_analysis_mapping or screening_analysis_mapping.get(obj.id) == (None, None) %}
+        No screening analysis found for the chip.
+    {% else %}
+        <div class="mt-1 text-muted">
+            Bin: {{ screening_analysis_mapping[obj.id][1].replace('"', '') }}
+        </div>
+        <div class="mt-1 text-muted">
+            Ranking Analysis: <a href="{{url_for('frontend.analysis', analysis_id=screening_analysis_mapping[obj.id][0])}}">{{ screening_analysis_mapping[obj.id][0] }}</a>
+        </div>
+    {% endif %}
+{% endblock %}

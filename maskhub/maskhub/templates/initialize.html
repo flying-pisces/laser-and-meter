@@ -1,0 +1,81 @@
+{% extends 'maskhub.html' %}
+{% block title %}
+Configure Maskhub
+{% endblock %}
+{% block body %}
+
+<h3 class="mt-5">Configure Maskhub</h3>
+
+<p>
+<b>You are seeing this message because the database either does not exist or isn't initialized.</b> 
+<ul>
+    <li>You can read a full tutorial on getting started with Maskhub and contributing to the project <a href="/docs/developer_intro.html#prerequisites">here</a></li>
+    <li>You can check how Maskhub is currently configured <a href="/config">here</a></li>
+</ul>
+</p>
+
+
+<p>
+Before building the database, you can set the following environment variables to configure Maskhub:
+<table class="table">
+    <tr>
+        <td>
+            <code>MASKHUB_DB</code>
+        </td>
+        <td>
+            A valid SQLAlchemy URI pointing to the location of the database. You can choose either use SQLite or Postgres as a database. 
+            <ul>
+                <li>SQLite is convenient for development purposes, Postgres is recommended for production.</li>
+                <li>To use SQLite, enter an SQLAlchemy database URI such as <code>sqlite:////home/pete/maskhub.db</code>. This wizard will automatically create the database file.</li>
+                <li>To use Postgres, enter an SQLAlchemy database URI such as <code>postgres:///user:password@localhost:6789/maskhub</code>. Ensure that the database has already been created.</li>
+            </ul>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <code>MASKHUB_STORAGE</code>
+        </td>
+        <td>
+            MaskHub stores all critical data in a single Postgres database, but uploaded masks and metadata are also backed up on disk. Provide a path to a directory where this data should be stored.
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <code>MASKHUB_LOG</code>
+        </td>
+        <td>
+            Location of Maskhub's main log file
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <code>MASKHUB_SQL_LOG</code>
+        </td>
+        <td>
+            Location of Maskhub's detailed SQL log
+        </td>
+    </tr>
+</table>
+
+<p>
+You can see a full list of configuration variables <a href="/docs/developer_intro.html#configuration-parameters">here</a>.
+</p>
+
+
+<p>
+Once these configuration parameters are set, use the command-line utility <code>maskhub</code> to initialize the database. You should stop the application before doing this.
+<pre><code>$ source env/bin/activate                      # Activate the virtualenv used by your MaskHub installation. Optional. 
+$ python install -r requirements.txt                      # Make sure that you have the command-line application in your PATH. Optional.
+$ export MASKHUB_DB=sqlite:///home/maskhub/maskhub.db     # Set the database location
+$ export MASKHUB_STORAGE=/home/maskhub/storage            # Set the storage location
+$ maskhub db create                                       # Initialize the database
+$ export FLASK_APP = maskhub/core/startup.py              # Configure flask
+$ export FLASK_DEBUG = 0                                  # Production mode
+$ export FLASK_RUN_PORT = 7113                            # Set port
+$ flask run -p 5000                                       # Run the app
+</code></pre>
+</p>
+
+You can then browse <a href="{{ url_for('frontend.index') }}">back to the homepage</a>.
+
+{% endblock %}

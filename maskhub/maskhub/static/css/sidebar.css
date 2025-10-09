@@ -1,0 +1,175 @@
+#sidebar {
+    background-color: var(--bs-light);
+    padding: 1em 0.5em;
+    overflow-y: scroll;
+    scrollbar-width: none;
+    color: black;
+    display: flex;
+    flex-shrink: 0;
+    border-right: 1px solid #cccccc;
+}
+
+#sidebar::-webkit-scrollbar { 
+    display: none;
+}
+
+.main-scroll {
+    overflow-y: scroll;
+    flex-grow: 1;
+    padding: 0em 2em;
+    margin: 0px;
+}
+
+.sidebar-title {
+    font-weight: bold;
+    font-size: 14pt;
+}
+
+#sidebar-collapsed {
+    display: none;
+}
+
+#sidebar-collapsed.force-collapse {
+    display: flex !important;
+}
+
+#sidebar-collapsed.force-expand {
+    display: none !important;
+}
+
+#sidebar-expanded {
+    display: flex;
+    padding: 0em 1em;
+    min-width: 15em;
+}
+
+#sidebar-expanded.force-collapse {
+    display: none !important;
+}
+
+#sidebar-expanded.force-expand {
+    display: flex !important;
+}
+
+@media screen and (max-width: 1000px) {
+  #sidebar-expanded {
+    display: none;
+  }
+
+  #sidebar-collapsed {
+      display: flex;
+  }
+}
+
+#sidebar button {
+    color: black;
+    text-align: left;
+    padding: 0px;
+    margin: 0px;
+}
+
+#sidebar a {
+    color: black;
+}
+
+#sidebar a:hover {
+    opacity: 1;
+}
+
+a.sidebar-link {
+    display: flex;
+    flex-grow: 1;
+    align-items: center;
+}
+
+a.sidebar-profile-link {
+    font-family: "IBM Plex Mono";
+    font-size: 9pt;
+}
+
+a.sidebar-profile-link > i {
+    opacity: 0.5;
+}
+
+
+.sidebar-row {
+    border-radius: 5px;
+    padding: 3px 3px;
+}
+
+.sidebar-row:hover {
+    background-color: #eee;
+    transition: color,background-color .5s ease;
+}
+
+.sidebar-row a {
+    color: black;
+    opacity: 1;
+}
+
+.sidebar-row a:hover {
+    opacity: 1;
+    transition: opacity .5s ease;
+}
+
+
+.sidebar-row button {
+    display: flex;
+    flex-grow: 1;
+    flex-direction: row;
+}
+
+a.sidebar-pin {
+    opacity: 0.3;
+    color: black;
+}
+
+a.sidebar-pin:hover {
+    opacity: 1;
+    transition: opacity .5s ease;
+}
+
+.sidebar-section {
+    padding: 3px 5px;
+}
+
+.sidebar-version {
+    font-family: "IBM Plex Mono";
+    font-size: 8pt;
+}
+
+.sidebar-toggle {
+    opacity: 0.7;
+}
+
+#sidebar button {
+    border: none;
+}
+
+a.sidebar-icon > i {
+    color: black;
+    opacity: 0.5;
+}
+
+a.sidebar-icon:hover > i {
+    opacity: 1;
+    transition: opacity .5s ease;
+}
+
+#sidebar button::after {
+    content: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='rgba%280,0,0,.8%29' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M5 14l6-6-6-6'/%3e%3c/svg%3e");
+    display: inline-block;
+    transition: transform .35s ease;
+    margin-left: .5em;
+    transform-origin: .5em 50%;
+}
+
+#sidebar button[aria-expanded="true"]::after {
+    transform: rotate(90deg) translate(3px, 0px);
+}
+
+.sidebar-light-icon{
+    margin-right: 1em;
+    font-size: 8pt; 
+    color: gray;
+}

@@ -1,0 +1,39 @@
+{% if not heuristic_summary %}
+    {% set heuristic_summary = heuristics.get_computed_matching_heuristics(obj, heuristic_table) %}
+{% endif %}
+
+{% set badge = heuristics.badge(heuristic_summary) %}
+
+{% if badge.loaded %}
+    {% if badge.empty %}
+        <a href="{{ url_for('frontend.heuristic_search') }}" data-bs-toggle="tooltip" data-bs-placement="top" title="No heuristics defined for this measurement">
+            <i class="far fa-circle text-muted"></i>
+        </a>
+    {% else %}
+        {% with url = url_for('frontend.measurement_quality', measurement_id=obj.id) %}
+            {% if badge.success %}
+                <a href="{{ url }}" data-bs-toggle="tooltip" data-bs-placement="top" title="All heuristics passed">
+                    <i class="fas fa-check-circle lead text-success"></i>
+                </a>
+            {% else %}
+                {% if badge.error %}
+                    <a href="{{ url }}" data-bs-toggle="tooltip" data-bs-placement="top" title="An error occurred while computing the heuristic">
+                        <i class="fas fa-exclamation-circle lead text-warning"></i>
+                    </a>
+                {% else %}
+                    <a href="{{ url }}" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ badge.message }}">
+                        <i class="fas fa-times-circle lead text-danger"></i>
+                    </a>
+                {% endif %}
+            {% endif %}
+        {% endwith %}
+    {% endif %}
+{% else %}
+    <div hx-get="/heuristics/badge?measurement_id={{obj.id}}"
+         hx-trigger="load delay:1s"
+         hx-swap="outerHTML">
+        <a href="{{ links.link_url(obj) }}" data-bs-toggle="tooltip" data-bs-placement="top" title="Loading heuristics...">
+            <i class="far fa-clock lead text-muted"></i>
+        </a>
+    </div>
+{% endif %}

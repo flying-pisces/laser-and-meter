@@ -1,0 +1,37 @@
+{% extends 'maskhub.html' %}
+
+{% block title %}
+Analyze Data
+{% endblock %}
+
+{% block body %}
+<div class="row mt-5">
+    <div class="col">
+        <h5>
+            Analyze data for {{form.data.obj_name}} #{{form.data.obj_id}}
+        </h5>
+    </div>
+</div>
+
+<form method="POST">
+
+  {{ form.hidden_tag() }}
+
+  <div class="form-group">
+      <div hx-trigger="load, change 1ms"
+           hx-get="{{ url_for('frontend.get_default_args_for_analysis_function', obj_name=form.data.obj_name) }}"
+           hx-target="#{{ form.parameters.id }}"
+           hx-include="#{{ form.function_name.id }}">
+        {{ wtf.form_field(form.function_name) }}
+      </div>
+  </div>
+  <div class="form-group">
+    {{ wtf.form_field(form.parameters, style="height: 400px; rows:20;") }}
+  </div>
+  <div class="form-group">
+    {{ wtf.form_field(form.trigger, class="btn btn-primary") }}
+  {{ wtf.form_field(form.cancel, class="btn btn-secondary") }}
+  </div>
+</form>
+
+{% endblock %}

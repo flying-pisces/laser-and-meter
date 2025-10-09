@@ -1,0 +1,61 @@
+<a class="btn btn-sm btn-outline-secondary"
+   href="https://maskhub.psiquantum.com/docs/user_intro.html#test-requests"
+   target="_blank">
+    <i class="fas fa-book me-1"></i>
+    Docs
+</a>
+<a class="btn btn-sm btn-secondary"
+   href="{{ url_for('frontend.copy_test_request', testrequest_id=obj.id, mask_id=obj.mask_id, test_type=(obj.meta or {}).get('form_data', {}).get('test_type')) }}">
+    <i class="fas fa-copy me-1"></i>
+    Copy
+</a>
+<a class="btn btn-sm btn-outline-info"
+   data-bs-toggle="modal"
+   data-bs-target="#trf_generation_modal">
+    <i class="fas fa-cog me-1"></i>
+    Generate run file
+</a>
+{% include "test_request/modal.html" %}
+<script src="{{get_static_file('js/upload.js')}}"></script>
+{{ macros.upload_modal(url_for("frontend.upload_runfile", testrequest_id=obj.id) , "runfile", "Upload run file", ".xlsx") }}
+{% if obj.has_runfile %}
+    <button type="button"
+            class="btn btn-sm btn-outline-success"
+            data-bs-toggle="modal"
+            data-bs-target="#runfileUploadModal">
+        <i class="fa fa-redo-alt me-1"></i>
+        Update run file
+    </button>
+{% else %}
+    <button type="button"
+            class="btn btn-sm btn-outline-primary"
+            data-bs-toggle="modal"
+            data-bs-target="#runfileUploadModal">
+        <i class="fa fa-upload me-1"></i>
+        Upload run file
+    </button>
+{% endif %}
+<a class="btn btn-sm btn-success"
+   href="{{ url_for('frontend.download_runfile', testrequest_id=obj.id) }}">
+    <i class="fas fa-download me-1"></i>
+    Download run file
+</a>
+<div class="btn-group">
+    <a class="btn-outline-success btn-block">
+        {% if obj.on_hold %}
+            {{ crud_macros.toggle_form(crud, obj, 'on_hold', 'btn-primary btn-block', 'fas fa-play', 'Remove On Hold') }}
+        {% else %}
+            {{ crud_macros.toggle_form(crud, obj, 'on_hold', 'btn-warning btn-block', 'fas fa-pause', 'Mark On Hold') }}
+        {% endif %}
+    </a>
+</div>
+<div class="btn-group">
+    <a class="btn-outline-success btn-block">
+        {% if obj.is_npi %}
+            {{ crud_macros.toggle_form(crud, obj, 'is_npi', 'btn-outline-warning btn-block', 'fas fa-folder', 'Unmark NPI') }}
+        {% else %}
+            {{ crud_macros.toggle_form(crud, obj, 'is_npi', 'btn-warning btn-block', 'fas fa-folder-plus', 'Mark NPI') }}
+        {% endif %}
+    </a>
+</div>
+{% include "crud/buttons.html" %}

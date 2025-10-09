@@ -1,0 +1,13 @@
+{% extends "card.html" %}
+{% block body %}
+    <div class="row">
+        <div class="col auto">{{ macros.autocol("Serial Number", obj.serial_number) }}</div>
+        <div class="col auto">{{ macros.autocol("Fiber Array Unit", links.link(obj.fau)) }}</div>
+    </div>
+    <hr>
+    <div class="row">
+        <div class="col auto">{{ macros.autocol("Created", obj.created_date | human_time + ' by ' + links.link(obj.maskhub_user)) }}</div>
+        <div class="col auto">{{ macros.autocol("Last Updated", obj.updated_date | human_time + ' by ' + links.link(obj.updated_maskhub_user)) }}</div>
+    </div>
+</div>
+{% endblock %}

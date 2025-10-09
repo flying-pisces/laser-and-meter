@@ -1,0 +1,7 @@
+{% extends "link.html" %}
+
+{% block name %}
+    #{{obj.id}}
+    <span class="text-muted">@</span>
+    {{ obj.timestamp | precise_time }}</a>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "search/preview.html" %}
+
+{% block info %}
+    <div class="text-muted">
+        Requested: {{ obj.created_date | dual_time }}
+    </div>
+    <div class="text-muted">
+        Requestor: {{ links.link(obj.maskhub_user) }}
+    </div>
+    <div class="text-muted">
+        Subassembly Definition: {{ links.link(obj.subassembly_definition) }}
+    </div>
+{% endblock %}
+
+{% block badges %}
+    {% if obj.is_approved %}
+        <span class="me-1">
+            <span class="badge bg-success text-white">
+                <i class="fas fa-thumbs-up me-1"></i>
+                Approved
+            </span>
+        </span>
+    {% endif %}
+{% endblock %}

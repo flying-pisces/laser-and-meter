@@ -1,0 +1,56 @@
+<div class="collapse bg-light mt-0 pt-0 pb-2 border-bottom" id="performanceSummary">
+    <div class="container">
+        <div class="pt-4 pb-2">
+            <div class="alert alert-primary">
+                <div class="row">
+                    <div class="col text-center">
+                        <div>PAGE</div>
+                        <div class="lead"><b>{{ "{:.2f}".format(performance.page_time() / 1e9) }} seconds</b></div>
+                    </div>
+                    <div class="col text-center">
+                        <div>SQL</div>
+                        <div class="lead"><b>{{ "{:.2f} seconds".format(performance.total_sql_time() / 1e9) }}</b></div>
+                    </div>
+                    <div class="col text-center">
+                        <div>QUERIES</div>
+                        <div class="lead"><b>{{ g.queries | length }}</b></div>
+                    </div>
+                </div>
+                <div>
+                    
+                </div>
+            </div>
+        </div>
+
+        <hr/>
+        {% for query in g.queries.values() %}
+            {% if end_time in query %}
+                <div class="row my-3 d-flex align-items-center">
+                    <div class="col-2">
+                        <div><tt>T+{{ "{:08.0f}".format((query.start_time-g.start_time) / 1e6) }}  ms</tt></div>
+                        <div class="text-muted"><tt>T+{{ "{:08.0f}".format((query.end_time-g.start_time) / 1e6) }}  ms</tt></div>
+                    </div>
+                    <div class="col small">
+                        <div>
+                            <tt>{{ query.statement }}</tt>
+                        </div>
+                        <div class="mt-2 text-primary">
+                            <tt>{{ query.parameters }}</tt>
+                        </div>
+                    </div>
+                    <div class="col-2 text-right">
+                        {{ "{:.0f}".format((query.end_time-query.start_time) / 1e6) }}  ms
+                    </div>
+                    {% if query.explain %}
+                        <div class="col-2 text-right">
+                            <a class="btn btn-outline-secondary" href="{{ url_for('frontend.sql', query=query.explain) }}" target="_blank">
+                                <tt>EXPLAIN</tt>
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+                <hr/>
+            {% endif %}
+        {% endfor %}
+    </div>
+</div>

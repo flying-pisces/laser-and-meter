@@ -1,0 +1,41 @@
+{% extends 'card.html' %}
+
+{% block body %}
+<div class="row d-flex align-items-center">
+    <div class="col">
+        <a href="{{ url_for('frontend.measurement_search', run=obj.id, search='heuristicresult.success=true') }}">{{ stats.pass }} out of {{stats.total}} measurements</a>
+        pass their heuristics, and
+        <a href="{{ url_for('frontend.measurement_search', run=obj.id, search='heuristicresult.success=false') }}">{{ stats.fail }} measurements</a>
+        fail.
+        {% if stats.error %}
+            <div class="small text-muted">
+                {{ stats.error }} measurements had some kind of error while evaluating heuristics.
+            </div>
+        {% endif %}
+    </div>
+    <div class="col-auto">
+        <form method="POST" action="{{ url_for('frontend.run_heuristics', run_id=obj.id) }}" accept-charset="UTF-8" style="display:inline">
+            <button class="btn btn-sm btn-outline-primary" type="submit">
+                <i class="fas fa-clipboard-list me-1"></i> Evaluate heuristics
+            </button>
+        </form>
+    </div>
+</div>
+
+{% if stats.total > 0 %}
+    <div class="mt-1">
+        <div class="progress mt-2" style="height: 20px;">
+            <div class="progress-bar bg-success" style="width: {{ 100 * stats.pass/stats.total }}%;" data-toggle="tooltip" data-placement="top" title="{{ stats.pass }} known good measurements">
+            </div>
+            <div class="progress-bar bg-danger" style="width:  {{ 100 * stats.fail/stats.total }}%;" data-toggle="tooltip" data-placement="top" title="{{ stats.fail }} known bad measurements">
+            </div>
+            <div class="progress-bar bg-warning" style="width:  {{ 100 * stats.error/stats.total }}%;" data-toggle="tooltip" data-placement="top" title="{{ stats.error }} exceptions">
+            </div>
+            <div class="progress-bar bg-secondary" style="width:  {{ 100 * (stats.total - stats.evaluated)/stats.total }}%;" data-toggle="tooltip" data-placement="top" title="{{ stats.total - stats.pass - stats.fail }} unevaluated measurements">
+            </div>
+        </div>
+    </div>
+{% endif %}
+
+
+{% endblock %}

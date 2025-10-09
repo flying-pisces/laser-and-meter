@@ -1,0 +1,20 @@
+{% extends 'card.html' %}
+{% block title %}Overview{% endblock %}
+{% block body %}
+    <div class="row">
+        <div class="col me-1">{{ macros.autocol("Expected Number of Wafers", obj.expected_number_of_wafers) }}</div>
+        <div class="col me-1">{{ macros.autocol("Wafer Type", obj.wafer_type) }}</div>
+        <div class="col me-1">{{ macros.autocol("Box Thickness (um)", obj.box_thickness_um) }}</div>
+        <div class="col me-1">{{ macros.autocol("Tox Thickness (um)", obj.tox_thickness_um) }}</div>
+    </div>
+    <div class="row mt-4">
+        <div class="col me-1">{{ macros.autocolobj(obj.mask) }}</div>
+        <div class="col me-1">{{ macros.autocol("Est. Arrival Date", obj.estimated_arrival_date | human_date) }}</div>
+        <div class="col me-1">
+            {{ macros.autocol("Created By", obj.maskhub_user.name, obj.maskhub_user.username, url=url_for('frontend.maskhubuser', maskhubuser_id=obj.maskhub_user.id) ) }}
+        </div>
+        <div class="col me-1">
+            {{ macros.autocol("Last Updated By", obj.updated_maskhub_user.name, obj.updated_maskhub_user.username, url=url_for('frontend.maskhubuser', maskhubuser_id=obj.updated_maskhub_user.id) ) }}
+        </div>
+    </div>
+{% endblock %}

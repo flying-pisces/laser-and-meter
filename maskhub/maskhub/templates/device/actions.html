@@ -1,0 +1,29 @@
+{% extends "card.html" %}
+
+{% block body %}
+    <div class="row">
+        <div class="col">
+            <p>
+                Instantiates {{ links.link(obj.cell) }}
+                {% if obj.cell.mask.has_device_locations %}
+                    at location {{ obj.x | int }}, {{ obj.y | int -}}
+                {%- endif -%}.
+            </p>
+            {% if obj.device_groups %}
+                <hr/>
+                <p class="mb-0">
+                    Device groups: 
+                        {% for device_group in obj.device_groups %}
+                            {{ links.link(device_group) -}}
+                            {%- if not loop.last %}, {% endif %}
+                        {% endfor %}
+                </p>
+            {% endif %}
+        </div>
+        {% if obj.cell.mask.has_device_locations %}
+            <div class="col-auto align-self-center text-center">
+                <img height=70px src="{{ url_for('frontend.device_minimap', search='!devicegrouop.id=1', device_id=obj.id) }}">
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

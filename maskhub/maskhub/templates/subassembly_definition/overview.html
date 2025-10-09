@@ -1,0 +1,38 @@
+{% extends "card.html" %}
+{% block body %}
+    <div class="row">
+        {{ macros.autocol("BOM Name", obj.bom_name) }}
+        {{ macros.autocol("Workflow Name", obj.workflow_name) }}
+        {{ macros.autocol("Created By", obj.creator.name) }}
+        {{ macros.autocol("Created", obj.created_date | human_time, obj.created_date | local_time) }}
+        {% if obj.mes_last_changed_date %}
+            {{ macros.autocol("MES Last Changed Date", obj.mes_last_changed_date | human_time, obj.mes_last_changed_date | local_time) }}
+        {% endif %}
+        {{ macros.autocol("Last Changed Date", obj.last_changed_date | human_time, obj.last_changed_date | local_time) }}
+        {{ macros.autocol("Designer", obj.designer.name) }}
+    </div>
+    {% if obj.need_by_date %}
+        <hr>
+        <div class="row mt-2">{{ macros.autocol("Need By Date", obj.need_by_date | human_date) }}</div>
+    {% endif %}
+    {% if current_user().name | is_subassembly_definition_admin %}
+        <hr>
+        <div class="row">
+            <div class="d-flex justify-content-start">
+                <button type="button"
+                        class="btn btn-sm btn-outline-success m-1 d-flex align-items-center justify-content-center"
+                        data-bs-toggle="modal"
+                        data-bs-target="#ApproveSubassemblyDefinitionModal">
+                    <i class="fa fa-thumbs-up me-2"></i>Approve
+                </button>
+                <button type="button"
+                        class="btn btn-sm btn-outline-danger m-1 d-flex align-items-center justify-content-center"
+                        data-bs-toggle="modal"
+                        data-bs-target="#RejectSubassemblyDefinitionModal">
+                    <i class="fa fa-thumbs-down me-2"></i>Reject
+                </button>
+            </div>
+        </div>
+        {% include "subassembly_definition/modals.html" %}
+    {% endif %}
+{% endblock %}

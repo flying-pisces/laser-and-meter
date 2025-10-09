@@ -1,0 +1,7 @@
+{% extends 'card.html' %}
+
+{% block body %}
+{% with obj=obj.measurement %}
+    {% include "measurement/graph.html" %}
+{% endwith %}
+{% endblock %}

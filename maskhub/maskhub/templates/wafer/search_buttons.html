@@ -1,0 +1,6 @@
+<script src="{{get_static_file('js/upload.js')}}"></script>
+{{ macros.upload_modal(url_for('frontend.wafer_metadata_upload'), "wafer_meta", "Upload metadata", ".csv") }}
+
+<button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#wafer_metaUploadModal">
+    <i class="fa fa-redo-alt me-2"></i>Update metadata
+</button>

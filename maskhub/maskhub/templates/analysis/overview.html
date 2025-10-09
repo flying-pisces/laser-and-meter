@@ -1,0 +1,11 @@
+{% if obj.is_bad %}
+    {% include "analysis/is_bad.html"%}
+{% endif %}
+
+{% if obj.is_flagged %}
+    {% include "analysis/is_flagged.html"%}
+{% endif %}
+
+{% include "analysis/actions.html" %}
+
+{% include "analysis/output.html" %}

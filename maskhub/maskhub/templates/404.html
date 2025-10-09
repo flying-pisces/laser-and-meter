@@ -1,0 +1,16 @@
+{% extends 'maskhub.html' %}
+{% block title %}404 Not Found{% endblock %}
+
+{% block body %}
+<div class="container mt-5 text-center">
+    <h3>Page not found</h3>
+    <p>
+        The page you were looking for is absent...
+    </p>
+
+    <figure class="figure rounded">
+        <img src="{{get_static_file('img/404.jpg')}}"/>
+    </figure>
+
+</div>
+{% endblock %}

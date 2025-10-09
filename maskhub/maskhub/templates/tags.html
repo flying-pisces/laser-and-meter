@@ -1,0 +1,13 @@
+<span>
+    {% for tag in tags %}
+        {% if "gold" in tag or "input" in tag %}
+            <span class="badge bg-warning"><i class="fas fa-star"></i> {{ tag }}</span>
+        {% elif "clean" in tag or "good" in tag %}
+            <span class="badge bg-success"><i class="fas fa-check"></i> {{ tag }}</span>
+        {% elif "fail" in tag or "bad" in tag %}
+            <span class="badge bg-danger"><i class="fas fa-exclamation-triangle"></i> {{ tag }}</span>
+        {% else %}
+            <span class="badge bg-primary"><i class="fas fa-tag"></i> {{ tag }}</span>
+        {% endif %}
+    {%- endfor %}
+</span>

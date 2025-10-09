@@ -1,0 +1,40 @@
+{% if obj %}
+<div class="modal fade" id="confirmDelete" role="dialog" aria-labelledby="confirmDeleteLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+          <h4 class="modal-title">Delete {{obj.name}}</h4>
+      </div>
+      <div class="modal-body mb-0">
+          <p>
+              Are you sure you want to delete 
+              <b>
+                  {{ obj.model_name | title }} 
+                  #{{obj.id}} 
+                  {% if obj.name %}({{obj.name}}){% endif %}?
+              </b>
+          </p>
+          {% with implications = delete_implications(obj) %}
+              {% if implications %}
+                  <p>This will also delete</p>
+                  <ul>
+                    {% for model in delete_implications(obj) %}
+                        <li>All related {{ model | plural(2) }} ({{ counting.link(obj, model) }})</li>
+                    {% endfor %}
+                  </ul>
+              {% endif %}
+           {% endwith %}
+           <p class="alert alert-warning">
+             <i class="fas fa-skull me-2"></i> This action cannot be undone.
+           </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirm">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="{{get_static_file('js/confirm.js')}}"></script>
+{% endif %}

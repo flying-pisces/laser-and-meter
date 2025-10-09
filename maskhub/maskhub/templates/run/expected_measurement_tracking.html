@@ -1,0 +1,37 @@
+{% if obj.expected_measurement_count %}
+    {% set measurement_count = counting.get_count(obj, "measurement", None, blocking=True) %}
+    <div class="mt-3 text-muted">
+        <span class="fs-6">{{ measurement_count }} out of {{ obj.expected_measurement_count }} measurements completed</span>
+        <br>
+        {% if measurement_count %}
+            {% if obj.id in run_measurement_info and run_measurement_info[obj.id] is not none %}
+                {% set average_measurement_time = run_measurement_info[obj.id] or 1 %}
+                <span class="fs-6">Avg: {{ average_measurement_time | duration }} per measure</span>
+            {% endif %}
+            {% set run_percent_completed = (100 * (measurement_count) / obj.expected_measurement_count) %}
+            <div class="mt-1">
+                <div class="progress mt-2" style="height: 8px;">
+                    {% if run_percent_completed == 100 %}
+                        <div class="progress-bar bg-success"
+                             style="width: {{ run_percent_completed }}%"
+                             data-toggle="tooltip"
+                             data-placement="top"
+                             title="Expected Measurement Count"></div>
+                    {% elif run_percent_completed > 100 %}
+                        <div class="progress-bar bg-danger"
+                             style="width: {{ run_percent_completed }}%"
+                             data-toggle="tooltip"
+                             data-placement="top"
+                             title="Expected Measurement Count"></div>
+                    {% else %}
+                        <div class="progress-bar bg-primary"
+                             style="width:  {{ run_percent_completed }}%"
+                             data-toggle="tooltip"
+                             data-placement="top"
+                             title="Expected Measurement Count"></div>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+{% endif %}

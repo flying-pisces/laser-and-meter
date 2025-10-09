@@ -1,0 +1,38 @@
+{% set color = "primary" %}
+<div class="btn-group me-2">
+    {% if filter.negated %}
+        <button class="btn btn-sm btn-outline-{{ color }}">
+            <tt>NOT</tt>
+        </button>
+    {% endif %}
+    {% if filter.path %}
+        {% with path=filter.path %}
+            {% include "search/hint/path.html" %}
+        {% endwith %}
+    {% else %}
+        <button class="btn btn-sm btn-outline-{{ color }}">
+            <tt>(default)</tt>
+        </button>
+    {% endif %}
+    <button class="btn btn-sm btn-outline-{{ color }}">
+        {{ filter.operator }}
+    </button>
+    {% if filter.value is integer %}
+        <button class="btn btn-sm btn-outline-{{ color }} small">
+            <i><tt>int</tt></i>
+        </button>
+    {% endif %}
+    {% if filter.value is float %}
+        <button class="btn btn-sm btn-outline-{{ color }} small">
+            <i><tt>float</tt></i>
+        </button>
+    {% endif %}
+    {% if filter.value is string %}
+        <button class="btn btn-sm btn-outline-{{ color }} small">
+            <i><tt>str</tt></i>
+        </button>
+    {% endif %}
+    <button class="btn btn-sm btn-outline-{{ color }}">
+        {{ filter.value }}
+    </button>
+</div>

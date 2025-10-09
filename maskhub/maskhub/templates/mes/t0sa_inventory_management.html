@@ -1,0 +1,34 @@
+{% extends 'maskhub.html' %}
+{% block title %}T0SA Inventory Management{% endblock %}
+{% block body %}
+    <div class = "mt-4">
+        <span tabindex="0" id="focus-start"></span>
+        <form id="t0sa-inventory-form"
+              method="POST"
+              action="{{ url_for("frontend.mes_t0sa_inventory_management") }}">
+            {{ wtf.form_field(form.product, style="height: 40%", autofocus=True) }}
+            {{ wtf.form_field(form.quantity_consumed, style="height: 40%", id="quantity-consumed") }}
+            {{ wtf.form_field(form.submit, button_map = {"submit": "primary btn-block"}, tabindex="-1") }}
+            <span tabindex="0" id="focus-end"></span>
+        </form>
+    </div>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var form = document.getElementById("t0sa-inventory-form");
+            var inputs = form.querySelectorAll("textarea");
+    
+            inputs.forEach(input => {
+                input.addEventListener("input", function () {
+                    if (
+                        this.value.includes("%%02")) {
+                        this.value = this.value.replace("%%02", "")
+                        document.getElementById("t0sa-inventory-form").submit.click();
+                    }
+                });
+            });
+        });
+        document.getElementById("focus-end").addEventListener("focus", () => {
+    document.getElementById("quantity-consumed").focus();
+});
+    </script>
+{% endblock %}

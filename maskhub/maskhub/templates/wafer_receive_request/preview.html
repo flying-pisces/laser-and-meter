@@ -1,0 +1,27 @@
+{% extends "search/preview.html" %}
+{% block timestamp %}<div class="text-muted">{{ obj.updated_date | dual_time }}</div>{% endblock %}
+{% block info %}
+    <div class="text-muted">Mask: {{ links.link(obj.validation_lot.mask) }}</div>
+    <div class="text-muted">Validation Lot Name: {{ links.link(obj.validation_lot) }}</div>
+    {% if obj.wafers %}
+        <div class="text-muted">Vendor Lot ID: {{ links.link(obj.wafers[0].lot) }}</div>
+    {% else %}
+        <div class="text-muted">
+            Vendor Lot ID:
+            <a href="{{ url_for('frontend.lot_search', project_id=obj.validation_lot.mask.project_id, name=obj.vendor_lot_name) }}">{{ obj.vendor_lot_name }}</a>
+        </div>
+    {% endif %}
+    <div class="text-muted">Tracking ID: {{ obj.tracking_id }}</div>
+    <div class="text-muted">Foundry: {{ obj.foundry }}</div>
+    <div class="text-muted">Requested By: {{ links.link(obj.maskhub_user) }}</div>
+{% endblock %}
+{% block badges %}
+    {% if obj.received_date %}
+        <span class="me-1">
+            <span class="badge bg-success text-white">
+                <i class="fas fa-check text-white me-1"></i>
+                RECEIVED
+            </span>
+        </span>
+    {% endif %}
+{% endblock %}

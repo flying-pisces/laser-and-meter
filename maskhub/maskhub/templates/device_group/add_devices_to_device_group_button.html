@@ -1,0 +1,11 @@
+<form style="display: inline-block;" action="{{ url_for('frontend.device_group_add_devices', device_group_id=obj_id) }}" method="POST">
+    <input type="hidden" name="search" value="{{ search_string }}"></input>
+    {% if kwargs %}
+        {% for key, value in kwargs.items() %}
+        <input type="hidden" name="{{ key }}" value="{{value}}"></input>
+        {% endfor %}
+    {% endif %}
+    <button type=submit class="btn btn-sm btn-primary">
+        <i class="fas fa-plus me-1"></i> Add to device group #{{ obj_id }}
+    </button>
+</form>

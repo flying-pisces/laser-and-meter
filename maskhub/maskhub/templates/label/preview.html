@@ -1,0 +1,28 @@
+{% extends "search/preview.html" %}
+
+{% block name %}
+<a href="{{ links.link_url(obj) }}">{{ obj.text | dash }}</a>
+<span class="text-muted">on</span>
+{{ links.link(obj.cell) }}
+{% endblock %}
+
+{% block info %}
+    <div>
+        {% if obj.is_input %}Input{% endif %}
+    </div>
+    <div>
+        {% if obj.type == "optical" %}
+            <i class="text-muted fas fa-lightbulb me-1"></i> Optical I/O
+        {% elif obj.type == "electrical" %}
+            <i class="text-muted fas fa-bolt me-1"></i> Electrical I/O
+        {% endif %}
+    </div>
+{% endblock %}
+
+
+{% block location %}
+<i class="text-muted">
+    {{ obj.x | int }}, 
+    {{ obj.y | int }}
+</i>
+{% endblock %}

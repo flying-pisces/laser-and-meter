@@ -1,0 +1,21 @@
+{% extends 'maskhub.html' %}
+{% block title %}Detector Reports{% endblock %}
+{% block body %}
+    <div class="card mt-5">
+        <span class="card-header bg-light text-black">
+            <h7 class="m-0">
+            Reports
+            </h7>
+        </span>
+        <div class="card-body">
+            <div class="row mt-1 d-flex align-items-center">
+                <div class="col">
+                    <span class="card-text border-dark"><a href="{{ url_for("frontend.detector_reports_tng_rt_screening_report") }}">TNG RT Screening</a></span>
+                    <div class="mkdown-inline small">
+                        <p>Per-wafer overview of results from standard room-temperature (RT) screening for TNG tapeouts (TNG1 and TNG2).</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

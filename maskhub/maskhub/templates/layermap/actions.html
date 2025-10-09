@@ -1,0 +1,15 @@
+{% extends "card.html" %}
+
+{% block body %}
+    <div class="row d-flex align-items-center">
+        <div class="col">
+            Layermap "{{ obj.name }}"
+        </div>
+        <div class="col-auto">
+            <a href="{{ url_for('frontend.layermap_download', layermap_id=obj.id) }}" class="btn btn-sm btn-success">
+                <i class="fa fa-download me-2"></i> 
+                Download
+            </a>
+        </div>
+    </div>
+{% endblock %}

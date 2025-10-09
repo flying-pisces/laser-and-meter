@@ -1,0 +1,28 @@
+<div class="row mt-5 mb-2">
+    <div class="col align-self-center">
+        <h5 class="mb-0">{{ links.icon(search_context.model_name) }} {{ search_context.model_name | desql | plural }} 
+        </h5>
+    </div>
+
+    <div class="col-auto align-self-center">
+        {% if search_context.extra_buttons %}
+            {% include search_context.extra_buttons %}
+        {% endif %}
+
+        <a class="btn btn-sm btn-outline-secondary" target="_blank" href="{{ url_for("docs.any", path="searching.html", _anchor=model_name | string) }}">
+            <i class="fas fa-question-circle me-1"></i>
+            Help
+        </a>
+
+        {% if search_context.include_new_link %}
+            <a class="btn btn-sm btn-primary" href="{{ links.new_link_url(search_context.model_name) }}">
+                <i class="fas fa-plus me-1"></i>
+                New {{ search_context.model_name | desql }}
+            </a>
+        {% endif %}
+
+        {% if action %}
+            {{ action.render(search_string, kwargs) }}
+        {% endif %}
+    </div>
+</div>

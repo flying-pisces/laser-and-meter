@@ -1,0 +1,48 @@
+{% extends 'maskhub.html' %}
+
+{% block title %}
+Measurement plots
+{% endblock %}
+
+{% block body %}
+<div class="row mt-3">
+    <div class="col">
+        <h5>Measurement plots</h5>
+    </div>
+</div>
+{% set endpoint = "frontend.measurement_search"  %}
+{% set args = request.args | default({}) %}
+{% for w_id, w in wafers.items() %}
+<tr>
+    <td>
+        <a href="{{url_for('frontend.wafer',wafer_id=w_id)}}">{{ w.wafer }}</a>
+    </td>
+    <td>
+        <table class="wafermap large">
+            {% for y in range(w.wafermap.y[1], w.wafermap.y[0] - 1, -1) %}
+            <tr>
+                {% for x in range(w.wafermap.x[0], w.wafermap.x[1] + 1) %}
+                {% set key = 'Die_' ~ x ~ '_' ~ y %}
+                <td class="{{ '' if key in w.dies else 'empty' if key in w.wafermap.dies else 'edge' }}">
+                    {% if key in w.dies %}
+                    <a href="{{url_for(endpoint, **dict(args, die_name=key))}}" target="_blank" alt="{{key}}">
+                        {% if w.dies[key] == "0" %}
+                        <div class="flex text-muted">Found more than 1 plots</div>
+                        {% else %}
+                        <div class="zoom">
+                            {% if w.dies[key] %}
+                            <img src="{{url_for(plot_api, id=w.dies[key])}}" class="img-fluid">
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </a>
+                    {% endif %}
+                </td>
+                {% endfor %}
+            </tr>
+            {% endfor %}
+        </table>
+    </td>
+</tr>
+{% endfor %}
+{% endblock %}

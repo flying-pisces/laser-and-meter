@@ -1,0 +1,22 @@
+{% if obj %}
+    {% if formats.is_supported_type(obj.type) %}
+    <div class="measurement-thumbnail">
+        <a id="thumbnail_{{ obj.id }}" href="{{ links.link_url(obj) }}">
+            <img src="{{ url_for('frontend.measurement_thumbnail', measurement_id=obj.id) }}" alt="Processing thumbnail...">
+        </a>
+        <div class="measurement-thumbnail-badge">
+            {% with heuristic_summary = obj.heuristic_results %}
+                {% include "heuristic/badge.html" %}
+            {% endwith %}
+        </div>
+    </div>
+    {% else %}
+        <div class="measurement-thumbnail measurement-not-supported">
+            <div>
+                Graphing not supported for type <tt>{{ obj.type }}</tt>
+            </div>
+        </div>
+    {% endif %}
+{% else %}
+    &mdash;
+{% endif %}

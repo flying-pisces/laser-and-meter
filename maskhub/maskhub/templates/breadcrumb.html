@@ -1,0 +1,6 @@
+{% for crumb in crumbs %}
+    {{- links.link(crumb, icon=True) -}}
+    {% if not loop.last %}
+        <span class="text-muted mx-2">/</span>
+    {% endif %}
+{% endfor %}

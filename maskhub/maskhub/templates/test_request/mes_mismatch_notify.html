@@ -1,0 +1,23 @@
+{% extends "card.html" %}
+{% block classes %}
+    {% if obj.status == "completed" %}
+        alert-success
+    {% else %}
+        alert-secondary
+    {% endif %}
+{% endblock %}
+{% block body %}
+    <div class="row d-flex align-items-center">
+        <div class="col-auto lead">
+            <i class="fas fa-info ms-2"></i>
+        </div>
+        <div class="col">
+            MaskHub Test Request Status: {{ obj.status.title() }} | MES Test Request Status: {{ mes_status }}.
+            <br>
+            {% if obj.total_active_run_time %}Total Active Run Hrs: {{ (obj.total_active_run_time/3600) | round(2) }}{% endif %}
+            {% if obj.completed_test_cycle_time %}
+                | Completed Test Cycle Hrs: {{ (obj.completed_test_cycle_time/3600) | round(2) }}
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

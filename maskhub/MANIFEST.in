@@ -1,0 +1,6 @@
+recursive-include maskhub/core/configs *.toml
+recursive-include maskhub/entities/detector_reports/assets *.csv
+recursive-include maskhub/templates *
+recursive-include maskhub/test_data *
+recursive-include maskhub/test_requests *.xlsx
+recursive-include maskhub/test_requests *.png

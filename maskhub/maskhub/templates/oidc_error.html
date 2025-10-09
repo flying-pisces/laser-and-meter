@@ -1,0 +1,17 @@
+{% extends 'maskhub.html' %}
+{% block title %}500 Internal server error{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+  <div class="text-center">
+    <p>
+        <code>
+            {{ exception }}
+        </code>
+    </p>
+    <figure class="figure rounded">
+        <img src="{{get_static_file('img/503.png')}}"/>
+    </figure>
+  </div
+</div>
+{% endblock %}

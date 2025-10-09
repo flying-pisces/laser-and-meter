@@ -1,0 +1,73 @@
+{% extends "maskhub.html" %}
+
+{% block body %}
+    <div class="row" style="margin-top: 20px;">
+        <div class="col-auto">
+            <button type="button" class="btn btn-sm btn-outline-secondary mb-2" onclick="toggleAllContent()">Toggle Raw/Analysis on All Devices</button>
+        </div>
+        <div class="col text-right">
+            <form action="{{ url_for('frontend.dataset_drilldown_analyze') }}" method="GET">
+                <button type="submit" class="btn btn-sm btn-outline-info">
+                    <i class="fas fa-newspaper"></i>
+                    Analyze Data
+                </button>
+            </form>
+        </div>
+    </div>
+    {% include "data_set/drilldown/die_status_form.html" %}
+    {% set parent = dataset_id %}
+    {% include "data_set/device_checklist.html" %}
+    {% include "data_set/drilldown/high_level_analysis.html"%}
+    <br>
+    {% for measurement in measurements.keys() %}
+        {% set obj = measurement %}
+        <div class="card">
+            <div class="card-body">
+            <button type="button" class="btn btn-sm btn-outline-secondary btn-block mb-2" onclick="toggleContent('{{ obj }}')">Toggle Raw/Analysis on Device</button>
+            <div id="measurement_{{ obj }}">
+                {% include "data_set/measurement.html" %}
+            </div>
+            <div id="drilldown_analysis_{{ obj }}" style="display: none;">
+                {% include "data_set/drilldown/analysis.html" %}
+            </div>
+        </div>
+    </div>
+        {% endfor %}
+</div>
+
+<script>
+    function toggleContent(obj) {
+        var measurementDiv = document.getElementById("measurement_" + obj);
+        var drilldownAnalysisDiv = document.getElementById("drilldown_analysis_" + obj);
+
+        if (measurementDiv.style.display === "none") {
+            measurementDiv.style.display = "block";
+            drilldownAnalysisDiv.style.display = "none";
+        } else {
+            measurementDiv.style.display = "none";
+            drilldownAnalysisDiv.style.display = "block";
+        }
+    }
+
+    var showRawMode = true;
+    function toggleAllContent(showRaw) {
+        var allMeasurementDivs = document.querySelectorAll("[id^='measurement_']");
+        var allDrilldownAnalysisDivs = document.querySelectorAll("[id^='drilldown_analysis_']");
+
+        showRawMode = !showRawMode;
+
+        for (var i = 0; i < allMeasurementDivs.length; i++) {
+            var measurementDiv = allMeasurementDivs[i];
+            var drilldownAnalysisDiv = allDrilldownAnalysisDivs[i];
+
+            if (showRawMode) {
+                measurementDiv.style.display = "block";
+                drilldownAnalysisDiv.style.display = "none";
+            } else {
+                measurementDiv.style.display = "none";
+                drilldownAnalysisDiv.style.display = "block";
+            }
+        }
+    }
+</script>
+{% endblock %}

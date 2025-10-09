@@ -1,0 +1,25 @@
+{% if not obj.is_protected %}
+    {% extends "card.html" %}
+        {% block body %}
+            <div class="row align-items-center">
+                {% for mask in obj.masks %}
+                    <div class="col-2 text-center mb-2">
+                        <a href="{{ links.link_url(mask) }}">
+                            {% if mask.has_gds %}
+                                <img class="img-thumbnail" style="object-fit: cover; height: 100px; width: 100px;" src="{{url_for("frontend.mask_thumbnail", mask_id=mask.id, size=500)}}" onerror="this.style.display='none'">
+                            {% else %}
+                                <div class="img-thumbnail bg-light d-flex align-items-center justify-content-center" style="height: 100px; width: 100px:">
+                                    <div class="text-muted small">
+                                        No GDS
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </a>
+                        <div class="small mt-2">
+                            {{ links.link(mask) }}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endblock %}
+{% endif %}

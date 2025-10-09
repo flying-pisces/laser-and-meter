@@ -1,0 +1,19 @@
+{% if obj.status == "Rejected" %}
+    {% extends "card.html" %}
+
+    {% block classes %}
+        alert-danger
+    {% endblock %}
+
+    {% block body %}
+        <div class="row d-flex align-items-center">
+            <div class="col-auto lead">
+                <i class="fas fa-exclamation ms-2"></i>
+            </div>
+            <div class="col">
+                The subassembly test request was rejected by <b>{{ obj.subsystem_contact.name }}</b>.
+                The following reason was provided: "{{obj.rejected_reason}}"
+            </div>
+        </div>
+    {% endblock %}
+{% endif %}

@@ -1,0 +1,15 @@
+{% extends "card.html" %}
+{% block body %}
+    <div class="row">
+        <div class="col auto">{{ macros.autocol("FAU Model", obj.fau_model) }}</div>
+        <div class="col auto">{{ macros.autocol("Arena Part Number", obj.part_number) }}</div>
+        <div class="col auto">{{ macros.autocol("Vendor Part Number", obj.vendor_part_number) }}</div>
+    </div>
+    <hr>
+    <div class="row">
+        <div class="col auto">{{ macros.autocol("Core Diameter", obj.core_diameter | string + " μm") }}</div>
+        <div class="col auto">{{ macros.autocol("Cladding Diameter", obj.cladding_diameter | string + " μm") }}</div>
+        <div class="col auto">{{ macros.autocol("Pitch", obj.pitch | string + " μm") }}</div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% import "bootstrap/wtf.html" as wtf %}
+{% extends 'maskhub.html' %}
+{% block title %}TNG RT Screening{% endblock %}
+{% block body %}
+    <div class="card mt-4">
+        <div class="card-header bg-light text-black">
+            <h7 class="m-0">
+            TNG RT Screening Report
+            </h7>
+        </div>
+        <div class="card-body">
+            <form class="form-inline"
+                  id="function"
+                  name="function_name"
+                  method="POST"
+                  action="{{ url_for("frontend.detector_reports_tng_rt_screening_report") }}">
+                {{ form.hidden_tag() }}
+                <div class="mt-2">{{ wtf.form_field(form.wafer_ids) }}</div>
+                <div class="mt-2">{{ wtf.form_field(form.download, button_map={"download": "outline-primary btn-block"}) }}</div>
+            </form>
+        </div>
+    </div>
+{% endblock %}

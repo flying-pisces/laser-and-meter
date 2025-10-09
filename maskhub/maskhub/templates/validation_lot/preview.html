@@ -1,0 +1,19 @@
+{% extends "search/preview.html" %}
+{% block info %}
+    <div class="text-muted">Mask: {{ links.link(obj.mask) }}</div>
+    <div class="text-muted">Expected Number of Wafers: {{ obj.expected_number_of_wafers }}</div>
+    <div class="text-muted">Est. Arrival Date: {{ obj.estimated_arrival_date | human_date }}</div>
+    <div class="text-muted">Wafer Type: {{ obj.wafer_type or '-' }}</div>
+    <div class="text-muted">Box Thickness (um): {{ obj.box_thickness_um or '-' }}</div>
+    <div class="text-muted">Tox Thickness (um): {{ obj.tox_thickness_um or '-' }}</div>
+{% endblock %}
+{% block badges %}
+    {% if obj.status == "Production" %}
+        <span class="me-1">
+            <span class="badge bg-success text-white">
+                <i class="fas fa-check text-white me-1"></i>
+                Production
+            </span>
+        </span>
+    {% endif %}
+{% endblock %}

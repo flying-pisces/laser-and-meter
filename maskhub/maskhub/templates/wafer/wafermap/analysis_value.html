@@ -1,0 +1,58 @@
+{% if die.multiple %}
+    {% if die.boxplot %}
+        {{ die.boxplot | safe }}
+    {% else %}
+        <div class="text-center">
+            <i class="fas fa-exclamation-triangle text-muted"></i>
+            <div class="small text-muted">Multiple values</div>
+        </div>
+    {% endif %}
+{% else %}
+    {% with object=die.objects[0] %}
+        <div>
+            {% if object.value is iterable and object.value is not string %}
+                <div class="wafermap-analysis-value multiple-values">
+                    {% for value in object.value %}
+                        <div class="wafermap-analysis-value-block">
+                            <div class="wafermap-analysis-value-index">
+                                {{ form.analysis_key.data -}}
+                                [{{ loop.index0 }}] = 
+                            </div>
+                            <div class="wafermap-analysis-value-value">
+                                {{ value | wafermap_format }}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="wafermap-analysis-value">
+                    <b>{{ object.value | wafermap_format }}</b>
+                </div>
+            {% endif %}
+        </div>
+        {% if form.mode.data == "analysis_value" and form.analysis_extra_value_key.data != "N/A" %}
+            {% if object.extra_value is iterable and object.extra_value is not string %}
+                <div class="code small text-muted text-center">
+                    <div style="font-size: 6pt">
+                        <tt>{{ form.analysis_extra_value_key.data }}</tt>
+                    </div>
+                    {% for value in object.extra_value %}
+                        <tt style="font-size: 6pt">
+                            {{ value | wafermap_format}}
+                        </tt>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="code small text-muted text-center">
+                    <div style="font-size: 6pt">
+                        <tt>{{ form.analysis_extra_value_key.data }}</tt>
+                    </div>
+                    <tt>{{ object.extra_value | wafermap_format }}</tt>
+                </div>
+            {% endif %}
+        {% endif %}
+        <div class="mt-2 text-muted wafermap-additional-image small text-center" style="font-family: monospace">
+            <img class="img-thumbnail" onerror="this.outerHTML='?'" src="{{ object.img_url }}"/>
+        </div>
+    {% endwith %}
+{% endif %}

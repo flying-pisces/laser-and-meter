@@ -1,0 +1,32 @@
+{% extends "search/preview.html" %}
+
+{% block info %}
+    {% if obj.experiment_name %}
+        <span class="text-muted">
+            Experiment: {{obj.experiment_name}}
+        </span>
+    {% endif %}
+
+    {% if obj.has_experiment_recipe %}
+        <a href="{{ url_for('frontend.dataset_get_experiment_recipe', dataset_id=obj.id) }}"> 
+            <span class="me-1">
+                <span class="badge bg-primary text-white" style="font-size: 1.0em;">
+                    <i class="fas fa-list text-white me-1"></i>
+                    Recipe
+                </span>
+            </span>
+        </a>
+    {% endif %}
+{% endblock %}
+
+
+{% block thumbnail %}
+<div class="d-flex align-items-center">
+    <div class="text-right">
+        <span class="lead">
+            {{ links.icon("measurement") }}
+            {{ counting.link(obj, "measurement", icon=False, text=False, css_class="run-measurement-count") }}
+        </span>
+    </div>
+</div>
+{% endblock %}

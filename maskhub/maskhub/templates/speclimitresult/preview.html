@@ -1,0 +1,28 @@
+{% extends "search/preview.html" %}
+
+
+{% block name %}
+    <a href="{{ links.link_url(obj) }}">Result on {{ obj.spec_limit.name | truncate(100) }}</a> #{{ obj.spec_limit_id }}
+    <span class="badge bg-primary text-white">
+        rev. {{ obj.spec_limit.revision}}
+    </span>
+    <span class="badge bg-secondary text-white">
+        {{ obj.spec_limit.maskhub_version }}
+    </span>
+    {% if obj.spec_limit.is_latest %}
+        <span class="badge bg-success text-white">
+            Latest
+        </span>
+    {% endif %}
+{% endblock %}
+
+{% block breadcrumb %}
+    Analysis {{ obj.analysis.id }}: &nbsp;
+    {{ links.link(obj.analysis, icon=True) }}
+{% endblock %}
+
+{% block buttons %}
+    <div class="ms-4 me-4">
+        {% include "speclimitresult/grade.html" %}
+    </div>
+{% endblock %}

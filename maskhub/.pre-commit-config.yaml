@@ -1,0 +1,22 @@
+repos:
+  - repo: local
+    hooks:
+      - id: djlint
+        name: DjLint format HTML templates
+        entry: djlint --reformat
+        language: system
+        files: \.html$
+
+      - id: ruff-check
+        name: Lint staged files with Ruff
+        entry: ruff check
+        language: system
+        types: [python]
+        pass_filenames: true
+
+      - id: ruff-format
+        name: Format staged files with Ruff
+        entry: ruff format
+        language: system
+        types: [python]
+        pass_filenames: true

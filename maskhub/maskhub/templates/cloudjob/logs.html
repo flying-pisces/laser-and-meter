@@ -1,0 +1,19 @@
+{% extends "card.html" %}
+
+{% block classes %}
+    {% if not obj.context_meta %}
+        alert-danger
+    {% elif not logs %}
+        alert-warning
+    {% endif %}
+{% endblock %}
+
+{% block body %}
+   {% if not obj.context_meta %}
+        <i class="fas fa-times-circle text-danger lead me-2"></i>  No context data was found for this job. As a result, logs cannot be fetched.
+    {% elif not logs %}
+        <i class="fas fa-question lead me-2"></i>  No logs have been published for this job. Try refreshing this page after a couple of minutes.
+    {% else %}
+        <pre>{{ ''.join(logs) }}</pre>
+    {% endif %}
+{% endblock %}

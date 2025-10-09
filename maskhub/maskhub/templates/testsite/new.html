@@ -1,0 +1,16 @@
+{% extends 'maskhub.html' %}
+
+{% block title %}
+    Testsite
+{% endblock %}
+
+{% block body %}
+    <div class="card mt-5">
+        <div class="card-header bg-light text-black">
+            <h7 class="m-0">New Testsite</h7>
+        </div>
+        <div class="card-body">
+            {% include "testsite/model_form.html" %}
+        </div>
+    </div>
+{% endblock %}

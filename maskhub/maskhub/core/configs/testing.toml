@@ -1,0 +1,24 @@
+# API
+API_URL = "http://localhost:5000/api/v2"
+DEFAULT_API_VERSION = "3"
+
+# App Tracking and Settings
+BEHIND_PROXY = false
+ENVIRONMENT = "testing"
+STRICT_LOCAL = true
+TESTING = true
+
+# Auth
+DISABLE_AUTH = true
+SECRET_KEY = "testing1234"
+
+# Cache
+CACHE_REDIS_HOST = "localhost"
+CACHE_REDIS_PORT = 6379
+
+# Database
+SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
+
+# Logs
+JSON_LOG_FORMAT = false
+STREAM_LOG = true

@@ -1,0 +1,37 @@
+{% extends "card.html" %}
+
+{% block classes %}
+    {% if has_failures %}
+        alert-warning
+    {% else %}
+        alert-success
+    {% endif %}
+{% endblock %}
+
+{% block body %}
+<div class="row d-flex align-items-center">
+    {% if has_failures %}
+        <div class="col col-auto">
+            <i class="fas fa-exclamation-circle lead ms-2"></i>
+        </div>
+        <div class="col">
+            This dataset contains {{ count_failed_measurements }} measurements which failed their heuristics
+            <div class="small">
+                Heuristics are simple automated checks which test whether a measurement is successful. You can see the full set of measurements which failed heuristics, as well as reports on the reasons why,
+                <a href="{{ url_for("frontend.measurement_search", dataset=obj.id, search="heuristicresult.success=false") }}">here</a>.
+            </div>
+        </div>
+        <div class="col col-auto">
+            {{ crud_macros.one_button_form(obj, active_card, "Clean up", "broom", class="btn-warning") }} 
+            {{ crud_macros.toggle_form(crud, obj, "allow_failed", label="Ignore", icon="fas fa-check", btn_type="btn-warning") }}
+        </div>
+    {% else %}
+        <div class="col col-auto">
+            <i class="fas fa-check-circle lead ms-2"></i>
+        </div>
+        <div class="col">
+            No measurements failed their heuristics
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

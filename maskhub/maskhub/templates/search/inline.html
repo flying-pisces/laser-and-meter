@@ -1,0 +1,37 @@
+{% extends 'card.html' %}
+
+{% block title %}
+    {{ search_context.model_name | desql | plural(2) }}
+{% endblock %}
+
+{% block buttons %}
+  <a class="btn btn-sm btn-outline-secondary me-2" href="{{ url_for('frontend.sql', query=sql) }}" target="_blank">
+      <i class="fas fa-edit"></i>
+  </a>
+
+  {% if inline and obj %}
+    <a class="btn btn-outline-primary btn-sm me-2" href="{{ search_context.all_link_url(obj) }}")>
+        <i class="fas fa-search me-1"></i>
+        All {{ search_context.model_name | desql(false) | plural(2) }}
+    </a>
+  {% endif %}
+
+
+  {% if obj and search_context.include_new_link %}
+    {{ links.new_link(search_context.model_name, obj) }}
+  {% endif %}
+{% endblock %}
+
+
+{% block body %}
+    {% include "search/body.html" %}
+
+{% endblock %}
+
+
+{% block footer %}
+    <a class="btn btn-sm btn-outline-primary btn-block" href="{{ search_context.all_link_url(obj) }}">
+        <i class="fas fa-search me-1"></i>
+        All {{ search_context.model_name | desql(false) | plural(2) }} for this {{ obj.model_name }}
+    </a>
+{% endblock %}

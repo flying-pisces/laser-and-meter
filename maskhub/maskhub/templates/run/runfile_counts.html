@@ -1,0 +1,5 @@
+<a href="{{ url_for('frontend.run_runfile_tab', run_id=run.id) }}">Runfile</a> lists {{ net_total | commas }} measurements.
+{% if counting.get_count(run, "measurement", []) == net_total %}
+<i class="fas fa-check-circle text-success ms-2"></i>
+{% endif %}
+

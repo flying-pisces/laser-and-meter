@@ -1,0 +1,42 @@
+<div>
+    {% if container_details_dic is not none %}
+        <div class="mt-4 text-muted">
+            <h4>Containers Found in MES: {{ container_details_dic | length }}</h4>
+        </div>
+        <div class="overflow-x-scroll">
+            <table class="table mt-2"
+                   data-toggle="table"
+                   data-sort-class="table-active"
+                   data-sortable="true">
+                <thead>
+                    <tr>
+                        <th scope="col" data-sortable="true">Container</th>
+                        <th scope="col" data-sortable="true">Container Location</th>
+                        <th scope="col" data-sortable="true">Carrier</th>
+                        <th scope="col" data-sortable="true">Carrier Location</th>
+                        <th scope="col" data-sortable="true">Workflow</th>
+                        <th scope="col" data-sortable="true">Current Step</th>
+                        <th scope="col" data-sortable="true">Next Step</th>
+                        <th scope="col" data-sortable="true">Move Status</th>
+                        <th scope="col" data-sortable="true">Status</th>
+                        <th scope="col" data-sortable="true">Slot</th>
+                        <th scope="col" data-sortable="true">Fab</th>
+                        <th scope="col" data-sortable="true">Product (MES)/TestSite (MH)</th>
+                        <th scope="col" data-sortable="true">VendorLotID</th>
+                        <th scope="col" data-sortable="true">VendorSN</th>
+                    </tr>
+                </thead>
+                {% if container_details_dic is not none %}
+                    <tbody>
+                        {% for wafer, details in container_details_dic.items() %}
+                            <tr>
+                                <td>{{ wafer }}</td>
+                                {% for i in range(details|length) %}<td>{{ details[i] }}</td>{% endfor %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                {% endif %}
+            </table>
+        </div>
+    {% endif %}
+</div>

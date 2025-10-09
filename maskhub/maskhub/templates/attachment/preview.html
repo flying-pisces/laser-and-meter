@@ -1,0 +1,58 @@
+{% extends "search/preview.html" %}
+{% block info %}
+    <div class="text-muted">Updated: {{ obj.updated_date | dual_time }}</div>
+    <div class="mt-2">Target Model: {{ obj.target_model_name }}</div>
+    <div>Target Model ID: {{ obj.target_model_id }}</div>
+    {% if obj.extension %}<div>File Extension: {{ obj.extension }}</div>{% endif %}
+    {% if obj.size %}<div>File Size: {{ "{:,.2f}".format(obj.size / (1024*1024) ) }} MB</div>{% endif %}
+    {% include 'crud/metadata_table_view.html' %}
+{% endblock %}
+{% block badges %}
+    <span class="me-1">
+        <a href="{{ url_for('frontend.attachment_download_file', attachment_id=obj.id) }}">
+            <span class="badge bg-primary text-white">
+                <i class="fas fa-download text-white me-1"></i>
+                DOWNLOAD
+            </span>
+        </a>
+    </span>
+    {% if obj.extension | is_image_format %}
+        <span class="me-1">
+            <span class="badge bg-success text-white">
+                <i class="fas fa-image text-white me-1"></i>
+                Image Format
+            </span>
+        </span>
+    {% endif %}
+    {% if obj.extension == ".json" %}
+        <span class="me-1">
+            <span class="badge bg-secondary text-white">
+                <i class="fas fa-tags text-white me-1"></i>
+                JSON
+            </span>
+        </span>
+    {% endif %}
+    {% if obj.analysis %}
+        <span class="me-1">
+            <a href="{{ url_for('frontend.attachment_analyses', attachment_id=obj.id) }}">
+                <span class="badge bg-success text-white">
+                    <i class="fas fa-check text-white me-1"></i>
+                    MAAF
+                </span>
+            </a>
+        </span>
+    {% endif %}
+{% endblock %}
+{% block thumbnail %}
+    <div class="attachment-thumbnail">
+        {% if obj.extension | is_image_format %}
+            <div>
+                <a id="attachment_thumbnail_{{ obj.id }}"
+                   href="{{ links.link_url(obj) }}">
+                    <img src="{{ url_for('frontend.attachment_get_image', attachment_id=obj.id, thumbnail=True) }}"
+                         alt="Error rendering image">
+                </a>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

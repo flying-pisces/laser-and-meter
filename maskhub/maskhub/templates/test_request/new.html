@@ -1,0 +1,25 @@
+{% extends 'maskhub.html' %}
+
+{% block title %}
+New Test Request
+{% endblock %}
+
+{% block breadcrumb %}
+<div class="row mt-4">
+    <div class="col align-self-center">
+        Test Request
+    </div>
+</div>
+<hr/>
+{% endblock %}
+
+{% block body %}
+<div class="row mt-2">
+    <div class="col-6">
+        <p>If you do not see your options in these dropdowns, talk with Brennan Peterson to set up your test.</p>
+        {{ wtf.form_errors(form, hiddens="only") }}
+        {{ form.hidden_tag() }}
+        {{ wtf.quick_form(form, method="GET", button_map={"submit":"primary"}) }}
+    </div>
+</div>
+{% endblock %}

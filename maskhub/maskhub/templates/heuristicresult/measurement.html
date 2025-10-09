@@ -1,0 +1,78 @@
+{% extends "card.html" %}
+
+{% block body %}
+    {% with obj=obj.measurement %}
+        <div class="row">
+            <div class="col">
+                <p>
+                    {% if obj.meta.get("tag") %}
+                        <span class="badge bg-secondary">
+                            <i class="fas fa-tag me-1"></i>
+                            {{ obj.meta.get("tag") }}
+                        </span>
+                    {% endif %}
+                    {{- obj.type }} (<tt>{{- obj.format -}}</tt>)
+                    measured on 
+                    {{ links.link(obj.teststation) -}}.
+                    {% if obj.meta.get("operator") -%}
+                        Operator: {{ obj.meta.get("operator") | dash -}}.
+                    {%- endif -%}
+                    {% if obj.is_por %}
+                        Plan-of-record.
+                    {% endif %}
+                    {% if duration %}
+                        {{ macros.slash() }}
+                        Executed in ~{{ duration.seconds }} seconds.
+                    {% endif %}
+                </p>
+                <hr/>
+                <p>
+                    Run: {{ links.link(obj.run) }}
+                    {% if obj.device %}
+                        {{ macros.slash() }}
+                        Mask: {{links.link(obj.device.cell.mask)}}
+                            {{ macros.slash() }}
+                        Device: {{ links.link(obj.device) }} 
+                        {% if obj.device.cell.description %}
+                        <span class="text-muted">({{ obj.device.cell.description }})</span>
+                        {% endif %}
+                    {% elif obj.subassembly %}
+                        {{ macros.slash() }}
+                        Subassembly: {{ links.link(obj.subassembly) }} 
+                        {% if obj.subassembly.subassembly_request.description %}
+                        <span class="text-muted">({{ obj.subassembly.subassembly_request.description }})</span>
+                        {% endif %}
+                    {% endif %}
+                </p>
+                <hr/>
+                <p>
+                    {% if obj.device %}
+                        Lot: {{ links.link(obj.die.wafer.lot) }} 
+                            {{ macros.slash() }}
+                        Wafer: {{ links.link(obj.die.wafer) }} 
+                            {{ macros.slash() }}
+                        Die: {{ links.link(obj.die) }} 
+                    {% elif obj.subassembly %}
+                        Project: {{links.link(obj.run.project)}}
+                            {{ macros.slash() }}
+                        SAR: {{ links.link(obj.subassembly.subassembly_request) }} 
+                        {% if obj.optical_path %}
+                            {{ macros.slash() }}
+                            Optical Path: {{ links.link(obj.optical_path) }} 
+                        {% endif %}
+                {% endif %}
+                </p>
+            </div>
+            {% if obj.device %}
+                <div class="col-auto text-center">
+                    <div>
+                        <img src="{{ url_for('frontend.die_minimap', die_id=obj.die.id) }}" height=100px>
+                    </div>
+                    <div>
+                        <img src="{{ url_for('frontend.device_minimap', device_id=obj.device.id, width=80) }}" height=70px>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    {% endwith %}
+{% endblock %}

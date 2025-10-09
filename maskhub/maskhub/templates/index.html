@@ -1,0 +1,59 @@
+{% extends 'maskhub.html' %}
+{% block title %}
+Home
+{% endblock %}
+{% block body %}
+
+<div class="row mt-5">
+    <div class="col">
+        <h5>{{ links.icon('project') }} Projects</h5>
+    </div>
+    <div class="col-auto">
+        <a class="btn btn-sm btn-outline-secondary me-1" href="{{ url_for('frontend.project_search') }}">
+            <i class="fas fa-search me-1"></i>
+            All projects
+        </a>
+        <a class="btn btn-sm btn-primary" href="{{ links.new_link_url('project') }}">
+            <i class="fas fa-plus me-1"></i>
+            New project
+        </a>
+    </div>
+</div>
+<div class="mt-3">
+{% if projects %}
+    {% for project, latest_run in projects %}
+        <div class="row mt-1 d-flex align-items-center">
+            <div class="col-auto text-center">
+                <div hx-get="{{ url_for('frontend.project_favourite', project_id=project.id) }}" hx-trigger="load" class="favourite-link">
+                </div>
+            </div>
+            <div class="col">
+                <div>
+                    <tt>{{ links.link(project) }}</tt>
+                </div>
+                <div class="mkdown-inline small">
+                    {% if project.description %}
+                        {{ project.description | mkdown }}
+                    {% else %}
+                        <span class="small text-muted">No description</span>
+                    {% endif %}
+                </div>
+                {% if latest_run %}
+                    <div class="small text-muted mt-1">
+                        Updated {{ latest_run | human_time }}
+                    </div>
+                {% endif %}
+            </div>
+
+        </div>
+        {% if not loop.last %}
+            <hr/>
+        {% endif %}
+    {% endfor %}
+{% else %}
+    <div class="alert alert-warning" role="alert">
+        <b>There are no projects in the system.</b> We probably re-initialized the database.
+    </div>
+{% endif %}
+</div>
+{% endblock %}

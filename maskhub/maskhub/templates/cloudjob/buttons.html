@@ -1,0 +1,7 @@
+{% if roles.ADMIN in current_user_roles() %}
+    <div class="btn-group">
+        <a class="btn btn-sm btn-outline-secondary me-2" href="{{ url_for('frontend.cloudjob_trigger_dummy_job') }}">
+        <i class="fa fa-flask me-1"></i> Test
+        </a>
+    </div>
+{% endif %}

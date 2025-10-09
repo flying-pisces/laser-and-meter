@@ -1,0 +1,143 @@
+{% extends 'card.html' %}
+{% import "bootstrap/wtf.html" as wtf %}
+
+{% block body %}
+    {{ macros.upload_modal(url_for('frontend.standardtest_post_runfile', standardtest_id=obj.id), "runfile", "Upload Test Run File", ".csv, .xlsx") }}
+    <div class="row">
+        {% if current_user().name in test_team_list or current_user().name in detector_team_list %}
+            <div class="col-sm-auto">
+                <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#addCompatibleStationModal">
+                    <i class="fa fa-microscope me-2"></i>Add Compatible Stations
+                </button>
+            </div>
+        {% endif %}
+        <div class="col-sm-auto">
+            <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#runfileUploadModal">
+                <i class="fa fa-upload me-2"></i>Upload Test Run File
+            </button>
+        </div>
+        {% if current_user().name in test_team_list or current_user().name in detector_team_list %}
+            <div class="col-auto">
+                <a type="button" class="btn btn-sm btn-outline-success" data-bs-toggle="modal" data-bs-target="#runfileGenerateModal">
+                    <i class="fa fa-cogs me-1"></i>
+                    Generate Test Run File
+                </a>
+            </div>
+            <div class="col-auto">
+                <a type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#testRequestRegenerateModal">
+                    <i class="bi bi-file-earmark-spreadsheet-fill me-1"></i>
+                    Regenerate Runfiles on Test Requests
+                </a>
+            </div>
+        {% endif %}
+        <div class="modal fade" id="runfileGenerateModal" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Generating new test run file</h5>
+                        <button type="button" class="close btn btn-sm btn-light" data-bs-dismiss="modal" aria-label="Close">
+                          <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <form id="generation_form" name="generation_form" method="post" action="/standardtests/{{ obj.id }}/runfile/generate">
+                        <div class="modal-body">
+                            <div class="container">
+                                <div class="row">
+                                    <fieldset id="group1">
+                                        <div class="form-check form-check-inline">
+                                            <input class="form-check-input" type="radio" value="wafer" name="waferdie" id="wafer" checked>
+                                            <label class="form-check-label" for="wafer">
+                                                Wafer
+                                            </label>
+                                        </div>
+                                        <div class="form-check form-check-inline">
+                                            <input class="form-check-input" type="radio" value="die" name="waferdie" id="die">
+                                            <label class="form-check-label" for="die">
+                                                Die
+                                            </label>
+                                        </div>
+                                    </fieldset>
+                                </div>
+                                <hr>
+                                <div class="row">
+                                    <fieldset id="group2">
+                                        <div class="form-check form-check-inline">
+                                            <input class="form-check-input" type="radio" value="electrooptical" name="testtype" id="electrooptical" checked>
+                                            <label class="form-check-label" for="electrooptical">
+                                                Electro-optical
+                                            </label>
+                                        </div>
+                                        <div class="form-check form-check-inline">
+                                            <input class="form-check-input" type="radio" value="optical" name="testtype" id="optical">
+                                            <label class="form-check-label" for="optical">
+                                                Optical
+                                            </label>
+                                        </div>
+                                        <div class="form-check form-check-inline">
+                                            <input class="form-check-input" type="radio" value="electrical" name="testtype" id="electrical">
+                                            <label class="form-check-label" for="electrical">
+                                                Electrical
+                                            </label>
+                                        </div>
+                                    </fieldset>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-primary">Confirm</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="modal fade" id="testRequestRegenerateModal" tabindex="-1" role="dialog">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Regenerate Test Runfiles for Test Requests</h5>
+                        <button type="button" class="close btn btn-sm btn-light" data-bs-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <form action="{{ url_for('frontend.standardtest_regenerate_test_runfiles', standardtest_id=obj.id) }}" method="POST">
+                    <div class="modal-body">
+                        <div class="col small"> 
+                            {{wtf.quick_form(test_request_form)}}
+                        </div>
+                        <hr>
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                <button type="submit" class="btn btn-primary">Confirm</button>
+                            </div>
+                    </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="modal fade" id="addCompatibleStationModal" tabindex="-1" role="dialog">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Add Compatible stations</h5>
+                        <button type="button" class="close btn btn-sm btn-light" data-bs-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <form action="{{ url_for('frontend.standardtest_add_compatible_station', standardtest_id=obj.id) }}" method="POST">
+                    <div class="modal-body">
+                        <div class="col small"> 
+                            {{wtf.quick_form(compatible_station_form)}}
+                        </div>
+                        <hr>
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                <button type="submit" class="btn btn-primary">Confirm</button>
+                            </div>
+                    </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

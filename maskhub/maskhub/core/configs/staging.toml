@@ -1,0 +1,25 @@
+# API
+API_URL = "https://beta.maskhub.psiquantum.com/api/v2"
+DEFAULT_API_VERSION = 3
+
+# App Tracking and Settings
+BEHIND_PROXY = true
+ENVIRONMENT = "staging"
+STORAGE = "s3://staging-tmdb"
+STRICT_LOCAL = false
+TESTING = false
+
+# Auth
+DISABLE_AUTH = false
+OIDC_METADATA_URL = "https://psiq-staging.oktapreview.com/.well-known/openid-configuration"
+OIDC_SCOPE = "openid profile groups"
+
+# AWS
+S3_BASE_URL = "https://s3.console.aws.amazon.com/s3/buckets/staging-tmdb?region=us-west-2&prefix={prefix}"
+
+# Cache
+CACHE_REDIS_HOST = "staging_cache.maskhub.psiquantum.com"
+
+# Logs
+JSON_LOG_FORMAT = true
+STREAM_LOG = false

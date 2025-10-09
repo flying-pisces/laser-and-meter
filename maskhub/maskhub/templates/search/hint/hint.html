@@ -1,0 +1,43 @@
+{% if filters or order_by %}
+    <div class="row d-flex align-items-center mb-3">
+        {% if filters %}
+            <div class="col-auto align-self-center">
+                {% for filter in filters %}
+                    {% include "search/hint/filter.html" %}
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% if order_by %}
+            <div class="col-auto align-self-center">
+                {% for order_by in order_by %}
+                    {% include "search/hint/order_by.html" %}
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="col">
+        </div>
+
+        <div class="col-auto">
+            <span class="text-muted small" hx-get="{{ search_context.count_url(search=search_string, **kwargs) }}" hx-trigger="load">
+                ?
+            </span> 
+            <span class="text-muted small">
+                results
+            </span>
+        </div>
+
+        <div class="col-auto">
+            {% if kwargs %}
+                <a class="btn btn-sm btn-outline-dark" href="/{{ search_context.model_name }}/search?search={{ search_string }}">
+                    <i class="fas fa-times me-1"></i> Clear filters
+                </a>
+            {% endif %}
+            <a class="btn btn-sm btn-outline-dark" href="{{ url_for('frontend.sql', query=sql) }}" target="_blank">
+                <i class="fas fa-edit"></i>
+            </a>
+            <span class="search-hint-additional-actions"></span>
+        </div>
+    </div>
+{% endif %}

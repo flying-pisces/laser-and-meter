@@ -1,0 +1,24 @@
+<div class="row d-flex align-items-center">
+    <div class="col">
+        <div class="row justify-content-between">
+            <div class="col-lg">
+                <div class="row">
+                    <div class="col small">
+                        <div class="mkdown-inline">
+                            {{ obj.description | mkdown }}
+                        </div>
+                        <div class="text-muted">
+                            {{ obj.timestamp | dual_time }}
+                        </div>
+                        <div>
+                            ({{ obj.user.username }})
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-auto small text-muted">
+                <a class="text-muted" href="{{ links.link_url(obj) }}">#{{ obj.id }}</a>
+            </div>
+        </div>
+    </div>
+</div>

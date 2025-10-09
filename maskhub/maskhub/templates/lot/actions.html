@@ -1,0 +1,21 @@
+{% extends 'card.html' %}
+{% block body %}
+    <div class="row d-flex align-items-center">
+        <div class="col">
+            <div class="row">
+                {% if masks %}
+                    {% for mask in masks %}
+                        {{ macros.autocolobj(mask) }}
+                        {% if mask.testsite %}{{ macros.autocolobj(mask.testsite) }}{% endif %}
+                    {% endfor %}
+                {% endif %}
+            </div>
+            <hr />
+            <a href="{{ url_for('frontend.wafer_new', lot_id=obj.id) }}"
+               class="btn btn-sm btn-outline-primary me-2">
+                <i class="fas fa-plus me-1"></i>
+                Create wafer
+            </a>
+        </div>
+    </div>
+{% endblock %}

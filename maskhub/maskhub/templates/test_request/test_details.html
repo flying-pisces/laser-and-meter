@@ -1,0 +1,41 @@
+{% extends 'card.html' %}
+{% block title %}Test Details{% endblock %}
+{% block body %}
+    <table class="table">
+        {% if 'material' in form_data %}
+            <tr>
+                <td>Objective</td>
+                <td>{{ form_data['test_details']['reason'] }}</td>
+            </tr>
+        {% endif %}
+        <tr>
+            <td style="width:25%">Type</td>
+            <td>{{ form_data['test_details']['test_type'] }}, {{ form_data['test_details']['test_subtype'] }}</td>
+        </tr>
+        {% if obj.test_goal %}
+            <tr>
+                <td style="width: 25%">Test Goal</td>
+                <td>{{ obj.test_goal }}</td>
+            </tr>
+        {% endif %}
+        {% if form_data['test_type'] == 'Die' %}
+            <tr>
+                <td>Temperatures</td>
+                <td>{{ test_temperatures }}</td>
+            </tr>
+        {% endif %}
+        {% if 'material' in form_data %}
+            <tr>
+                <td>Description</td>
+                <td>{{ obj.description }}</td>
+            </tr>
+        {% endif %}
+        {% if form_data.get('test_details') and form_data['test_details'].get('custom_device_list') %}
+            <tr>
+                <td>Custom Device Groups</td>
+                <td>{{ form_data['test_details']['custom_device_list'] }}</td>
+            </tr>
+        {% endif %}
+    </table>
+</table>
+{% endblock %}

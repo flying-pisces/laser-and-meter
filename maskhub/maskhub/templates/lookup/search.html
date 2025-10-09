@@ -1,0 +1,51 @@
+<div id="{{ target_field }}_lookup_body">
+    <form 
+        hx-get="{{ url_for('frontend.lookup', model_name=model_name, target_field=target_field, base_filter=base_filter) }}"
+        hx-target="#{{ target_field }}_lookup_body"
+        hx-swap="outerHTML"
+        hx-indicator="#{{ target_field }}-search-submit-button"
+        autocomplete=off class="mt-2 form form-horizontal" role="form" enctype="multipart/form-data">
+      <div class="row mb-3">
+          <div class="col me-0 pe-0">
+              <input 
+                  class="form-control" 
+                  id="{{ target_field }}_search"
+                  name="search"
+                  value="{{ search_string }}"
+                  placeholder="Enter a search term"
+                  style="font-family: monospace" 
+                  autofocus>
+              </input>
+          </div>
+          <div class="col-auto ms-0 ps-2">
+              <button id="{{ target_field }}-search-submit-button" class="btn btn-primary load-button">
+                  <i class="fas fa-search me-1"></i>
+                  Search
+              </button>
+          </div>
+      </div>
+    </form>
+
+    {% if items %}
+        <div style="border: 1px solid lightgray; padding: 1em; height: 70vh; overflow-y: scroll; border-radius: 3px;">
+            {% include "lookup/table.html" %}
+
+            <!-- Loading indicator for infinite scroll -->
+            <div class="row mt-3">
+                <div class="col text-center">
+                    <div id="{{ target_field }}-infinite-scroll-loading-indicator" class="htmx-indicator">
+                        Loading...
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    {% else %}
+        <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle me-1"></i>
+            <b>Couldn't find any relevant {{ model_name | desql | lower | plural }} in the database.</b>
+            You might need to
+            <a target="blank_" href="{{ url_for('frontend.' + model_name + '_new') }}">create one</a>.
+        </div>
+    {% endif %}
+</div>

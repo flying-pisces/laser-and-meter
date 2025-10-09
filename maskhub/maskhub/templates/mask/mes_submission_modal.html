@@ -1,0 +1,53 @@
+{% import "bootstrap/wtf.html" as wtf %}
+<div class="modal fade" id="SubmitMapsToMES" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Submitting Chip and Wafer Map for Mask (#{{ obj.id }}) to MES</h5>
+                <button type="button" class="close btn btn-sm btn-light" data-bs-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            {% if (obj and not obj.testsite) %}
+                <div class="modal-body">
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation me-2"></i>No testsite associated with the mask - cannot submit to MES.
+                    </div>
+                </div>
+            {% elif (obj and obj.testsite) and (not obj.testsite.has_wafer_map or not obj.testsite.wafer_dies) %}
+                <div class="modal-body">
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation me-2"></i>Testsite associated with the mask has no wafer map - cannot submit to MES.
+                    </div>
+                </div>
+            {% elif obj and not obj.subdies %}
+                <div class="modal-body">
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation me-2"></i>No chip map (subdies) associated with the mask - cannot submit to MES.
+                    </div>
+                </div>
+            {% else %}
+                <form action="{{ url_for('frontend.mask_submit_chip_wafer_map_to_mes', mask_id=obj.id) }}" method="POST">
+                <div class="modal-body">
+                    <div class="alert alert-warning">
+                        <p><i class="fas fa-exclamation me-2"></i>Are you sure you would like to submit this mask to MES?</p>
+                        <hr>
+                        <p>You will not be able to edit the subdies or testsite wafer map for this mask afterwards without assistance.</p>
+                        <p>Please verify everything is in order, including the wafer/chip image map tied to the testsite.</p>
+                    </div>
+                    <hr>
+                        <a href="{{url_for('frontend.subdie_search', mask_id=obj.id)}}" target="_blank">Subdies</a>
+                        <br>
+                        <a href="{{links.link_url(obj.testsite)}}" target="_blank">Testsite</a>
+                </div>
+                <div class="modal-footer">
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Confirm</button>
+                    </div>
+                </div>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+</div>

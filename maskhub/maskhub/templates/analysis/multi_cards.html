@@ -1,0 +1,3 @@
+{% for name, sub_obj in obj.output.get(sub_cat, {}).items() %}
+    {% include sub_template %}
+{% endfor %}

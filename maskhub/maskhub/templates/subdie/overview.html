@@ -1,0 +1,131 @@
+{% extends 'card.html' %}
+{% block body %}
+<div class="mt-2 mb-2 mx-3">
+    <div class="row">
+        <div class="col col-lg">
+            <div class="row">
+                <div class="col col-lg">
+                    <div class="row">
+                        <div class="col-sm-auto">
+                            {{ links.icon(obj.model_name) }}
+                            {{ links.link(obj) }}
+                            @ {{ obj.lower_left_x | int }}, {{ obj.lower_left_y | int }}
+                        </div>
+                    </div>
+                    <div class="row ms-4 text-muted">
+                        MES ID: {{ obj.mes_id }}
+                    </div>
+                    <div class="row ms-4 text-muted">
+                        Size: {{ obj.length_x_um | int }}um x {{ obj.length_y_um | int }}um
+                    </div>
+                    <div class="row ms-4 text-muted">
+                        <div class="col-auto ps-0 pe-0">
+                            Mask:
+                        </div>
+                        <div class="col-auto ps-1 pe-0">
+                            {{ links.link(obj.mask) }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% if obj.description %}
+            <div class="row ms-4">
+                {{ obj.description }}
+            </div>
+            {% endif %}
+            {% if subdie_optical_paths_mapping.get(obj.id) %}
+            <div class="row ms-3">
+                <details class="mt-2">
+                    <summary>{{ subdie_optical_paths_mapping[obj.id] | length }} Optical Paths with Subdie Ports</summary>
+                    {% for op in subdie_optical_paths_mapping[obj.id] %}
+                        Optical Path: 
+                        <a href="{{ url_for('frontend.opticalpath', opticalpath_id=op[1]) }}">
+                            {{ op[0] }}
+                        </a>
+                        <br>            
+                        {% endfor %}
+                </details>
+            </div>
+            {% endif %}
+        </div>
+        {% if roles.ADMIN in current_user_roles() and obj and not obj.mask.chip_map_submitted_to_mes %}
+            <div class="col col-sm-auto">
+                <div class="row">
+                    <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal"
+                        data-bs-target="#update_subdie_modal_{{ obj.id }}">
+                        <i class="fa fa-redo-alt me-2"></i>Update
+                    </button>
+                </div>
+                <div class="row">
+                    <form class="btn btn-sm pe-0 ps-0" method="POST"
+                        action="{{ url_for('frontend.mask_delete_subdie', mask_id=mask.id, subdie_id=obj.id) }}">
+                        <button class="btn btn-sm btn-outline-danger" type="button" data-bs-toggle="modal"
+                        data-bs-target="#confirm_subdie_delete">
+                            <i class="fa fa-trash me-2"></i> Delete
+                        </button>
+                    </form>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+<div class="modal fade" id="update_subdie_modal_{{ obj.id }}" tabindex="-1" role="dialog"
+    aria-labelledby="updateSubdieModal{{ obj.id }}" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="updateSubdieModal{{ obj.id }}">Update Subdie</h5>
+                <button class="btn btn-sm btn-secondary close" data-bs-dismiss="modal" aria-label="Close" form>
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form id="update_subdie_form_{{ obj.id }}" name="update_subdie_form_{{ obj.id }}" method="post"
+                action="/masks/{{ mask.id }}/update_subdie/{{ obj.id }}">
+                <div class="modal-body">
+                    <div class="col small">
+                        {% for field in subdie_form(subdie=obj) %}
+                        {% if not bootstrap_is_hidden_field(field) and field.name != "mask_id" -%}
+                        {{ wtf.form_field(field, button_map={"submit": "primary btn-block"}, parent=mask) }}
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="confirm_subdie_delete" tabindex="-1" role="dialog"
+    aria-labelledby="confirm_subdie_delete" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="confirm_subdie_delete">Delete Subdie</h5>
+                <button class="btn btn-sm btn-secondary close" data-bs-dismiss="modal" aria-label="Close" form>
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="col small">
+                    <p>
+                        Are you sure you want to delete 
+                        <b>
+                            {{ obj.model_name | title }} 
+                            {% if obj.name %} {{obj.name}}{% endif %}?
+                        </b>
+                    </p>
+                    <p class="alert alert-warning">
+                        <i class="fas fa-skull me-2"></i> This action cannot be undone.
+                      </p>           
+                </div>
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-default" data-bs-dismiss="modal">Cancel</button>
+                  <form class="btn btn-sm pe-0 ps-0" method="POST"
+                    action="{{ url_for('frontend.mask_delete_subdie', mask_id=mask.id, subdie_id=obj.id) }}">
+                        <button type="submit" class="btn btn-danger" id="confirm">Delete</button>
+                  </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

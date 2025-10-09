@@ -1,0 +1,8 @@
+{% if obj.exception %}
+    <details class="mt-2">
+        <summary>Show exception</summary>
+        <div class="alert alert-light mb-0 pb-0">
+            <pre>{{ obj.exception }}</pre>
+        </div>
+    </details>
+{% endif %}

@@ -1,0 +1,28 @@
+{% if obj.runfiles %}
+        {% set latest_runfile_validator = (obj.runfiles | sort(attribute='timestamp', reverse=True))[0] %}
+        {% set error_count = [] %}
+        {% for item in latest_runfile_validator.report %}
+            {% if item %}
+                {% set dummy = error_count.append(0) %}
+            {% endif %}
+        {% endfor %}
+        {% if error_count | length %}
+            <div class="card text-white d-flex align-items-middle align-items-center bg-danger mt-3">
+                <div class="card-body">
+                    <div class="card-text">
+                        <i class="fas fa-exclamation-circle"></i>
+                        Validator found <b>{{ error_count | length }} {{ 'error' | plural(error_count) }}</b> in the current runfile.
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+{% else %}
+    <div class="card text-white d-flex align-items-middle align-items-center bg-success mt-3">
+        <div class="card-body">
+            <div class="card-text">
+                <i class="fas fa-check"></i>
+                Validator found no issues with the current runfile.
+            </div>
+        </div>
+    </div>
+    {% endif %}

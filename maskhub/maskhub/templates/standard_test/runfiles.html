@@ -1,0 +1,81 @@
+{% extends 'card.html' %}
+
+{% block title %}
+    Runfiles
+{% endblock %}
+
+{% block body %}
+    {% if runfiles %}
+        {% for item in runfiles %}
+            {% include "standard_test/modals.html" %}
+            <div class="row">
+                <div class="col-sm-auto">
+                    <span>
+                        {{ item.filename }}
+                    </span>
+                </div>
+                <div class="col d-flex justify-content-end">
+                    {% if current_user().name in test_team_list or current_user().name in detector_team_list%}
+                        {% if item.is_por %}
+                            <form class="btn btn-sm" method="POST"
+                            action="{{ url_for('frontend.standardtest_mark_runfile_not_por', standardtest_id=obj.id, runfile_id=item.id) }}">
+                                <button class="btn btn-sm btn-success" type="submit">
+                                    <i class="far fa-star me-2"></i> Mark not POR
+                                </button>
+                            </form>
+                        {% else %}
+                            <form class="btn btn-sm" method="POST"
+                            action="{{ url_for('frontend.standardtest_mark_runfile_por', standardtest_id=obj.id, runfile_id=item.id) }}">
+                                <button class="btn btn-sm btn-outline-secondary" type="submit">
+                                    <i class="fas fa-star me-2"></i> Mark POR
+                                </button>
+                            </form>
+                        {% endif %}
+                    {% endif %}
+                    <span>
+                        <a class="btn btn-sm btn-outline-primary mt-1 me-2" href="{{ url_for('frontend.standardtest_get_runfile', standardtest_id=obj.id, runfile_id=item.id) }}">
+                            <i class="fa fa-download me-1"></i>
+                            Download
+                        </a>
+                    </span>
+                    <span>
+                        <button class="btn btn-sm btn-outline-primary mt-1 me-2" data-bs-toggle="modal" data-bs-target="#updaterunfile{{ item.id }}UploadModal">
+                            <i class="fa fa-redo-alt me-1"></i>
+                            Update
+                        </button>
+                    </span>
+                    <span style="margin-left:3px;">
+                        <button class="btn btn-sm btn-outline-danger mt-1" data-bs-toggle="modal" data-bs-target="#deleteConfirmModal_{{ item.id }}">
+                            <i class="fa fa-trash me-1"></i>
+                            Delete
+                        </button>
+                    </span>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-auto">
+                    <span class="small text-muted">
+                        (<b>{{ item.test_duration | duration }}</b>) per die
+                    </span>
+                </div>
+                <div class="col-sm-12 mt-2 mb-2">
+                    {% if current_user().name in test_team_list or current_user().name in detector_team_list %}
+                        <div class="d-flex justify-content-start">
+                            <button type="button" class="btn btn-sm btn-outline-success m-1 d-flex align-items-center justify-content-center" data-bs-toggle="modal" data-bs-target="#updaterunfiletesttime{{ item.id }}EstimatorModal">
+                                <i class="fa fa-cogs me-2"></i>Auto-Update Time
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-primary m-1 d-flex align-items-center justify-content-center" data-bs-toggle="modal" data-bs-target="#updaterunfiletesttime{{ item.id }}ManualModal">
+                                <i class="fa fa-redo-alt me-2"></i> Update Time
+                            </button>
+                        </div>   
+                    {% endif %}
+            </div>
+            <hr>
+        {% endfor %}
+        <div class="text-center">
+            •
+        </div>
+    {% else %}
+        Null
+    {% endif %}
+{% endblock %}

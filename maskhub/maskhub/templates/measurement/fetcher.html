@@ -1,0 +1,8 @@
+<div id="measurement-fetcher" 
+    hx-swap-oob="true" 
+    class="my-3" 
+    hx-get="{{ url_for('frontend.measurement_feed', latest_measurement_id=latest_measurement_id, measurement_count=measurement_count) }}" 
+    hx-swap="afterbegin" 
+    hx-target="#measurement-feed" 
+    hx-trigger="every 5s">
+</div>

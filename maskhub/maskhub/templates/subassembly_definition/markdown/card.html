@@ -1,0 +1,23 @@
+{% extends "card.html" %}
+
+{% block div_id -%}
+    mkdown-{{ active_card.name }}
+{%- endblock %}
+
+{% block classes -%}
+    htmx-fade
+{% endblock %}
+
+{% block body %}
+    {% if title and not edit %}
+        <div class="autocol-title">
+            {{ title }}
+        </div>
+    {% endif %}
+
+    {% if edit %}
+        {% include "markdown/edit.html" %}
+    {% else %}
+        {% include "subassembly_definition/markdown/view.html" %}
+    {% endif %}
+{% endblock %}

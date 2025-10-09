@@ -1,0 +1,41 @@
+{% extends "card.html" %}
+
+{% block body %}
+    <script
+        src="{{get_static_file('js/upload.js')}}">
+    </script>
+    {{ macros.upload_modal(url_for("frontend.mask_post_studies", mask_id=obj.id), "study_file", "Upload studies", ".json") }}
+    {% if obj.studies %}
+        <p>
+            There are studies defined for this mask.
+        </p>
+        <hr>
+        <a class="btn btn-sm btn-outline-primary me-2" href="{{ url_for('frontend.study_new', mask_id=obj.id) }} ">
+            <i class="fa fa-plus me-1"></i>
+                Add study
+        </a>
+        <button type="button" class="btn btn-sm btn-outline-primary me-2" data-bs-toggle="modal" data-bs-target="#study_fileUploadModal">
+            <i class="fa fa-redo-alt me-2"></i>
+                Update studies
+        </button>
+        <div class="btn-group">
+            <a class="btn btn-sm btn-outline-success me-2" href="{{ url_for('frontend.mask_get_studies', mask_id=obj.id) }} ">
+                <i class="fa fa-download me-1"></i>
+                    Download studies
+            </a>
+        </div>
+    {% else %} 
+        <p>
+            There are no studies defined for this mask. Read the docs to keep track of experiments within a mask.
+        </p>
+        <hr>
+        <a class="btn btn-sm btn-outline-primary me-2" href="{{ url_for('frontend.study_new', mask_id=obj.id) }} ">
+                <i class="fa fa-plus me-1"></i>
+                    Add study
+        </a>
+        <button type="button" class="btn btn-sm btn-outline-primary me-2" data-bs-toggle="modal" data-bs-target="#study_fileUploadModal">
+            <i class="fa fa-upload me-2"></i>
+                Upload studies
+        </button>
+    {% endif %}
+{% endblock %}

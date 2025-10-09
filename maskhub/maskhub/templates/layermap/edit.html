@@ -1,0 +1,49 @@
+{% extends 'card.html' %}
+{% import "bootstrap/wtf.html" as wtf %}
+
+{% block body %}
+<form class="form form-horizontal" method="POST" action="{{ active_card.get_url(obj.id) }}">
+    {{ form.hidden_tag() }}
+    {{ wtf.form_field(form.name) }}
+    {{ wtf.form_field(form.description) }}
+    <table class="table">
+        <tr>
+            <th>
+                Key
+            </th>
+            <th>
+                Name
+            </th>
+            <th>
+                Visible
+            </th>
+            <th>
+                Frame Color
+            </th>
+            <th>
+                Fill Color
+            </th>
+        </tr>
+    {% for key in obj.mapping %}
+        <tr>
+            <td>
+                {{ key }}
+            </td>
+            <td>
+                <input class="form-control" id="{{key}}_name" name="{{key}}_name" value="{{obj.mapping[key].name or ""}}">
+            </td>
+            <td>
+                <input class="" id="{{key}}_visible" name="{{key}}_visible" type="checkbox" checked>
+            </td>
+            <td>
+                <input type="color" id="{{key}}_frame" name="{{key}}_frame" value="{{obj.mapping[key]["frame-color"]}}">
+            </td>
+            <td>
+                <input type="color" id="{{key}}_fill" name="{{key}}_fill" value="{{obj.mapping[key]["fill-color"]}}">
+            </td>
+        </tr>
+    {% endfor %}
+    </table>
+    {{ wtf.form_field(form.submit, button_map={'submit': 'primary btn-block'}) }}
+</form>
+{% endblock %}

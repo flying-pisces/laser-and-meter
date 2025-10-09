@@ -1,0 +1,25 @@
+{% extends "search/preview.html" %}
+{% import "bootstrap/wtf.html" as wtf %}
+
+{% block buttons %}
+    {% if quantity_mapping is defined %}
+        <div class="row">
+            <div class="col-auto">
+                <label class="form-label mb-0">Quantity</label>
+                <p class="form-control-plaintext">{{ quantity_mapping[obj.id] }}</p>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}
+
+{% block info %}
+    <div class="mt-2 text-muted">
+        Mask: <a class="me-1" href="{{ links.link_url(obj.mask) }}">{{ obj.mask.name }}</a>
+    </div>
+    <div class="mt-1 text-muted">Location: {{ obj.lower_left_x | int }}, {{ obj.lower_left_y | int }}</div>
+    <div class="mt-1 text-muted">MES ID: {{ obj.mes_id }}</div>
+    <div class="mt-1 text-muted">Size: {{ obj.length_x_um | int }}um x {{ obj.length_y_um | int }}um</div>
+    {% if obj.arena_part_number %}
+        <div class=" mt-1 text-muted">Arena Part Number: {{ obj.arena_part_number }}</div>
+    {% endif %}
+{% endblock %}

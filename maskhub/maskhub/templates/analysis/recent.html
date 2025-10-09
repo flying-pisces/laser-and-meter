@@ -1,0 +1,27 @@
+{% extends 'card.html' %}
+{% block title %}
+     Recent analyses
+{% endblock %}
+
+{% block buttons %}
+    <a href="/analysis/search" class="btn btn-sm btn-outline-primary">
+        <i class="fas fa-search me-1"></i>
+        See all analyses
+    </a>
+{% endblock %}
+
+{% block body %}
+    {% if analyses %}
+        {% for obj in analyses %}
+            {% include "analysis/preview.html" %}
+            {% if not loop.last %}
+                <hr/>
+            {% endif %}
+        {% endfor %}
+
+    {% else %}
+        <div class="alert alert-warning" role="alert">
+            <b>There are no analyses in the system.</b> We probably re-initialized the database.
+        </div>
+    {% endif %}
+{% endblock %}

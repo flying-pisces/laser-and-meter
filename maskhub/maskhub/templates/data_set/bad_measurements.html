@@ -1,0 +1,39 @@
+{% extends "card.html" %}
+
+{% block classes %}
+    {% if count_bad_measurements %}
+        alert-warning
+    {% else %}
+        alert-success
+    {% endif %}
+{% endblock %}
+
+{% block body %}
+{% if count_bad_measurements %}
+    <div class="row d-flex align-items-center">
+        <div class="col col-auto">
+            <i class="fas fa-exclamation-circle lead ms-2"></i>
+        </div>
+        <div class="col">
+            This dataset contains {{ count_bad_measurements }} measurements which are marked as bad
+            <div class="small">
+                Measurements get marked as bad by a human being. You can see the complete list of bad measurements
+                <a href="{{ url_for("frontend.measurement_search", dataset=obj.id, search="is_bad=true") }}">here</a>.
+            </div>
+        </div>
+        <div class="col col-auto">
+            {{ crud_macros.one_button_form(obj, active_card, "Clean up", "broom", class="btn-warning") }} 
+            {{ crud_macros.toggle_form(crud, obj, "allow_bad", label="Ignore", icon="fas fa-check", btn_type="btn-warning") }}
+        </div>
+    </div>
+{% else %}
+    <div class="row d-flex align-items-center">
+        <div class="col col-auto">
+            <i class="fas fa-check-circle lead ms-2"></i>
+        </div>
+        <div class="col">
+            No measurements in this dataset are marked as bad.
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

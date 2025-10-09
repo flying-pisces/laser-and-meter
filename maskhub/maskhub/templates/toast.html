@@ -1,0 +1,31 @@
+{% with uid = uuid() %}
+<div hx-swap-oob="beforeend:#toast-container">
+    <div id="{{ uid }}" class="alert px-3 py-1
+        {% if category == 'warning' -%}
+            alert-warning
+        {%- elif category == 'danger' -%}
+            alert-danger
+        {%- else -%}
+            alert-primary
+        {%- endif -%}">
+        <div class="row d-flex align-items-center">
+            <div class="col">
+                {%- if category == 'warning' -%}
+                    <i class="fa fa-exclamation-triangle me-2"></i>
+                {%- elif category == 'danger' -%}
+                    <i class="fa fa-exclamation me-2"></i>
+                {%- else -%}
+                    <i class="fa fa-info-circle me-2"></i>
+                {%- endif -%}
+                {{ message | safe }}
+            </div>
+            <div class="col-auto">
+                <button class="close-button" onclick="closeToast('{{ uid }}');">&times;</button>
+            </div>
+            <script>
+                setTimeout(function() {closeToast('{{ uid }}')}, 10000);
+            </script>
+        </div>
+    </div>
+</div>
+{% endwith %}

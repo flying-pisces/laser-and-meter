@@ -1,0 +1,47 @@
+
+{% include "data_set/study_overview_badge.html" %}
+{% extends "card.html" %}
+
+{% block body %}
+
+<div class="row d-flex align-items-center">
+    <div class="col">
+        Dataset spanning
+        {{ counting.link(obj, "measurement", icon=False) }},
+        {{ counting.link(obj, "lot", icon=False) }},
+        {{ counting.link(obj, "run", icon=False) }},
+        {{ counting.link(obj, "wafer", icon=False) }},
+        {{ counting.link(obj, "die", icon=False) }},
+        {{ counting.link(obj, "device", icon=False) }},
+        {{ counting.link(obj, "devicegroup", icon=False) }}, 
+        {{ counting.link(obj, "subassembly", icon=False) }}, 
+        and {{ counting.link(obj, "opticalpath", icon=False) }}.
+    </div>
+    <div class="col-4">
+          {{ macros.copy_to_clipboard("https://maskhub.psiquantum.com/datasets/{}".format(obj.id)) }}
+    </div>
+</div>
+<hr/>
+    <script
+        src="{{get_static_file('js/upload.js')}}">
+    </script>
+    {{ macros.upload_modal(url_for("frontend.dataset_post_experiment_recipe", dataset_id=obj.id), "experiment_recipe", "Upload experiment recipe", ".xlsx") }}
+    
+    {% if obj.has_experiment_recipe %}
+        <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#experiment_recipeUploadModal">
+            <i class="fa fa-redo-alt me-2"></i>
+                Update experiment recipe
+        </button>
+        <div class="btn-group">
+            <a class="btn btn-sm btn-outline-success me-2" href="{{ url_for('frontend.dataset_get_experiment_recipe', dataset_id=obj.id) }} ">
+                <i class="fa fa-download me-1"></i>
+                    Download experiment recipe
+            </a>
+        </div>
+    {% else %} 
+        <button type="button" class="btn btn-sm btn-outline-primary me-2" data-bs-toggle="modal" data-bs-target="#experiment_recipeUploadModal">
+            <i class="fa fa-upload me-2"></i>
+            Upload experiment recipe
+        </button>
+    {% endif %}
+{% endblock %}

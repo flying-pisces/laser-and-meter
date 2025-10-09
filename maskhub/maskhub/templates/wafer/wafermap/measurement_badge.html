@@ -1,0 +1,16 @@
+{% if die.objects | count == 1 and "heuristic_result" in die.objects[0] %}
+    {% with measurement = die.objects[0] %}
+        {% if measurement.heuristic_result == 1 %}
+            <div class="wafermap-heuristic-result bg-success">
+                <i class="fas fa-check"></i>
+            </div>
+        {% else %}
+            {% if measurement.heuristic_result == 0 %}
+            <div class="wafermap-heuristic-result bg-danger">
+                <i class="fas fa-times bg-danger"></i>
+            </div>
+            {% else %}
+            {% endif %}
+        {% endif %}
+    {% endwith %}
+{% endif %}

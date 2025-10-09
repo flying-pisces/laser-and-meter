@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+        <link rel="shortcut icon" href="{{get_static_file('img/favicon.ico')}}">
+        <link rel="stylesheet" href="{{get_static_file('css/bootstrap.min.css')}}">
+        <link rel="stylesheet" href="{{get_static_file('css/code.css')}}">
+        <link rel="stylesheet" href="{{get_static_file('css/custom.css')}}">
+        <link rel="stylesheet" href="{{get_static_file('css/fontawesome-all.css')}}">
+        <link rel="stylesheet" href="{{get_static_file('css/gdsview.css')}}">
+        <link rel="stylesheet" href="{{get_static_file('css/plex_sans.css')}}">
+        <link rel="stylesheet" href="{{get_static_file('css/plex_mono.css')}}">
+
+        <title>
+            {{device.cell.name}} @ {{device.x|int}}, {{device.y|int}} - MaskHub
+        </title>
+    </head>
+
+    <body>
+        <script src="{{get_static_file('js/jquery-3.3.1.slim.min.js')}}" crossorigin="anonymous"></script>
+        <script src="{{get_static_file('js/popper.min.js')}}" crossorigin="anonymous"></script>
+        <script src="{{get_static_file('js/bootstrap.min.js')}}" crossorigin="anonymous"></script>
+        <script>
+
+        </script>
+
+        {% set fullscreen=True %}
+        {% set mask = device.cell.mask %}
+        {% include 'gdsview/shaders.html' %}
+        {% include 'gdsview/ui.html' %}
+
+        <script async>
+            gdsViewer.init({{device.cell.mask.id}}, function() {
+                var bbox = undefined;
+                {% if device.x and device.y %}
+                    var x = {{device.x}};
+                    var y = {{device.y}};
+                    bbox = [[x-100, y-100], [x+100, y+100]];
+                {% endif %}
+                {% if device.bbox %}
+                   bbox = {{device.bbox}};
+                {% endif %}
+                gdsViewer.setMainDevice({bbox: bbox , x:{{device.x}}, y: {{device.y}}});
+                gdsViewer.focus(bbox);
+            });
+        </script>
+
+    </body>
+</html>
+
+

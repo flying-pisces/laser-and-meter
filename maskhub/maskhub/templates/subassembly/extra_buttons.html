@@ -1,0 +1,11 @@
+<form class="btn btn-sm pe-0 ps-0" method="POST" action="{{ url_for('frontend.subassembly_update_passed_specs_status', subassembly_id=obj.id, status='None') }}">
+    <button type="submit" class="btn btn-sm btn-outline-secondary" id="confirm"><i class="fa fa-brush me-2"></i>Clear Specs Status</button>
+</form>
+
+<form class="btn btn-sm pe-0 ps-0" method="POST" action="{{ url_for('frontend.subassembly_update_passed_specs_status', subassembly_id=obj.id, status=True) }}">
+    <button type="submit" class="btn btn-sm btn-outline-success" id="confirm"><i class="fa fa-check me-2"></i>Specs Passed</button>
+</form>
+
+<form class="btn btn-sm pe-0 ps-0" method="POST" action="{{ url_for('frontend.subassembly_update_passed_specs_status', subassembly_id=obj.id, status=False) }}">
+    <button type="submit" class="btn btn-sm btn-outline-danger" id="confirm"><i class="fa fa-times me-2"></i>Specs Failed</button>
+</form>

@@ -1,0 +1,41 @@
+<div class="alert alert-primary my-4">
+
+{% import "bootstrap/wtf.html" as wtf %}
+{% import 'macros.html' as macros %}
+<div class="row d-flex align-items-center">
+    <div class="col">
+        Will add 
+        <a href="{{ url_for('frontend.measurement_search', search=search_string) }}" target="_blank">
+            {{ count }} measurements
+        </a> 
+        to the dataset. <span class="small">(<tt>{{ search_string }}</tt>)</span>
+    </div>
+    <div class="col-2">
+        <form autocomplete=off class="form form-inline" method="post" role="form" enctype="multipart/form-data" action="{{ url_for('frontend.dataset_overview_add_arbitrary', dataset_id=obj.id) }}">
+          {{ form.hidden_tag() }}
+          {% set button_map = {"submit": "primary btn-block"} %}
+          <input hidden id="{{ form.search.id }}" name="{{form.search.name}}" value="{{ search_string }}"></input>
+          {{ wtf.form_field(form.submit, button_map=button_map, form_type="inline", parent=obj) }}
+        </form>
+    </div>
+</div>
+
+</div>
+
+
+<hr/>
+
+{% for obj in items %}
+    <div>
+        {% include "measurement/preview.html" %}
+    </div>
+    <hr/>
+{% endfor %}
+{% if items|length == 100 and count>100 %}
+<div class="text-center my-4 small">
+    <a href="{{ url_for('frontend.measurement_search', search=search_string) }}" target="_blank">
+        {{ count - (items|length) }} more measurements
+    </a> 
+    not shown in preview will also be added to the dataset
+</div>
+{% endif %}

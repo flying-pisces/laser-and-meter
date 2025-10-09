@@ -1,0 +1,10 @@
+{% extends "card.html" %}
+{% block title %}
+Metadata
+{% endblock %}
+
+{% block body %}
+<table class="table table-sm table-hover mt-3">
+    {{ macros.inline_json(obj.meta, False) }}
+</table>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% if obj.size > 5242880 and (obj.extension == ".csv" or obj.extension == ".json") %}
+    {% extends "card.html" %}
+    {% block classes %}alert-warning{% endblock %}
+    {% block body %}
+        <div class="row d-flex align-items-center">
+            <div class="col-auto lead">
+                <i class="fas fa-exclamation ms-2"></i>
+            </div>
+            <div class="col">Could not render attachment. Size exceeds 5MB.</div>
+        </div>
+    {% endblock %}
+{% endif %}

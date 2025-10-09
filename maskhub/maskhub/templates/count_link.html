@@ -1,0 +1,33 @@
+<span style="display: inline-block">
+    {% if text %}
+        <a target="_blank" href="{{ search_url }}" class="{{ css_class }} {{ extra_classes }}">
+    {% else %}
+        <a target="_blank"
+          href="{{ search_url }}"
+          data-bs-toggle="tooltip" 
+          data-bs-placement="top" 
+          title="{{child_class_name | title | desql(title=False) | plural(count) }}"
+          class="{{ css_class }}">
+    {% endif %}
+
+    {% if icon %}
+        {{ links.icon(child_class_name) }}
+    {% endif %}
+
+    {% if ready %}
+        {{ count | commas }}
+    {% else %}
+        <span hx-get="{{ htmx_url }}" hx-trigger="load" hx-replace="outerHTML" class="count">
+            ?
+        </span>
+    {% endif %}
+
+    {% if text %}
+        {% if alternate_text %}
+            {{ alternate_text }}
+        {% else %}
+            {{ child_class_name | desql(title=False) | plural(count)  }}
+        {% endif %}
+    {% endif %}
+    </a>
+</span>

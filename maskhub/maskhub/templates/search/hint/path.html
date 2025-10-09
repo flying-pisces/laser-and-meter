@@ -1,0 +1,13 @@
+<button class="btn btn-sm btn-outline-{{ color }}">
+    {% for name in path[0] %}
+        {{ name }}
+        {% if not loop.last %}
+            <span class="text-muted">.</span>
+        {% endif %}
+    {% endfor %}
+    {% for key in path[1] %}
+        <span class="text-muted">["</span>
+        {{ key }}
+        <span class="text-muted">"]</span>
+    {% endfor %}
+</button>

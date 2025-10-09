@@ -1,0 +1,289 @@
+{% macro form_submit_button(text, icon=None, form="", name="", value="", enabled=True) -%}
+<button class="btn btn-block btn-outline-primary" type="submit" form="{{ form }}" name="{{ name }}" value="{{ value }}" {{ '' if enabled else 'disabled' }}>
+    {% if icon -%}
+        <i class="fa fa-{{icon}}"></i>
+    {%- endif %}
+
+    {{ text }}
+</button>
+{%- endmacro %}
+
+{% macro button_link(url, text, tooltip="", icon=None) -%}
+<a class="btn btn-sm btn-outline-dark" href="{{ url }}" role="button" data-bs-toggle="tooltip" data-bs-placement="bottom" title="{{ tooltip }}">
+    {% if icon -%}
+        <i class="fa fa-{{icon}}"></i>
+    {%- endif %}
+
+    {{ text }}
+</a>
+{%- endmacro %}
+
+{% macro button_submit(text, icon=None) -%}
+<a class="btn btn-primary" role="button" data-bs-toggle="tooltip" data-bs-placement="bottom" title="{{ tooltip }}"> 
+    {% if icon -%}
+        <i class="fa fa-{{icon}}"></i>
+    {%- endif %}
+
+    {{ text }}
+</a>
+{%- endmacro %}
+
+{% macro render_pagination(pagination, endpoint, kwargs) %}
+  <nav class="mt-4">
+    <ul class="pagination justify-content-center pb-0 mb-0">
+        {% if pagination.has_prev and pagination.page > 2 %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for(endpoint, page=1, **kwargs) }}">
+                <i class="fa fa-angle-double-left"></i>
+            </a>
+        </li>
+        {% endif %}
+
+        {% if pagination.has_prev %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for(endpoint, page=pagination.prev_num, **kwargs) }}">
+                <i class="fa fa-arrow-left"></i>
+            </a>
+        </li>
+        {% endif %}
+
+        <li class="page-item">
+            <a class="page-link text-muted" disabled>Page {{pagination.page}}</a>
+        </li>
+
+        {% if pagination.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for(endpoint, page=pagination.next_num, **kwargs) }}">
+                <i class="fa fa-arrow-right"></i>
+            </a>
+        </li>
+        {% endif %}
+      </ul>
+  </nav>
+{% endmacro %}
+
+{% macro search_term(model_name, args, remainder, key, value) %}
+    {% set url = search.remove_key_url(model_name, args, remainder, key) %}
+    <div class="btn-group me-2">
+        <a class="btn btn-sm btn-primary" href="{{ url }}">
+          <i class="fas fa-times"></i>
+      </a>
+      <a class="btn btn-sm btn-outline-primary disabled">
+          <b><tt>{{ key }}:{{ value }}</tt></b>
+      </a>
+    </div>
+{% endmacro %}
+
+{% macro search_fail(model_name, key, value) %}
+    <div class="btn-group me-2">
+        <a class="btn btn-sm btn-danger disabled" href="{{ url }}">
+          <i class="fas fa-question"></i>
+      </a>
+      <button class="btn btn-sm btn-outline-danger disabled">
+          <b>
+              <tt data-bs-toggle="tooltip" data-bs-placement="top" title="Could not map {{key}}:{{value}} to a property of {{model_name}}">
+                  {{ key }}:{{ value }}
+              </tt>
+          </b>
+
+      </button>
+    </div>
+{% endmacro %}
+
+{% macro upload_modal(endpoint, type, title, extensions) %}
+    {% set form_id = type + "_form" %}
+    {% set form_name = type + "_form" %}
+    {% set field_id = type %}
+    {% set field_name = type %}
+    {% set progress_id = type + "_progress" %}
+    <div class="modal fade" id="{{ type }}UploadModal" role="dialog" aria-labelledby="uploadLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+
+          <div class="modal-header">
+              <h4 class="modal-title">{{ title }}</h4>
+          </div>
+
+          <form id="{{ form_id }}" name="{{ form_name }}"method="post" action="{{ endpoint }}" enctype="multipart/form-data">
+              <div class="modal-body">
+
+                <!--File location-->
+                <input type="file" id="{{ field_id }}" name="{{ field_name }}" class="me-2" accept="{{ extensions }}"></input>
+
+                <!--Progress bar-->
+                <div class="progress mt-3" style="height: 1em; width: 100%">
+                    <div id="{{ progress_id }}" class="progress-bar bg-primary" style="width: 0%" role="progressbar">
+                    </div>
+                </div>
+
+              </div>
+
+              {% if type == "updatemanifest" %}
+              <div class="ms-2">
+                <small style="color: red;">
+                    Please be careful when updating manifests. Any device with measurements on the mask should be specified.
+                    Download the manifest and extend it.
+                </small>
+              </div>
+              {% endif %}
+
+              <div class="modal-footer">
+                <!--Cancel-->
+                <button type="button" class="btn btn-default" data-bs-dismiss="modal">Cancel</button>
+
+                <!--Submit-->
+                <input type="submit" class="btn btn-primary" id="confirm" value="Upload"></input>
+              </div>
+
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script>
+        upload.modify(document.getElementById("{{ form_id }}"), document.getElementById("{{ progress_id }}"))
+    </script>
+{% endmacro %}
+
+{% macro inline_json(data, collapsed=False) %}
+    {% set id = uuid() %}
+    <tt class="small inline-json inline-json-loading" id="{{id}}" {% if collapsed %}data-bs-collapsed{% endif %}>{{ data | indent }}</tt>
+{% endmacro %}
+
+{% macro slash() %}
+<span class="text-muted mx-2">/</span>
+{% endmacro %}
+
+{% macro simple_table(rows) %}
+    <table class="table table-sm">
+        {% for row in rows %}
+        <tr>
+            {% if row is iterable %}
+                <td>{{ row[0] }}</td>
+                <td>{{ row[1] | dash }}</td>
+            {% else %}
+                {% if row %}
+                <td>{{ obj.model_name | desql }}</td>
+                <td>{{ links.link(row) | dash }}</td>
+                {% endif %}
+            {% endif %}
+        </tr>
+        {% endfor %}
+    </table>
+{% endmacro %}
+
+{% macro render_bounding_box(bbox) %}
+{% if bbox %}
+    <tt>
+        ({{ bbox[0][0] | round }},
+        {{ bbox[0][1] | round }}) &rarr;
+        ({{ bbox[1][0] | round }},
+        {{ bbox[1][1] | round }})
+    </tt>
+{% else %}
+    &mdash;
+{% endif %}
+{% endmacro %}
+
+{% macro hr_separated_list(items, preview_template) %}
+    {% for obj in items %}
+        {% include preview_template %}
+        {% if not loop.last %}
+            <hr/>
+        {% endif %}
+    {% endfor %}
+{% endmacro %}
+
+{% macro card_list(items, preview_template) %}
+    
+    {% for obj in items %}
+        <div class="card card-body mt-3">
+            {% include preview_template %}
+        </div>
+    {% endfor %}
+{% endmacro %}
+
+
+{% macro one_button_form(text, icon=None, action="", class="btn-outline-primary") -%}
+<form class="form form-inline me-1" style="display: inline-block" action="{{ action }}" method="POST">
+    <button class="btn btn-sm {{ class }}" type="submit" action="{{ action }}">
+        {% if icon -%}
+            <i class="fa fa-{{icon}} me-1"></i> 
+        {%- endif %}
+        {{ text }}
+    </button>
+</form>
+{%- endmacro %}
+
+{% macro one_button_form_block(text, icon=None, action="", class="btn-outline-primary", tooltip="") -%}
+<form class="form me-1" action="{{ action }}" method="POST">
+    <button 
+        class="btn btn-sm btn-block {{ class }}" 
+        type="submit" 
+        action="{{ action }}"
+        data-bs-toggle="tooltip" 
+        data-bs-placement="top" 
+        title="{{ tooltip }}">
+        {% if icon -%}
+            <i class="fa fa-{{icon}} me-1"></i> 
+        {%- endif %}
+        {{ text }}
+    </button>
+</form>
+{%- endmacro %}
+
+
+{% macro copy_to_clipboard(value, title="Share") -%}
+{% with uid = uuid() %}
+    <div class="form">
+        <div class="input-group">
+            <input class="form-control" type="text" id="{{ uid }}" value="{{ value }}" style="font-family:monospace;">
+            <button class="input-group-addon btn btn-primary" onclick="copyToClipboard('{{uid}}')">
+                <i class="fas fa-clipboard text-white me-1"></i> {{ title |dash}}
+            </button>
+        </div>
+    </div>
+{% endwith %}
+{%- endmacro %}
+
+{% macro autocol(above, body, below=None, url=None) -%}
+    <div class="col-auto">
+        {% if above %}
+            <div class="small autocol-title">
+                {{ above }}
+            </div>
+        {% endif %}
+
+        {% if body is defined and body!=None and body!="" %}
+            {% if url %}
+                <a href="{{ url }}">{{ body|dash }}</a>
+            {% else %}
+                {{ body|dash }}
+            {% endif %}
+        {% else %}
+            <span class="text-muted">&mdash;</span>
+        {% endif %}
+
+        {% if below %}
+            <div class="small">
+                {{ below }}
+            </div>
+        {% endif %}
+    </div>
+{%- endmacro %}
+
+{% macro autocolobj(obj) -%}
+    <div class="col-auto">
+        <div class="small autocol-title">
+            {{ obj.model_name|desql }}
+        </div>
+        <div>
+            {{ links.link(obj) }}
+        </div>
+        <div class="small mkdown-inline">
+            {% if obj.description %}
+            {{ obj.description | truncate(30) | mkdown }}
+            {% endif %}
+        </div>
+    </div>
+{%- endmacro %}

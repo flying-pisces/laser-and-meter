@@ -1,0 +1,28 @@
+<html>
+<body>
+<p>
+    {{ test_request.requestor.name }},
+</p>
+<p>
+    <a href="{{ url_for('frontend.testrequest', _external=True, testrequest_id=test_request.id) }}">
+        {{ test_request.name }}
+    </a>
+    was changed to the "{{ status }}" status by {{ current_user.username }}.
+</p>
+<p>
+    Refer to the
+    <a href="https://maskhub.psiquantum.com/docs/user_intro.html#test-request-lifecycle">
+        Test Request Lifecycle Documentation
+    </a>
+    for help.
+</p>
+<p>
+    {% if test_request.test_contact %}
+    For issues related to the test definition, contact {{ test_request.test_contact.name }}.
+    {% endif %}
+    {% if test_request.operations_contact %}
+    For issues related to the test operation, contact {{ test_request.operations_contact.name }}.
+    {% endif %}
+</p>
+</body>
+</html>

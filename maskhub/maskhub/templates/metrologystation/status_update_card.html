@@ -1,0 +1,55 @@
+{% extends "card.html" %}
+
+
+{% block body %}
+    <div class="col mb-2">
+        <div class="row">
+            <div class="col-lg text-muted">
+                {{ links.icon(obj.model_name) }}
+                {{ obj.timestamp | dual_time }}
+            </div>
+            <div class="col-sm-auto small text-muted">
+                <a class="text-muted" href="{{ links.link_url(obj) }}">#{{ obj.id }}</a>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        {% if obj.status_code == "Unscheduled Time" %}
+            <span class="badge bg-secondary">
+                <i class="fas fa-hourglass-end me-1"></i>
+                {{ obj.status_code }}
+            </span>
+        {% elif obj.status_code == "Unscheduled Down" %}
+            <span class="badge bg-danger">
+                <i class="fas fa-briefcase-medical me-1"></i>
+                {{ obj.status_code }}
+            </span>
+        {% elif obj.status_code == "Scheduled Down" %}
+            <span class="badge badge-info">
+                <i class="fas fa-wrench me-1"></i>
+                {{ obj.status_code }}
+            </span>
+        {% elif obj.status_code == "Engineering" %}
+            <span class="badge bg-warning">
+                <i class="fas fa-user-ninja me-1"></i>
+                {{ obj.status_code }}
+            </span>
+        {% elif obj.status_code == "Standby" %}
+            <span class="badge badge-info">
+                <i class="fas fa-clock me-1"></i>
+                {{ obj.status_code }}
+            </span>
+        {% elif obj.status_code == "Productive" %}
+            <span class="badge bg-success">
+                <i class="fas fa-plane me-1"></i>
+                {{ obj.status_code }}
+            </span>
+        {% else %}
+            <span class="badge bg-danger">
+                <i class="fas fa-stop me-1"></i>
+                UNEXPECTED STATUS: {{ obj.status_code }}
+            </span>
+        {% endif %}
+        &nbsp&nbsp{{ replace_with_links(obj.status) | safe }}
+    </div>
+{% endblock %}

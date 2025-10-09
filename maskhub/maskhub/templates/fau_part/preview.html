@@ -1,0 +1,7 @@
+{% extends "search/preview.html" %}
+
+{% block info %}
+    <div>Serial Number: {{ obj.serial_number }}</div>
+    <div>Created: {{ obj.created_date | human_time }}</div>
+    <div>Last Updated: {{ obj.updated_date | human_time }}</div>
+{% endblock %}

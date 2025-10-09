@@ -1,0 +1,20 @@
+{% extends "crud/form.html" %}
+
+{% block form %}
+    <form
+        class="form form-horizontal pb-2"
+        method="post"
+        role="form"
+        enctype="multipart/form-data"
+        action="{{ active_card.get_url(obj.id) }}">
+        <table class="table table-sm mb-0 table-borderless">
+            <tr>
+                <td style="width:15%"class="align-middle text-muted">LIST STRATEGY</td>
+                <td style="width:60%">{{ form.bin_list_strategy(class="form-control") }}</td>
+                <td style="width:10%"></td>
+                <td class="align-end"><input type="submit" value="Done" name="submit" class="btn btn-primary submit-btn"></input></td>
+            </tr>
+            <tr><td colspan="4" class="small text-muted">Determines the strategy used for grading if the value returned by the analysis key is a list or iterable</td></tr>
+        </table>
+    </form>
+{% endblock %}

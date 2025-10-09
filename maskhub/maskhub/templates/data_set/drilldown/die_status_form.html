@@ -1,0 +1,18 @@
+<div class="card">
+    <div class="card-header bg-light text-black">
+        <h7 class="m-0">Die Status</h7>
+    </div>
+    <div class="card-body">
+        <form class="form-inline" id="function" name="function_name" method="POST" action="{{ url_for('frontend.dataset_drilldown_set_die_status') }}" hx-trigger="load">
+            {{ die_status_form.hidden_tag() }}
+            
+            <select id="function" class="form-control me-2" name="status" style="width: 94%;">
+                {% for value in die_status_form.status.choices %}
+                    <option value="{{ value }}" {% if value == die_status_form.status.data %}selected{% endif %}>{{ value }}</option>
+                {% endfor %}
+            </select>
+
+            {{ wtf.form_field(die_status_form.submit, class="btn btn-outline-primary") }}
+        </form>
+    </div>
+</div>

@@ -1,0 +1,15 @@
+{% if minimal_data %}
+    {% include "test_request/minimal_overview.html" %}
+{% else %}
+    {% if form_data.get("test_type") == "Wafer" and
+        (form_data.get("test_details", {}).get("test_type") == "Optical" or form_data.get("test_details", {}).get("test_type") == "Electrical") %}
+        {% include "test_request/trf_report_banner.html" %}
+    {% endif %}
+    {% include "test_request/npi_banner.html" %}
+    {% include "test_request/material.html" %}
+    {% include "test_request/overview.html" %}
+    {% include "test_request/test_details.html" %}
+    {% if count | length %}
+        {% include "test_request/trf_report.html" %}
+    {% endif %}
+{% endif %}

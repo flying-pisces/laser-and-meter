@@ -1,0 +1,30 @@
+{% extends 'card.html' %}
+{% block title %}Overview{% endblock %}
+{% block body %}
+    <div class="row">
+        <div class="col me-1">{{ macros.autocolobj(obj.validation_lot.mask) }}</div>
+        <div class="col me-1">{{ macros.autocol("Validation Lot Name", links.link(obj.validation_lot) ) }}</div>
+        {% if obj.wafers %}
+            <div class="col me-1">{{ macros.autocol("Vendor Lot ID", links.link(obj.wafers[0].lot) ) }}</div>
+        {% else %}
+            <div class="col me-1">
+                {{ macros.autocol("Vendor Lot ID", obj.vendor_lot_name, url=url_for("frontend.lot_search", name=obj.vendor_lot_name, project_id=obj.validation_lot.mask.project_id) ) }}
+            </div>
+        {% endif %}
+    </div>
+    <div class="row mt-4">
+        <div class="col me-1">{{ macros.autocol("Foundry", obj.foundry) }}</div>
+        <div class="col me-1">{{ macros.autocol("Est. Arrival Date", obj.estimated_arrival_date | human_date) }}</div>
+        <div class="col me-1">{{ macros.autocol("Tracking ID", obj.tracking_id) }}</div>
+    </div>
+    <div class="row mt-4">
+        <div class="col me-1">{{ macros.autocol("Requested By", links.link(obj.maskhub_user) ) }}</div>
+        <div class="col me-1">{{ macros.autocol("Last Updated By", links.link(obj.updated_maskhub_user) ) }}</div>
+        <div class="col me-1">{{ macros.autocol("Received By", links.link(obj.receiver) ) }}</div>
+    </div>
+    <div class="row mt-4">
+        <div class="col me-1">{{ macros.autocol("Requested On", obj.created_date | human_date) }}</div>
+        <div class="col me-1">{{ macros.autocol("Last Updated On", obj.updated_date | human_date) }}</div>
+        <div class="col me-1">{{ macros.autocol("Received On", obj.received_date | human_date) }}</div>
+    </div>
+{% endblock %}

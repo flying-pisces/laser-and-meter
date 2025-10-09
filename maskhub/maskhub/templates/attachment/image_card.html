@@ -1,0 +1,9 @@
+{% extends "card.html" %}
+
+{% block body %}
+    {% if obj.extension | is_image_format %}
+        <a id="attachment_thumbnail_{{ obj.id }}" href="{{ links.link_url(obj) }}">
+            <img style="width:100%" src="{{ url_for('frontend.attachment_get_image', attachment_id=obj.id) }}" alt="Error rendering image">
+        </a>
+    {% endif %}
+{% endblock %}

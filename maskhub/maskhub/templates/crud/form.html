@@ -1,0 +1,47 @@
+{% extends 'card.html' %}
+{% import "bootstrap/wtf.html" as wtf %}
+
+{% set user_has_edit_permission = roles.MEASUREMENT_ADMIN in current_user_roles() or roles.ADMIN in current_user_roles() %}
+
+{% block title %}
+    {% if active_card.card_title %}
+        {{ active_card.card_title }}
+    {% endif %}
+{% endblock %}
+
+{% block classes %}
+    {% if not user_has_edit_permission %}
+        alert-warning
+    {% endif %}
+{% endblock %}
+
+{% block body %}
+    {% if user_has_edit_permission %}
+        {% block form %}
+            <form 
+                class="form form-horizontal pb-2" 
+                method="post" 
+                role="form" 
+                enctype="multipart/form-data" 
+                action="{{ active_card.get_url(obj.id) }}">
+              {{ form.hidden_tag() }}
+              {% for field in form %}
+                {% if not bootstrap_is_hidden_field(field) and not field.name == "submit" -%}
+                    <div class="col">
+                        {{ wtf.form_field(field, button_map=button_map, parent=obj) }}
+                    </div>
+                {% endif %}
+              {% endfor %}
+
+              {% if "submit" in form %}
+                  <div class="mt-3 d-flex justify-content-end">
+                      <input type="submit" value="Done" name="submit" class="btn btn-primary submit-btn"></input>
+                  </div>
+              {% endif %}
+
+            </form>
+        {% endblock %}
+    {% else %}
+        {{ crud_macros.forbidden("edit") }}
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "card.html" %}
+
+{% block body %}
+    {% if json_data %}
+        {{macros.inline_json(json_data)}}
+    {% else %}
+        File extension was .json but could not parse data. Are you sure it is JSON serializable?
+    {% endif %}
+{% endblock %}

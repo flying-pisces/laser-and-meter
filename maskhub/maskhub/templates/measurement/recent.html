@@ -1,0 +1,25 @@
+{% extends 'card.html' %}
+{% include 'modal/delete.html' %}
+{% block title %}
+     Recent measurements
+{% endblock %}
+
+{% block buttons %}
+    <a href="#" class="btn btn-sm btn-outline-primary">
+        <i class="fas fa-search me-1"></i>
+        See all measurements
+    </a>
+{% endblock %}
+
+{% block body %}
+    {% if measurements %}
+        {% include "measurement/fetcher.html" %}
+        <div id="measurement-feed">
+            {% include "measurement/feed.html" %}
+        </div>
+    {% else %}
+        <div class="alert alert-warning" role="alert">
+            <b>There are no measurements in the system.</b> We probably re-initialized the database.
+        </div>
+    {% endif %}
+{% endblock %}

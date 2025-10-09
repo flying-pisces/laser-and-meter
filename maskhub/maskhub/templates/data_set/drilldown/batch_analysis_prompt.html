@@ -1,0 +1,104 @@
+{% extends 'maskhub.html' %}
+
+{% block title %}
+Filtered drilldowns in dataset
+{% endblock %}
+
+{% block body %}
+<div class="container">
+    <div class="row mt-4">
+        <div class="col">
+            <h5>
+                Do you want to trigger the following analyses for the drilldowns
+                below?
+            </h5>
+            <h8 class="text-muted">
+                Drilldowns marked as completed will not be re-triggered. You can
+                choose to re-trigger and override drilldowns marked as POR.
+            </h8>
+        </div>
+    </div>
+    <div class="row mt-3" style="max-height: 500px; overflow: auto;">
+        <div class="col">
+            <div class="card">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th class="small" scope="col">Drilldown</th>
+                            <th class="small" scope="col">Non-POR Completed</th>
+                            <th class="small" scope="col">POR Completed</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for d in drilldowns["drilldowns"] %}
+                        <tr>
+                            <td><a
+                                    href="/datasets/drilldown/{{d[0]}}/{{d[1]}}/{{d[3]}}%2C%20{{d[4]}}">Dataset:
+                                    {{d[0]}}
+                                    <br> Wafer: {{d[1]}}
+                                    <br> Die: ({{d[3]}},
+                                    {{d[4]}})</a></td>
+                            <td>{% if d in
+                                drilldowns["non_por_completed_drilldowns"] %}
+                                <span style="color: green;"><i
+                                        class="fas fa-check-circle"></i></span>
+                                {% else %}
+                                <span style="color: red;"><i
+                                        class="fas fa-times-circle"></i></span>
+                                {% endif %}
+                            </td>
+                            <td>
+
+                                {% if d in
+                                drilldowns["por_completed_drilldowns"] %}
+                                <span style="color: green;"><i
+                                        class="fas fa-check-circle"></i></span>
+                                {% else %}
+                                <span style="color: red;"><i
+                                        class="fas fa-times-circle"></i></span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th class="small" scope="col">Analysis Function</th>
+                            <th class="small" scope="col">Parameters</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% set elements = analyses | length %}
+                        {% for e in range(elements) %}
+                        <tr>
+                            <td>{{ analyses[e] }}</td>
+                            <td>{{ parameters[e]}}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="m-3">
+    {{wtf.quick_form(
+    form,
+    action=url_for("frontend.trigger_batch_analysis_drilldowns",dataset_id=dataset.id
+    ),
+    button_map={
+    "trigger_non_completed": "success",
+    "trigger_non_por":"primary",
+    "trigger_por":"warning",
+    "cancel": "secondary"},
+    method="POST")}}
+</div>
+{% endblock %}

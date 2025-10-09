@@ -1,0 +1,28 @@
+{% extends 'maskhub.html' %}
+{% block title %}Container Details{% endblock %}
+{% block body %}
+    <div class = "mt-4">
+        <form method="POST"
+              action="{{ url_for("frontend.mes_post_container_details_form") }}">
+            <div>
+                <h5 class="mt-5">{{ wtf.form_field(form.wafer_ids, placeholder ="") }}</h5>
+                <div class="text-muted small">
+                    Can provide a single value or a comma-separated list (e.g. 7B1ZW268SOG6, 04-173b-2.0.1.C, SA-SAR-1030-4)
+                </div>
+            </div>
+            <div class="mt-2">
+                {{ wtf.form_field(form.find, button_map={"find": "primary"}) }}
+                {{ wtf.form_field(form.back, button_map={"back": "outline-secondary"}) }}
+            </div>
+        </form>
+    </div>
+    {% if message %}
+        <div class="alert alert-warning mt-4 text-center align-middle"
+             role="alert">
+            <span>{{ message }}</span>
+        </div>
+    {% endif %}
+    {% if container_details_dic and container_details_dic is not string %}
+        {% include "mes/container_details_table.html" %}
+    {% endif %}
+{% endblock %}

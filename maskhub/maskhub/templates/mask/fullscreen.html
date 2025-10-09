@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+        <link rel="shortcut icon" href="{{get_static_file('img/favicon.ico') }}">
+        <link rel="stylesheet" href="{{get_static_file('css/bootstrap.min.css')}}">
+        <link rel="stylesheet" href="{{get_static_file('css/code.css')}}">
+        <link rel="stylesheet" href="{{get_static_file('css/custom.css')}}">
+        <link rel="stylesheet" href="{{get_static_file('css/fontawesome-all.css')}}">
+        <link rel="stylesheet" href="{{get_static_file('css/gdsview.css')}}">
+        <link rel="stylesheet" href="{{get_static_file('css/plex_sans.css')}}">
+        <link rel="stylesheet" href="{{get_static_file('css/plex_mono.css')}}">
+
+        <title>
+            {{mask.name}} - MaskHub
+        </title>
+    </head>
+
+    <body>
+        <script src="{{get_static_file('js/jquery-3.3.1.slim.min.js')}}" crossorigin="anonymous"></script>
+        <script src="{{get_static_file('js/popper.min.js')}}" crossorigin="anonymous"></script>
+        <script src="{{get_static_file('js/bootstrap.min.js')}}" crossorigin="anonymous"></script>
+
+        {% set fullscreen=True %}
+        {% include 'gdsview/shaders.html' %}
+        {% include 'gdsview/ui.html' %}
+
+        <script async>
+            gdsViewer.init({{mask.id}}, function() {
+                gdsViewer.focus(gdsViewer.cells[gdsViewer.mask.top_cell_id].bbox);
+            });
+        </script>
+
+    </body>
+</html>
+
+

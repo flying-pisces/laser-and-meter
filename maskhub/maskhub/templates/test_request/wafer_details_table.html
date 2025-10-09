@@ -1,0 +1,55 @@
+<div>
+    <div class="overflow-x-scroll">
+        <table class="table mt-2"
+               data-toggle="table"
+               data-sort-class="table-active"
+               data-sortable="true">
+            <thead>
+                <tr>
+                    <th scope="col" data-sortable="true">Container Name</th>
+                    <th scope="col" data-sortable="true">Container Location</th>
+                    <th scope="col" data-sortable="true">Carrier Name</th>
+                    <th scope="col" data-sortable="true">Carrier Location</th>
+                    <th scope="col" data-sortable="true">Workflow Name</th>
+                    <th scope="col" data-sortable="true">Workflow Step</th>
+                    <th scope="col" data-sortable="true">Status</th>
+                    <th scope="col" data-sortable="true">Slot</th>
+                    <th scope="col" data-sortable="true">Fab</th>
+                    <th scope="col" data-sortable="true">Product</th>
+                    <th scope="col" data-sortable="true">VendorLotID</th>
+                    <th scope="col" data-sortable="true">VendorSN</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if container_details_dic and container_details_dic is mapping %}
+                    {% for container, details in container_details_dic.items() %}
+                        <tr>
+                            <td>{{ container }}</td>
+                            {% for i in range(details|length) %}<td>{{ details[i] }}</td>{% endfor %}
+                        </tr>
+                    {% endfor %}
+                {% endif %}
+                {% if wafer_id_no_gelpak_dic and wafer_id_no_gelpak_dic is mapping %}
+                    {% for wafer, details in wafer_id_no_gelpak_dic.items() %}
+                        <tr>
+                            <td>
+                                {{ wafer }}
+                                <div class="text-danger small">Couldn't find individual GELPAK</div>
+                                <div class="text-danger small">The wafer is likely in a tray or not yet diced</div>
+                            </td>
+                            {% for i in range(details|length) %}<td>{{ details[i] }}</td>{% endfor %}
+                        </tr>
+                    {% endfor %}
+                {% endif %}
+                {% if non_carrier_containers %}
+                    {% for container in non_carrier_containers %}
+                        <tr>
+                            <td>{{ container }}</td>
+                            <td colspan="9">Carrier not found in MES</td>
+                        </tr>
+                    {% endfor %}
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>

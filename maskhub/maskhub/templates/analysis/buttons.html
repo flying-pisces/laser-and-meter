@@ -1,0 +1,21 @@
+<form method="POST" action="{{ url_for('frontend.analysis_trigger_spec', analysis_id=obj.id) }}" style="display:inline">
+    <button class="btn btn-sm btn-outline-primary ms-1" type="submit">
+        <i class="fa fa-spell-check me-2"></i>Trigger Specs
+    </button>
+</form>
+{% if obj.is_por %}
+    {{ crud_macros.toggle_form(crud, obj, 'is_por', 'btn-outline-secondary', 'far fa-star', 'Mark as not POR') }}
+{% else %}
+    {{ crud_macros.toggle_form(crud, obj, 'is_por', 'btn-outline-secondary', 'fas fa-star', 'Mark as POR') }}
+{% endif %}
+
+{% if not obj.is_bad %}
+    {{ crud_macros.toggle_form(crud, obj, 'is_bad', 'btn-outline-danger', 'fas fa-thumbs-down', 'Mark as bad') }}
+{% endif %}
+
+{% if obj.has_report %}
+    <a class="btn btn-sm btn-success me-1" href="{{ url_for('frontend.analysis_report', analysis_id=obj.id) }}">
+        <i class="fa fa-download me-2"></i>Report
+    </a>
+{% endif %}
+{% include "crud/buttons.html" %}

@@ -1,0 +1,9 @@
+{% extends 'card.html' %}
+
+{% block title %}
+    Metadata
+{% endblock %}
+
+{% block body %}
+    {{ macros.inline_json(obj.meta) }}
+{% endblock %}

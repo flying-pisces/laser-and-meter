@@ -1,0 +1,42 @@
+{% extends "card.html" %}
+
+{% block body %}
+    <div class="row">
+        <div class="col me-1">
+                {{ macros.autocol("Subassembly Definition", obj.subassembly_definition.name, obj.subassembly_definition.product_name, url=url_for('frontend.subassemblydefinition', subassemblydefinition_id=obj.subassembly_definition.id)) }}
+        </div>
+        <div class="col me-1">
+            {{ macros.autocol("Subassembly Process", obj.subassembly_process) }}
+        </div>
+        <div class="col me-1">
+            {{ macros.autocol("Validation Lot Name", obj.validation_lot_name) }}
+        </div>
+        <div class="col me-1">
+            {{ macros.autocol("Quantity", obj.quantity) }}
+        </div>
+        <div class="col me-1">
+            {% if obj.chip_selector.name == 'AWS Lambda' or obj.chip_selector.name == 'example' %}
+                {% set chip_selector_name = "Auto" %}
+                {{ macros.autocol("Assigned Die Selector", chip_selector_name) }}
+            {% else %}
+                {% set chip_selector_name = obj.chip_selector.name %}
+                {{ macros.autocol("Assigned Die Selector", chip_selector_name , obj.chip_selector.username, url=url_for('frontend.maskhubuser', maskhubuser_id=obj.chip_selector.id)) }}
+            {% endif %}
+        </div>
+    </div>
+    <hr>
+    <div class="row">
+        <div class="col me-1">
+            {{ macros.autocol("Requested Date", obj.created_date | human_time, obj.created_date | local_time) }}
+        </div>
+        <div class="col me-1">
+            {{ macros.autocol("Requested By", obj.maskhub_user.name, obj.maskhub_user.username, url=url_for('frontend.maskhubuser', maskhubuser_id=obj.maskhub_user.id)) }}
+        </div>
+        <div class="col me-1">
+            {{ macros.autocol("Last Updated Date", obj.updated_date | human_time, obj.updated_date | local_time) }}
+        </div>
+        <div class="col me-1">
+            {{ macros.autocol("Last Updated By", obj.updated_maskhub_user.name, obj.updated_maskhub_user.username, url=url_for('frontend.maskhubuser', maskhubuser_id=obj.updated_maskhub_user.id)) }}
+        </div>
+    </div>
+{% endblock %}

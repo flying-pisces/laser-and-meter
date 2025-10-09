@@ -1,0 +1,21 @@
+{% extends "search/preview.html" %}
+
+{% block badges %}
+    {% if obj.is_latest %}
+    <span class="badge bg-success text-white">Latest</span>
+    {% endif %}
+    <span class="badge bg-primary text-white">Rev. {{ obj.revision }}</span>
+    <span class="badge bg-secondary text-white">m.v. {{ obj.maskhub_version }}</span>
+{% endblock %}
+
+{% block children %}
+<div>
+    by {{ links.link(obj.user) }}
+</div>
+{% endblock %}
+
+{% block breadcrumb %}
+    {% if obj.criteria %}
+        {{ macros.inline_json(obj.criteria) }}
+    {% endif %}
+{% endblock %}

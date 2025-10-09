@@ -1,0 +1,22 @@
+{% extends "card.html" %}
+
+{% block body %}
+    <div class="row d-flex align-items-center">
+        <div class="col">
+            Device group with {{ counting.link(obj, "device", icon=False) }}
+            <hr/>
+            {% with search_args={'mask.id': obj.mask_id, 'action':'device_group_add_devices({:})'.format(obj.id), 'search':'!devicegroup.id={:}'.format(obj.id)} %}
+                <a class="btn btn-sm btn-outline-primary me-2" href="{{ url_for('frontend.device_search', **search_args) }}">
+                    <i class="fas fa-plus me-1"></i>
+                    Add devices
+                </a>
+            {% endwith %}
+
+            {{ macros.one_button_form("Remove all devices", "fas fa-broom", action=url_for("frontend.device_group_clear", device_group_id=obj.id), class="btn-outline-secondary") }}
+
+        </div>
+        <div class="col-auto">
+            <img height=70px src="{{ url_for('frontend.device_group_minimap', device_group_id=obj.id) }}">
+        </div>
+    </div>
+{% endblock %}

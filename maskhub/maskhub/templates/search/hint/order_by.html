@@ -1,0 +1,16 @@
+{% set color = "secondary" %}
+<div class="btn-group ms-2">
+    <button class="btn btn-sm btn-outline-{{ color }}">
+        sort
+    </button>
+    {% with path=order_by.path %}
+        {% include "search/hint/path.html" %}
+    {% endwith %}
+    <button class="btn btn-sm btn-outline-{{ color }}">
+        {% if order_by.order == "increasing" %}
+            <i class="fas fa-sort-alpha-up"></i>
+        {% else %}
+            <i class="fas fa-sort-alpha-down"></i>
+        {% endif %}
+    </button>
+</div>

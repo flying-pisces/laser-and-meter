@@ -1,0 +1,44 @@
+<script src="{{get_static_file('js/gl-matrix.js')}}"></script>
+<script src="{{get_static_file('js/gl-util.js')}}"></script>
+<script src="{{get_static_file('js/gl-text.js')}}"></script>
+
+<script src="{{get_static_file('js/gdsview.js')}}"></script>
+
+<div class="gdsview-container {% if fullscreen %}gdsview-fullscreen{% endif %}">
+    <canvas id="canvas" class="gdsview {% if fullscreen %}gdsview-fullscreen{% endif %}">
+    </canvas>
+
+    <div id="loading_message" class="gdsview-panel gdsview-bottomleft" hidden=true>
+        <span id="loading_content"></span>
+    </div>
+
+    <div id="zoom_controls" class="gdsview-panel gdsview-topright gdsview-zoomcontrols">
+        <div class="btn-group">
+            <button class="btn btn-dark btn-sm" onclick="gdsViewer.zoom+=.5; gdsViewer.update(true); gdsViewer.createDeviceGeometry();">
+                <i class="fas fa-plus"></i>
+            </button>
+            <button class="btn btn-dark btn-sm" onclick="gdsViewer.zoom-=.5; gdsViewer.update(true); gdsViewer.createDeviceGeometry();">
+                <i class="fas fa-minus"></i>
+            </button>
+            {% if fullscreen %}
+                <button class="btn btn-dark btn-sm" onclick="location.href='/masks/{{mask.id}}'">
+                    <i class="fas fa-compress"></i>
+                </button>
+            {% else %}
+                <button class="btn btn-dark btn-sm" onclick="location.href='/masks/{{obj.id}}/fullscreen'">
+                    <i class="fas fa-expand"></i>
+                </button>
+            {% endif %}
+        </div>
+
+    </div>
+
+    <div class="gdsview-panel gdsview-bottomright">
+        <tt id="debug_mouselocation"></tt>
+    </div>
+
+    <div id="hover" class="gdsview-panel gdsview-topleft" hidden>
+        <div id="hover-title"></div>
+        <div id="hover-content"></div>
+    </div>
+</div>

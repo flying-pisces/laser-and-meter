@@ -1,0 +1,17 @@
+{% with uid = uuid() %}
+    <input
+        id="{{ field.id }}"
+        name="{{ field.name }}"
+        class="form-control"
+        type="text"
+        placeholder="Comma-separated list of items"
+        hx-trigger="load, keyup changed"
+        hx-post="{{ url_for('frontend.validate_list', field=field.name, astype=astype, unique=unique) }}"
+        hx-target="#{{ uid }}"
+        {% if field.data is not none %} value="{{ field.data }}" {% endif %}
+    >
+
+    <div class="json-error">
+        <span id="{{ uid }}">{{ ", ".join(field.errors) }}</span>
+    </div>
+{% endwith %}

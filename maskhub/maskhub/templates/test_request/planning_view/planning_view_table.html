@@ -1,0 +1,201 @@
+{% extends 'card.html' %}
+{% block title %}WIP Report{% endblock %}
+{% block buttons %}
+    <a class="btn btn-sm btn-outline-success me-1"
+       href="{{ url_for('frontend.test_request_download_aggregated_view_report', **request.args.to_dict(flat=False) ) }}">
+        <i class="fa fa-download me-2"></i>Download CSV
+    </a>
+{% endblock %}
+{% block body %}
+    {% include "test_request/planning_view/planning_view_legends.html" %}
+    <div>
+        <div>
+            <div class="overflow-x-scroll">
+                <form action="{{ url_for("frontend.test_request_save_form_input") }}"
+                      id="DispatcherForm"
+                      method="post">
+                    <table id="dispatch_test_request"
+                           class="table"
+                           data-toggle="table"
+                           data-sort-class="table-active"
+                           data-show-columns="true"
+                           data-sortable="true"
+                           data-search="true"
+                           data-show-button-text="true"
+                           data-buttons-class="sm btn-outline-dark">
+                        <thead>
+                            <tr>
+                                <th scope="col" data-sortable="true">Test Request</th>
+                                <th scope="col" data-sortable="true">Validation Lot Name</th>
+                                <th scope="col" data-sortable="true">Vendor Lot</th>
+                                <th scope="col" data-sortable="true">Mask</th>
+                                <th scope="col" data-sortable="true">
+                                    Hrs Since
+                                    <br>
+                                    TR Creation
+                                </th>
+                                <th scope="col" data-sortable="true">
+                                    Hrs Until
+                                    <br>
+                                    Test Approval
+                                </th>
+                                <th scope="col" data-sortable="true">
+                                    Hrs Since Lot
+                                    <br>
+                                    First Received
+                                </th>
+                                <th scope="col" data-sortable="true">
+                                    Hrs Since
+                                    <br>
+                                    Test Approval
+                                </th>
+                                <th scope="col" data-sortable="true">Dispatcher Priority</th>
+                                <th scope="col" data-sortable="true">Dispatcher Notes</th>
+                                <th scope="col" data-sortable="true">Due Date</th>
+                                <th scope="col" data-sortable="true">Test Goal</th>
+                                <th scope="col" data-sortable="true">Compatible Stations</th>
+                                <th scope="col" data-sortable="true">Ran On Station</th>
+                                <th scope="col" data-sortable="true">Wafer Count</th>
+                                <th scope="col" data-sortable="true">Est. Total Hours</th>
+                                <th scope="col" data-sortable="true">Runs Count</th>
+                                <th scope="col" data-sortable="true">Actual Test Hrs</th>
+                                <th scope="col" data-sortable="true">Owner</th>
+                                <th scope="col" data-sortable="true">Material Type</th>
+                                <th scope="col" data-sortable="true">Test Type</th>
+                                <th scope="col" data-sortable="true">Test Subtype</th>
+                                <th scope="col" data-sortable="true">Dept.</th>
+                                <th scope="col" data-sortable="true">Lot Arrival Date</th>
+                                <th scope="col" data-sortable="true">MaskHub Status</th>
+                                <th scope="col" data-sortable="true">MES Status</th>
+                                <th scope="col" data-sortable="true">Priority</th>
+                                <th scope="col" data-sortable="true" data-visible="false">Engineering Hold</th>
+                                <th scope="col" data-sortable="true" data-visible="false">NPI</th>
+                                <th scope="col" data-sortable="true">Planned</th>
+                                <th scope="col" data-sortable="true">Moved</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for info in table_data %}
+                                {% if (info['status'] == "engineering_testing") or (info["engineering_hold"] == true) %}
+                                    <tr class="table-primary">
+                                    {% elif info['hours_here'] == None  and info['test_request_type'] == "Wafer" %}
+                                        <tr class="table-info">
+                                        {% elif (info['dispatcher_priority'] != None) and (info['status'] == 'test_queue' or info['status'] == 'pre_queue' or info['status'] == 'test_definition_inbox') %}
+                                            <tr class="table-danger">
+                                            {% elif (info['status'] == 'testing_in_progress') %}
+                                                <tr class="table-warning">
+                                                {% elif (info['test_request_id'].strip("-ENG").strip("-NPI").strip("-ENG-NPI") | int) in completed_test_request_ids and (info['status'] == 'completed') %}
+                                                    <tr class="table-success">
+                                                    {% else %}
+                                                        <tr>
+                                                        {% endif %}
+                                                        {% for key in info.keys() %}
+                                                            {% if key == 'priority' %}
+                                                                <td>
+                                                                    <div class="d-flex justify-content-center align-items-center py-4">
+                                                                        <input type="number"
+                                                                               name="priority"
+                                                                               value="{{ info['priority'] }}"
+                                                                               min="1"
+                                                                               class="form-control form-control-sm me-2"
+                                                                               style="width: 60px">
+                                                                    </div>
+                                                                </td>
+                                                            {% elif key == 'dispatcher_priority' %}
+                                                                <td>
+                                                                    <div class="d-flex justify-content-center align-items-center py-4">
+                                                                        <input type="number"
+                                                                               name="dispatcher_priority"
+                                                                               value="{{ info['dispatcher_priority'] }}"
+                                                                               min="1"
+                                                                               class="form-control form-control-sm me-2"
+                                                                               style="width: 60px">
+                                                                    </div>
+                                                                </td>
+                                                            {% elif key == 'dispatcher_comments' %}
+                                                                <td>
+                                                                    <textarea name="dispatcher_comments" class="form-control form-control-sm me-2" style="height: 60px;">
+                                                                        {% if info["dispatcher_comments"] and info["dispatcher_comments"].strip() != "None" %}
+                                                                            {{ info["dispatcher_comments"].strip() }}
+                                                                        {% else %}
+                                                                            {{ "" }}
+                                                                        {% endif %}
+                                                                        </textarea>
+                                                                </td>
+                                                            {% elif key == 'test_request_id' %}
+                                                                <td>
+                                                                    <input type="hidden" name="test_request_ids" value="{{ info[key] }}">
+                                                                    <a href="{{ url_for('frontend.testrequest', testrequest_id=info[key].strip('-ENG').strip('-NPI').strip('-ENG-NPI')) }}"
+                                                                       target="_blank">{{ info[key] }}</a>
+                                                                </td>
+                                                            {% elif key == 'test_request_group_id' %}
+                                                                <td>
+                                                                    {% if info[key] %}
+                                                                        <a href="{{ url_for('frontend.testrequestgroup', testrequestgroup_id=info[key]) }}"
+                                                                           target="_blank">{{ info[key] }}</a>
+                                                                    {% else %}
+                                                                        {{ info[key] }}
+                                                                    {% endif %}
+                                                                </td>
+                                                            {% elif key == 'department' %}
+                                                                <td>{{ department_mapping[info[key]] }}</td>
+                                                            {% elif key == 'mask_name' %}
+                                                                <td>
+                                                                    <a href="{{ url_for('frontend.mask', mask_id=info[key][1]) }}"
+                                                                       target="_blank">{{ info[key][0] }}</a>
+                                                                </td>
+                                                            {% elif key == 'test_time' and  info[key] == 0 %}
+                                                                <td>None</td>
+                                                            {% elif key == 'is_planned' %}
+                                                                <td>
+                                                                    <div class="d-flex justify-content-center align-items-center py-4">
+                                                                        <input type="hidden" name="is_planned" value="off">
+                                                                        {% if info["is_planned"] %}
+                                                                            <input type="checkbox" name="is_planned" value="on" checked>
+                                                                        {% else %}
+                                                                            <input type="checkbox" name="is_planned" value="on">
+                                                                        {% endif %}
+                                                                    </div>
+                                                                </td>
+                                                            {% elif key == 'is_moved' %}
+                                                                <td>
+                                                                    <div class="d-flex justify-content-center align-items-center py-4">
+                                                                        <input type="hidden" name="is_moved" value="off">
+                                                                        {% if info["is_moved"] %}
+                                                                            <input type="checkbox" name="is_moved" value="on" checked>
+                                                                        {% else %}
+                                                                            <input type="checkbox" name="is_moved" value="on">
+                                                                        {% endif %}
+                                                                    </div>
+                                                                </td>
+                                                            {% else %}
+                                                                <td>{{ info[key] }}</td>
+                                                            {% endif %}
+                                                        {% endfor %}
+                                                    </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <div class="mt-3">
+                                        <button id="submitButton"
+                                                class="btn btn-outline-primary btn-sm w-100"
+                                                type="submit">
+                                            <i class="fas fa-save me-1"></i>Save
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                        <script>
+    const button = document.getElementById('submitButton');
+    const form = document.getElementById('DispatcherForm');
+    
+    form.addEventListener('keydown', function(event) {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+        }
+    });
+                        </script>
+                    {% endblock %}
+                    {% block footer %}The Priority and the comments needs to be saved before sorting.{% endblock %}

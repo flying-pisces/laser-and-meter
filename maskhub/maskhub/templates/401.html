@@ -1,0 +1,16 @@
+{% extends 'maskhub.html' %}
+{% block title %}401 Unauthorized{% endblock %}
+
+{% block body %}
+<div class="container mt-5 text-center">
+    <h3>Unauthorized</h3>
+    <p>
+        You do not have sufficient permission to access this page
+    </p>
+
+    <figure class="figure rounded">
+        <img src="{{get_static_file('img/401.jpg')}}"/>
+    </figure>
+
+</div>
+{% endblock %}

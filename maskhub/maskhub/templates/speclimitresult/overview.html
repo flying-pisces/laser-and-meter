@@ -1,0 +1,16 @@
+{% extends "card.html" %}
+
+{% block body %}
+<div class="row d-flex align-items-center">
+    {{ macros.autocolobj(obj.spec_limit) }}
+    {{ macros.autocol("Spec Limit Rev.", obj.spec_limit.revision) }}
+    <div class="col-auto">
+        <div class="small autocol-title">
+            Grade
+        </div>
+        {% include "speclimitresult/grade.html" %}
+    </div>
+    <hr class="mt-3">
+    {{ macros.autocol("Timestamp", obj.timestamp | local_time) }}
+</div>
+{% endblock %}

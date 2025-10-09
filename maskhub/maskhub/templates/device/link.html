@@ -1,0 +1,17 @@
+{% extends "link.html" %}
+
+{% block name %}
+    <span class="long-name">
+        <span class="full-name">
+            {{ obj.cell.name }}
+        </span>
+        <span class="truncated-name">
+            {{ obj.cell.name | truncmid(30) }}
+        </span>
+    </span>
+
+    {% if obj.x and obj.y %}
+        <span class="text-muted">@</span>
+        {{ obj.x | round | int }}, {{ obj.y | round | int }}
+    {% endif %}
+{% endblock %}

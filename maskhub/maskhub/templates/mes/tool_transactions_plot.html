@@ -1,0 +1,36 @@
+{% extends 'card.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block body %}
+    {% if plot and summary %}
+        <div class="row m-2">
+            <div class="col">
+                {{ macros.autocol("Total Productive", summary_pct.get("Productive") ~ "% (" ~ summary.get("Productive") ~ " hrs)") }}
+            </div>
+            <div class="col">
+                {{ macros.autocol("Total Standby", summary_pct.get("Standby") ~ "% (" ~ summary.get("Standby") ~ " hrs)") }}
+            </div>
+            <div class="col">
+                {{ macros.autocol("Total SchDown", summary_pct.get("SchDown") ~ "% (" ~ summary.get("SchDown") ~ " hrs)") }}
+            </div>
+            <div class="col">
+                {{ macros.autocol("Total UnschDown", summary_pct.get("UnschDown") ~ "% (" ~ summary.get("UnschDown") ~ " hrs)") }}
+            </div>
+            <div class="col">
+                {{ macros.autocol("Total Engineering", summary_pct.get("Engineering") ~ "% (" ~ summary.get("Engineering") ~ " hrs)") }}
+            </div>
+        </div>
+        <div id="{{ title | lower | replace(' ', '-') }}-plot-container"
+             style="font-size: 15pt">
+            <div id="{{ title | lower | replace(' ', '-') }}-plot"
+                 class="d-flex align-items-center justify-content-center text-muted">
+                <script>
+                    var plotDataJSON = {{ plot | safe }};
+                    var plot = document.getElementById('{{ title | lower | replace(' ', '-') }}-plot');
+                    Plotly.newPlot(plot, plotDataJSON.data, plotDataJSON.layout);
+                </script>
+            </div>
+        </div>
+    {% else %}
+        Could not find transactions for tools or connection to MES is unstable.
+    {% endif %}
+{% endblock %}
