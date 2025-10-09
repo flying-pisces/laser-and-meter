@@ -547,6 +547,12 @@ class ComprehensiveTestGUI:
         self.test_data = []
         self.stop_requested = False
 
+        # Real-time plot window
+        self.plot_window = None
+        self.plot_fig = None
+        self.plot_axes = None
+        self.plot_canvas = None
+
         # Create UI
         self.setup_ui()
 
@@ -871,6 +877,9 @@ class ComprehensiveTestGUI:
         if not messagebox.askyesno("Confirm Test", msg):
             return
 
+        # Open live plot window
+        self.create_live_plot_window()
+
         # Start test thread
         self.test_running = True
         self.stop_requested = False
@@ -958,6 +967,9 @@ class ComprehensiveTestGUI:
                     }
                     self.test_data.append(data_point)
 
+                    # Update live plot with new data point
+                    self.root.after(0, self.update_live_plot)
+
             # Test complete
             if self.stop_requested:
                 self.root.after(0, lambda: self.status_var.set(f"Test stopped. {len(self.test_data)} points collected."))
@@ -1016,6 +1028,93 @@ class ComprehensiveTestGUI:
 
         except Exception as e:
             messagebox.showerror("Save Error", f"Failed to save: {e}")
+
+    def create_live_plot_window(self):
+        """Create and open real-time plot window"""
+        if self.plot_window is not None:
+            # Window already exists
+            try:
+                self.plot_window.lift()  # Bring to front
+                return
+            except:
+                # Window was destroyed, create new one
+                pass
+
+        # Create new plot window
+        self.plot_window = tk.Toplevel(self.root)
+        self.plot_window.title("Live Test Results Plot")
+        self.plot_window.geometry("1000x700")
+
+        # Create figure with 2 subplots
+        self.plot_fig, self.plot_axes = plt.subplots(2, 1, figsize=(10, 8))
+
+        # Initialize empty plots
+        self.plot_axes[0].set_ylabel('Power (dBm)')
+        self.plot_axes[0].set_title('Meter 1 (N7748C) Power Readings')
+        self.plot_axes[0].legend()
+        self.plot_axes[0].grid(True)
+
+        self.plot_axes[1].set_xlabel('Measurement Point')
+        self.plot_axes[1].set_ylabel('Power (dBm)')
+        self.plot_axes[1].set_title('Meter 2 (PM100USB) Power Readings')
+        self.plot_axes[1].legend()
+        self.plot_axes[1].grid(True)
+
+        plt.tight_layout()
+
+        # Create canvas and add to window
+        self.plot_canvas = FigureCanvasTkAgg(self.plot_fig, master=self.plot_window)
+        self.plot_canvas.draw()
+        self.plot_canvas.get_tk_widget().pack(fill='both', expand=True)
+
+        # Handle window close
+        def on_plot_close():
+            self.plot_window.destroy()
+            self.plot_window = None
+            self.plot_fig = None
+            self.plot_axes = None
+            self.plot_canvas = None
+
+        self.plot_window.protocol("WM_DELETE_WINDOW", on_plot_close)
+
+    def update_live_plot(self):
+        """Update the live plot with current test data"""
+        if self.plot_window is None or self.plot_axes is None or not self.test_data:
+            return
+
+        try:
+            # Convert test data to dataframe
+            df = pd.DataFrame(self.test_data)
+
+            # Clear both axes
+            self.plot_axes[0].clear()
+            self.plot_axes[1].clear()
+
+            # Plot Meter 1
+            if 'meter1_power_dbm' in df.columns:
+                self.plot_axes[0].plot(df.index, df['meter1_power_dbm'], 'b.-', label='Meter 1')
+                self.plot_axes[0].set_ylabel('Power (dBm)')
+                self.plot_axes[0].set_title('Meter 1 (N7748C) Power Readings')
+                self.plot_axes[0].legend()
+                self.plot_axes[0].grid(True)
+
+            # Plot Meter 2
+            if 'meter2_power_dbm' in df.columns:
+                self.plot_axes[1].plot(df.index, df['meter2_power_dbm'], 'g.-', label='Meter 2')
+                self.plot_axes[1].set_xlabel('Measurement Point')
+                self.plot_axes[1].set_ylabel('Power (dBm)')
+                self.plot_axes[1].set_title('Meter 2 (PM100USB) Power Readings')
+                self.plot_axes[1].legend()
+                self.plot_axes[1].grid(True)
+
+            plt.tight_layout()
+
+            # Redraw the canvas
+            self.plot_canvas.draw()
+            self.plot_canvas.flush_events()
+
+        except Exception as e:
+            print(f"Live plot update error: {e}")
 
     def plot_results(self):
         """Plot test results"""
