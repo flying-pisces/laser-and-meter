@@ -178,36 +178,36 @@ class MaskHubService:
     def get_teststation_id(self, name: str) -> Optional[int]:
         """
         Get or create test station ID
-        
+
         Args:
             name: Test station name
-            
+
         Returns:
             Test station ID or None if failed
         """
         try:
             # Try to get existing test station
             r, status_code = self._access_resource(
-                f"{self.config.api_url}/teststations/",
+                f"{self.config.api_url}/v2/teststations/",
                 "get",
                 {"name": name}
             )
-            
+
             if r and status_code == 200:
                 if len(r) == 1:
                     return r[0]["id"]
                 elif len(r) > 1:
                     raise ValueError(f"Multiple test stations found: {r}")
-            
+
             # Create new test station if not found
             LOGGER.info(f"Test station {name} not found, creating one")
             r, status_code = self._access_resource(
-                f"{self.config.api_url}/teststations/",
+                f"{self.config.api_url}/v2/teststations/",
                 "post",
                 {"name": name}
             )
             return r["id"] if r else None
-            
+
         except Exception as e:
             LOGGER.error(f"Failed to get test station id: {str(e)}")
             return None
@@ -240,7 +240,7 @@ class MaskHubService:
         
         try:
             response, _ = self._access_resource(
-                f"{self.config.api_url}/heartbeats/",
+                f"{self.config.api_url}/v2/heartbeats/",
                 "post",
                 heartbeat
             )
@@ -263,12 +263,12 @@ class MaskHubService:
             # Get mask info to get project_id
             if metadata.project_id is None:
                 r_mask, _ = self._access_resource(
-                    f"{self.config.api_url}/masks/{metadata.mask_id}",
+                    f"{self.config.api_url}/v2/masks/{metadata.mask_id}",
                     "get",
                     {}
                 )
                 metadata.project_id = r_mask["project_id"]
-            
+
             # Prepare payload
             payload = {
                 "name": metadata.run_name,
@@ -277,7 +277,7 @@ class MaskHubService:
                 "test_software_version": metadata.test_software_version,
                 "expected_measurement_count": metadata.expected_measurement_count
             }
-            
+
             if metadata.config is not None:
                 payload["config"] = json.dumps(metadata.config)
             if metadata.calibration is not None:
@@ -286,10 +286,10 @@ class MaskHubService:
                 payload["test_software_guid"] = metadata.uuid
             if metadata.expected_material_counts:
                 payload["expected_material_counts"] = json.dumps(metadata.expected_material_counts)
-            
+
             # Create run
             r_run, _ = self._access_resource(
-                f"{self.config.api_url}/runs/",
+                f"{self.config.api_url}/v2/runs/",
                 "post",
                 payload
             )
@@ -439,7 +439,7 @@ class MaskHubService:
         """
         try:
             response = self.session.post(
-                f"{self.config.api_url}/runs/{run_name}/trigger_die_analysis",
+                f"{self.config.api_url}/v2/runs/{run_name}/trigger_die_analysis",
                 timeout=self.config.timeout
             )
             
@@ -480,7 +480,7 @@ class MaskHubService:
         try:
             with open(filepath, "rb") as f:
                 response = self.session.post(
-                    f"{self.config.api_url}/attachments/",
+                    f"{self.config.api_url}/v2/attachments/",
                     data={
                         "target_model_name": "run",
                         "target_model_id": run_id,
