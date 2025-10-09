@@ -22,6 +22,25 @@ def create_app(config=None):
     if config:
         app.config.update(config)
 
+    # Auto-connect instruments on startup
+    @app.before_first_request
+    def auto_connect_instruments():
+        """Automatically connect to all instruments when app starts"""
+        from webapp.services.instrument_manager import instrument_manager
+
+        print("Auto-connecting instruments...")
+        try:
+            results = instrument_manager.connect_all()
+            connected_count = sum(1 for v in results.values() if v)
+            print(f"Connected {connected_count}/{len(results)} instruments")
+
+            # Start real-time updates
+            instrument_manager.start_realtime_updates()
+            print("Real-time updates started")
+        except Exception as e:
+            print(f"Warning: Auto-connect error: {e}")
+            print("Continuing anyway - instruments can be connected manually")
+
     # Initialize SocketIO with app
     socketio.init_app(app)
 

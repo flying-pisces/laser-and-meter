@@ -78,7 +78,11 @@ class InstrumentManager:
         self._running = False
 
     def connect_all(self) -> Dict[str, bool]:
-        """Connect to all instruments"""
+        """
+        Connect to all instruments.
+        Continues even if some instruments fail - graceful degradation.
+        At least 1 power meter is sufficient for measurements.
+        """
         results = {}
 
         # Pump Laser 1
@@ -90,8 +94,10 @@ class InstrumentManager:
                 self.connection_status['pump1']['connected'] = connected
                 self.connection_status['pump1']['identity'] = identity
             results['pump1'] = connected
+            if connected:
+                print(f"✓ Pump Laser 1 connected")
         except Exception as e:
-            print(f"Pump1 connection error: {e}")
+            print(f"✗ Pump Laser 1: {e}")
             results['pump1'] = False
 
         # Pump Laser 2
@@ -103,8 +109,10 @@ class InstrumentManager:
                 self.connection_status['pump2']['connected'] = connected
                 self.connection_status['pump2']['identity'] = identity
             results['pump2'] = connected
+            if connected:
+                print(f"✓ Pump Laser 2 connected")
         except Exception as e:
-            print(f"Pump2 connection error: {e}")
+            print(f"✗ Pump Laser 2: {e}")
             results['pump2'] = False
 
         # Signal Laser
@@ -116,11 +124,13 @@ class InstrumentManager:
                 self.connection_status['signal']['connected'] = connected
                 self.connection_status['signal']['identity'] = identity
             results['signal'] = connected
+            if connected:
+                print(f"✓ Signal Laser connected")
         except Exception as e:
-            print(f"Signal laser connection error: {e}")
+            print(f"✗ Signal Laser: {e}")
             results['signal'] = False
 
-        # Power Meter 1
+        # Power Meter 1 (Keysight N7748C)
         try:
             self.meter1 = KeysightN7748CDriver(POWER_METER_N7748C_ADDRESS, channel=1)
             connected = self.meter1.connect()
@@ -130,12 +140,13 @@ class InstrumentManager:
                 self.connection_status['meter1']['identity'] = identity
             if connected:
                 self.meter1.configure_for_measurement()
+                print(f"✓ Power Meter 1 (Keysight) connected")
             results['meter1'] = connected
         except Exception as e:
-            print(f"Meter1 connection error: {e}")
+            print(f"✗ Power Meter 1 (Keysight): {e}")
             results['meter1'] = False
 
-        # Power Meter 2
+        # Power Meter 2 (Thorlabs PM100USB)
         try:
             self.meter2 = ThorlabsPM100USBDriver(POWER_METER_PM100USB_ADDRESS)
             connected = self.meter2.connect()
@@ -145,10 +156,18 @@ class InstrumentManager:
                 self.connection_status['meter2']['identity'] = identity
             if connected:
                 self.meter2.configure_for_measurement()
+                print(f"✓ Power Meter 2 (Thorlabs) connected")
             results['meter2'] = connected
         except Exception as e:
-            print(f"Meter2 connection error: {e}")
+            print(f"✗ Power Meter 2 (Thorlabs): {e}")
             results['meter2'] = False
+
+        # Check if at least one power meter is connected
+        power_meters_connected = results.get('meter1', False) or results.get('meter2', False)
+        if power_meters_connected:
+            print("✓ At least one power meter available - measurements can proceed")
+        else:
+            print("⚠ Warning: No power meters connected - measurements will not be possible")
 
         return results
 
@@ -168,7 +187,10 @@ class InstrumentManager:
             self._update_thread.join(timeout=2)
 
     def _update_loop(self):
-        """Background loop to update instrument readings"""
+        """
+        Background loop to update instrument readings.
+        Gracefully handles missing/disconnected instruments without error spam.
+        """
         while self._running:
             try:
                 timestamp = datetime.now().isoformat()
@@ -181,7 +203,8 @@ class InstrumentManager:
                         with self._state_lock:
                             self.readings['pump1']['actual_ma'] = actual1
                             self.readings['pump1']['setpoint_ma'] = setpoint1
-                    except:
+                    except Exception:
+                        # Silently skip if instrument temporarily unavailable
                         pass
 
                 # Update pump laser 2
@@ -192,7 +215,7 @@ class InstrumentManager:
                         with self._state_lock:
                             self.readings['pump2']['actual_ma'] = actual2
                             self.readings['pump2']['setpoint_ma'] = setpoint2
-                    except:
+                    except Exception:
                         pass
 
                 # Update signal laser
@@ -201,7 +224,7 @@ class InstrumentManager:
                         power_dbm = self.signal.get_power_dbm()
                         with self._state_lock:
                             self.readings['signal']['power_dbm'] = power_dbm
-                    except:
+                    except Exception:
                         pass
 
                 # Update power meter 1
@@ -210,7 +233,7 @@ class InstrumentManager:
                         dbm1 = self.meter1.get_power_dbm()
                         with self._state_lock:
                             self.readings['meter1']['power_dbm'] = dbm1
-                    except:
+                    except Exception:
                         pass
 
                 # Update power meter 2
@@ -219,7 +242,7 @@ class InstrumentManager:
                         dbm2 = self.meter2.get_power_dbm()
                         with self._state_lock:
                             self.readings['meter2']['power_dbm'] = dbm2
-                    except:
+                    except Exception:
                         pass
 
                 with self._state_lock:
@@ -227,8 +250,8 @@ class InstrumentManager:
 
                 time.sleep(0.5)  # Update every 500ms
 
-            except Exception as e:
-                print(f"Update loop error: {e}")
+            except Exception:
+                # Silently continue - no error spam
                 time.sleep(1)
 
     def get_status(self) -> Dict:
