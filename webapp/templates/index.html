@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 
-{% block title %}Dashboard - Laser Characterization System{% endblock %}
+{% block title %}Dashboard - Edge Coupling Station{% endblock %}
 
 {% block content %}
 <div class="row">
     <div class="col-12">
-        <h2>Instrument Dashboard</h2>
+        <h2>Edge Coupling Station</h2>
         <hr>
     </div>
 </div>
@@ -106,8 +106,9 @@
                 <h5 class="mb-0">Quick Actions</h5>
             </div>
             <div class="card-body">
-                <a href="/config" class="btn btn-success me-2">🧪 Configure Test</a>
-                <a href="/live" class="btn btn-primary me-2">📊 Live Plot</a>
+                <button class="btn btn-success btn-lg me-3" onclick="runTest()">▶️ RUN</button>
+                <a href="/config" class="btn btn-primary me-2">🧪 Configure Test</a>
+                <a href="/live" class="btn btn-info me-2">📊 Live Plot</a>
                 <button class="btn btn-secondary" onclick="downloadCSV()">💾 Download CSV</button>
             </div>
         </div>
@@ -212,6 +213,12 @@
     // Download CSV
     function downloadCSV() {
         window.location.href = '/api/export/csv';
+    }
+
+    // Run test with default configuration
+    async function runTest() {
+        // Redirect to test config page
+        window.location.href = '/config';
     }
 
     // WebSocket event handlers
