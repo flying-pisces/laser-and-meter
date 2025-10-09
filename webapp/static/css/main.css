@@ -1,0 +1,52 @@
+/* Custom styles for Laser Characterization System */
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.container-fluid {
+    flex: 1;
+}
+
+footer {
+    margin-top: auto;
+}
+
+/* Instrument status badges */
+.badge {
+    font-size: 0.9em;
+}
+
+/* Real-time readings - larger font */
+.fw-bold {
+    font-size: 1.2em;
+}
+
+/* Card improvements */
+.card {
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+
+.card-header h5,
+.card-header h6 {
+    margin-bottom: 0;
+}
+
+/* Progress bar styling */
+.progress {
+    height: 1.5rem;
+}
+
+/* Code blocks */
+code {
+    background-color: #f8f9fa;
+    padding: 2px 4px;
+    border-radius: 3px;
+}
+
+/* Table improvements */
+.table-sm td, .table-sm th {
+    vertical-align: middle;
+}

@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Test Configuration - Laser Characterization System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2>Test Configuration</h2>
+        <p class="text-muted">Configure test parameters and start sweep</p>
+        <hr>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5>Test Parameters</h5>
+            </div>
+            <div class="card-body">
+                <form id="test-form">
+                    <div class="mb-3">
+                        <label class="form-label">Pump Current Pairs (mA)</label>
+                        <textarea class="form-control" id="pump-pairs" rows="3" placeholder="Format: pump1,pump2 per line&#10;Example:&#10;50,200&#10;50,100&#10;50,50"></textarea>
+                        <small class="form-text text-muted">Enter pump current pairs (one per line): pump1_ma,pump2_ma</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Signal Powers (dBm)</label>
+                        <input type="text" class="form-control" id="signal-powers" placeholder="0,1,3,5,7,9,11,13,15,17">
+                        <small class="form-text text-muted">Enter signal powers separated by commas</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <button type="submit" class="btn btn-success">▶ Start Test</button>
+                        <button type="button" class="btn btn-danger" onclick="stopTest()">■ Stop Test</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Test Progress</h5>
+            </div>
+            <div class="card-body">
+                <p id="test-status">Ready</p>
+                <div class="progress mb-2">
+                    <div id="progress-bar" class="progress-bar" role="progressbar" style="width: 0%"></div>
+                </div>
+                <p id="progress-text" class="text-muted">0/0 (0%)</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.getElementById('test-form').addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        // Parse pump pairs
+        const pumpPairsText = document.getElementById('pump-pairs').value;
+        const pumpPairs = pumpPairsText.split('\n')
+            .filter(line => line.trim())
+            .map(line => {
+                const [p1, p2] = line.split(',').map(v => parseFloat(v.trim()));
+                return [p1, p2];
+            });
+
+        // Parse signal powers
+        const signalPowersText = document.getElementById('signal-powers').value;
+        const signalPowers = signalPowersText.split(',').map(v => parseFloat(v.trim()));
+
+        try {
+            const response = await fetch('/test/start', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    pump_pairs: pumpPairs,
+                    signal_powers: signalPowers
+                })
+            });
+
+            const data = await response.json();
+            if (data.success) {
+                alert(`Test started! Total points: ${data.total_points}`);
+                window.location.href = '/live';
+            } else {
+                alert('Error starting test: ' + data.error);
+            }
+        } catch (error) {
+            alert('Error: ' + error);
+        }
+    });
+
+    async function stopTest() {
+        const response = await fetch('/test/stop', {method: 'POST'});
+        const data = await response.json();
+        alert('Test stopped');
+    }
+
+    // WebSocket updates
+    socket.on('test_progress', function(data) {
+        document.getElementById('test-status').textContent = 'Running...';
+        document.getElementById('progress-bar').style.width = data.progress + '%';
+        document.getElementById('progress-text').textContent =
+            `${data.current}/${data.total} (${data.progress.toFixed(1)}%)`;
+    });
+
+    socket.on('test_complete', function(data) {
+        document.getElementById('test-status').textContent = data.message;
+        document.getElementById('progress-bar').style.width = '100%';
+    });
+</script>
+{% endblock %}

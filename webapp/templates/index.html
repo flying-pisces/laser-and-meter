@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Laser Characterization System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2>Instrument Dashboard</h2>
+        <hr>
+    </div>
+</div>
+
+<!-- Instrument Status Panel -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Instrument Status</h5>
+                <div>
+                    <button class="btn btn-primary btn-sm" onclick="connectInstruments()">
+                        🔗 Connect All
+                    </button>
+                    <button class="btn btn-secondary btn-sm" onclick="disconnectInstruments()">
+                        ⛓️‍💥 Disconnect All
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div id="instrument-status">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Instrument</th>
+                                <th>Address</th>
+                                <th>Status</th>
+                                <th>Identity</th>
+                            </tr>
+                        </thead>
+                        <tbody id="status-tbody">
+                            <tr><td colspan="4" class="text-center">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Real-time Instrument Readings -->
+<div class="row">
+    <!-- Pump Lasers -->
+    <div class="col-md-6 mb-3">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">Pump Lasers</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-6">
+                        <h6>Pump Laser 1</h6>
+                        <p class="mb-1">Set: <span id="pump1-set" class="text-muted">---</span> mA</p>
+                        <p class="mb-0">Actual: <span id="pump1-actual" class="fw-bold text-primary">---</span> mA</p>
+                    </div>
+                    <div class="col-6">
+                        <h6>Pump Laser 2</h6>
+                        <p class="mb-1">Set: <span id="pump2-set" class="text-muted">---</span> mA</p>
+                        <p class="mb-0">Actual: <span id="pump2-actual" class="fw-bold text-primary">---</span> mA</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Signal Laser -->
+    <div class="col-md-3 mb-3">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">Signal Laser</h6>
+            </div>
+            <div class="card-body">
+                <p class="mb-1">Set: <span id="signal-set" class="text-muted">---</span> dBm</p>
+                <p class="mb-0">Get: <span id="signal-get" class="fw-bold text-success">---</span> dBm</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Power Meters -->
+    <div class="col-md-3 mb-3">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">Power Meters</h6>
+            </div>
+            <div class="card-body">
+                <p class="mb-1">Meter 1: <span id="meter1-power" class="fw-bold text-info">---</span> dBm</p>
+                <p class="mb-0">Meter 2: <span id="meter2-power" class="fw-bold text-warning">---</span> dBm</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <a href="/config" class="btn btn-success me-2">🧪 Configure Test</a>
+                <a href="/live" class="btn btn-primary me-2">📊 Live Plot</a>
+                <button class="btn btn-secondary" onclick="downloadCSV()">💾 Download CSV</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Update instrument status display
+    function updateStatus(status) {
+        const tbody = document.getElementById('status-tbody');
+        const instruments = [
+            {key: 'pump1', name: 'Pump Laser 1'},
+            {key: 'pump2', name: 'Pump Laser 2'},
+            {key: 'signal', name: 'Signal Laser'},
+            {key: 'meter1', name: 'Power Meter 1 (N7748C)'},
+            {key: 'meter2', name: 'Power Meter 2 (PM100USB)'}
+        ];
+
+        tbody.innerHTML = instruments.map(inst => {
+            const s = status[inst.key];
+            const statusBadge = s.connected ?
+                '<span class="badge bg-success">Connected</span>' :
+                '<span class="badge bg-danger">Disconnected</span>';
+
+            return `
+                <tr>
+                    <td>${inst.name}</td>
+                    <td><code>${s.address.substring(0, 30)}</code></td>
+                    <td>${statusBadge}</td>
+                    <td><small>${s.identity || ''}</small></td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    // Update real-time readings
+    function updateReadings(readings) {
+        if (readings.pump1) {
+            document.getElementById('pump1-set').textContent = readings.pump1.setpoint_ma !== null ?
+                readings.pump1.setpoint_ma.toFixed(2) : '---';
+            document.getElementById('pump1-actual').textContent = readings.pump1.actual_ma !== null ?
+                readings.pump1.actual_ma.toFixed(2) : '---';
+        }
+
+        if (readings.pump2) {
+            document.getElementById('pump2-set').textContent = readings.pump2.setpoint_ma !== null ?
+                readings.pump2.setpoint_ma.toFixed(2) : '---';
+            document.getElementById('pump2-actual').textContent = readings.pump2.actual_ma !== null ?
+                readings.pump2.actual_ma.toFixed(2) : '---';
+        }
+
+        if (readings.signal) {
+            document.getElementById('signal-set').textContent = readings.signal.setpoint_dbm !== null ?
+                readings.signal.setpoint_dbm.toFixed(2) : '---';
+            document.getElementById('signal-get').textContent = readings.signal.power_dbm !== null ?
+                readings.signal.power_dbm.toFixed(2) : '---';
+        }
+
+        if (readings.meter1) {
+            document.getElementById('meter1-power').textContent = readings.meter1.power_dbm !== null ?
+                readings.meter1.power_dbm.toFixed(2) : '---';
+        }
+
+        if (readings.meter2) {
+            document.getElementById('meter2-power').textContent = readings.meter2.power_dbm !== null ?
+                readings.meter2.power_dbm.toFixed(2) : '---';
+        }
+    }
+
+    // Connect instruments
+    async function connectInstruments() {
+        try {
+            const response = await fetch('/instruments/connect', {method: 'POST'});
+            const data = await response.json();
+            updateStatus(data.status);
+
+            if (data.success) {
+                alert('All instruments connected successfully!');
+            } else {
+                alert('Some instruments failed to connect. Check status panel.');
+            }
+        } catch (error) {
+            alert('Error connecting instruments: ' + error);
+        }
+    }
+
+    // Disconnect instruments
+    async function disconnectInstruments() {
+        try {
+            const response = await fetch('/instruments/disconnect', {method: 'POST'});
+            const data = await response.json();
+            updateStatus(data.status);
+            alert('All instruments disconnected.');
+        } catch (error) {
+            alert('Error disconnecting instruments: ' + error);
+        }
+    }
+
+    // Download CSV
+    function downloadCSV() {
+        window.location.href = '/api/export/csv';
+    }
+
+    // WebSocket event handlers
+    socket.on('instrument_status', function(status) {
+        updateStatus(status);
+    });
+
+    socket.on('readings_update', function(readings) {
+        updateReadings(readings);
+    });
+
+    // Load initial status
+    fetch('/instruments/status')
+        .then(response => response.json())
+        .then(data => updateStatus(data));
+</script>
+{% endblock %}

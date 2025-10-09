@@ -1,0 +1,17 @@
+# Web GUI Dependencies
+Flask==3.0.0
+Flask-SocketIO==5.3.5
+python-socketio==5.10.0
+eventlet==0.33.3
+openpyxl==3.1.2
+
+# Existing dependencies (from Tkinter GUI)
+pyvisa>=1.13.0
+pyvisa-py>=0.7.0
+requests>=2.31.0
+pandas>=2.1.0
+pyarrow>=13.0.0
+tenacity>=8.2.3
+psutil>=5.9.0
+pythonnet>=3.0.0
+matplotlib>=3.7.0

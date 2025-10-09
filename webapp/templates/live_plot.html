@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Live Plot - Laser Characterization System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2>Live Test Plot</h2>
+        <hr>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div id="live-plot" style="height: 600px;"></div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Initialize Plotly plot
+    const meter1Trace = {
+        x: [],
+        y: [],
+        type: 'scatter',
+        mode: 'lines+markers',
+        name: 'Meter 1 (N7748C)',
+        line: {color: 'blue'}
+    };
+
+    const meter2Trace = {
+        x: [],
+        y: [],
+        type: 'scatter',
+        mode: 'lines+markers',
+        name: 'Meter 2 (PM100USB)',
+        line: {color: 'green'}
+    };
+
+    const layout = {
+        title: 'Real-Time Power Meter Readings',
+        xaxis: {title: 'Measurement Point'},
+        yaxis: {title: 'Power (dBm)'},
+        showlegend: true
+    };
+
+    Plotly.newPlot('live-plot', [meter1Trace, meter2Trace], layout);
+
+    // Update plot with new data
+    socket.on('test_progress', function(data) {
+        const dataPoint = data.data_point;
+        const pointNum = data.current;
+
+        // Add new data point
+        if (dataPoint.meter1_power_dbm !== null) {
+            Plotly.extendTraces('live-plot', {
+                x: [[pointNum]],
+                y: [[dataPoint.meter1_power_dbm]]
+            }, [0]);
+        }
+
+        if (dataPoint.meter2_power_dbm !== null) {
+            Plotly.extendTraces('live-plot', {
+                x: [[pointNum]],
+                y: [[dataPoint.meter2_power_dbm]]
+            }, [1]);
+        }
+    });
+
+    // Clear plot on test start
+    socket.on('test_status', function(data) {
+        if (data.message.includes('Enabling')) {
+            meter1Trace.x = [];
+            meter1Trace.y = [];
+            meter2Trace.x = [];
+            meter2Trace.y = [];
+            Plotly.newPlot('live-plot', [meter1Trace, meter2Trace], layout);
+        }
+    });
+</script>
+{% endblock %}
