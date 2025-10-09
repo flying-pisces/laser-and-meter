@@ -74,9 +74,9 @@ def cleanup_existing_processes():
                     )
 
                     time.sleep(1)  # Give processes time to terminate
-                    print("✓ Cleanup complete")
+                    print("[OK] Cleanup complete")
                 else:
-                    print("✓ No conflicting processes found")
+                    print("[OK] No conflicting processes found")
 
         except Exception as e:
             print(f"Warning: Could not check for existing processes: {e}")

@@ -95,9 +95,9 @@ class InstrumentManager:
                 self.connection_status['pump1']['identity'] = identity
             results['pump1'] = connected
             if connected:
-                print(f"✓ Pump Laser 1 connected")
+                print("[OK] Pump Laser 1 connected")
         except Exception as e:
-            print(f"✗ Pump Laser 1: {e}")
+            print(f"[FAIL] Pump Laser 1: {e}")
             results['pump1'] = False
 
         # Pump Laser 2
@@ -110,9 +110,9 @@ class InstrumentManager:
                 self.connection_status['pump2']['identity'] = identity
             results['pump2'] = connected
             if connected:
-                print(f"✓ Pump Laser 2 connected")
+                print("[OK] Pump Laser 2 connected")
         except Exception as e:
-            print(f"✗ Pump Laser 2: {e}")
+            print(f"[FAIL] Pump Laser 2: {e}")
             results['pump2'] = False
 
         # Signal Laser
@@ -125,9 +125,9 @@ class InstrumentManager:
                 self.connection_status['signal']['identity'] = identity
             results['signal'] = connected
             if connected:
-                print(f"✓ Signal Laser connected")
+                print("[OK] Signal Laser connected")
         except Exception as e:
-            print(f"✗ Signal Laser: {e}")
+            print(f"[FAIL] Signal Laser: {e}")
             results['signal'] = False
 
         # Power Meter 1 (Keysight N7748C)
@@ -140,10 +140,10 @@ class InstrumentManager:
                 self.connection_status['meter1']['identity'] = identity
             if connected:
                 self.meter1.configure_for_measurement()
-                print(f"✓ Power Meter 1 (Keysight) connected")
+                print("[OK] Power Meter 1 (Keysight) connected")
             results['meter1'] = connected
         except Exception as e:
-            print(f"✗ Power Meter 1 (Keysight): {e}")
+            print(f"[FAIL] Power Meter 1 (Keysight): {e}")
             results['meter1'] = False
 
         # Power Meter 2 (Thorlabs PM100USB)
@@ -156,18 +156,18 @@ class InstrumentManager:
                 self.connection_status['meter2']['identity'] = identity
             if connected:
                 self.meter2.configure_for_measurement()
-                print(f"✓ Power Meter 2 (Thorlabs) connected")
+                print("[OK] Power Meter 2 (Thorlabs) connected")
             results['meter2'] = connected
         except Exception as e:
-            print(f"✗ Power Meter 2 (Thorlabs): {e}")
+            print(f"[FAIL] Power Meter 2 (Thorlabs): {e}")
             results['meter2'] = False
 
         # Check if at least one power meter is connected
         power_meters_connected = results.get('meter1', False) or results.get('meter2', False)
         if power_meters_connected:
-            print("✓ At least one power meter available - measurements can proceed")
+            print("[OK] At least one power meter available - measurements can proceed")
         else:
-            print("⚠ Warning: No power meters connected - measurements will not be possible")
+            print("[WARN] No power meters connected - measurements will not be possible")
 
         return results
 

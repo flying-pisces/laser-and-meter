@@ -22,10 +22,8 @@ def create_app(config=None):
     if config:
         app.config.update(config)
 
-    # Auto-connect instruments on startup
-    @app.before_first_request
-    def auto_connect_instruments():
-        """Automatically connect to all instruments when app starts"""
+    # Auto-connect instruments on startup (Flask 3.0+ compatible)
+    with app.app_context():
         from webapp.services.instrument_manager import instrument_manager
 
         print("Auto-connecting instruments...")
